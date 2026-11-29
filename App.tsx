@@ -236,17 +236,19 @@ const App: React.FC = () => {
       {/* Grain Overlay */}
       <div className="fixed inset-0 pointer-events-none z-40 bg-grain opacity-5 mix-blend-overlay"></div>
 
-      <Header
-        onNavigate={(view) => {
-          if (view === 'novedades') {
-            setSelectedBlogPostId(null);
-          }
-          navigateToView(view);
-          setIsMenuOpen(false);
-        }}
-        isMenuOpen={isMenuOpen}
-        onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
-      />
+      {currentView !== 'curso-visteador' && (
+        <Header
+          onNavigate={(view) => {
+            if (view === 'novedades') {
+              setSelectedBlogPostId(null);
+            }
+            navigateToView(view);
+            setIsMenuOpen(false);
+          }}
+          isMenuOpen={isMenuOpen}
+          onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
+        />
+      )}
 
       <div className={`transition-opacity duration-300 ${isMenuOpen ? 'opacity-10 pointer-events-none blur-sm' : 'opacity-100'}`}>
         {currentView === 'home' ? (

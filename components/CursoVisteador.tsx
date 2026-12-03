@@ -1,19 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
   ChevronDown,
-  ShieldCheck,
-  CheckCircle2,
-  MessageCircle,
-  Mail,
-  X,
-  Play,
-  Package,
-  Truck,
-  CreditCard,
-  Smartphone,
   ChevronLeft,
   ChevronRight,
+  Mail,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  Smartphone,
+  CreditCard,
+  Swords,
+  Compass,
+  Wind,
+  Zap,
+  Dumbbell,
+  Truck,
+  X,
 } from 'lucide-react';
 
 // ============================================================================
@@ -24,26 +30,30 @@ import {
 export const COURSE_COVER_IMAGE = '/logo.png';
 
 export const COURSE_CONFIG = {
-  // Video vertical de presentación (9:16) en el Hero
-  // Podés poner un link a un archivo .mp4 o un link embed de YouTube Shorts (ej: 'https://www.youtube.com/embed/TU_ID')
-  videoPresentacionUrl: '',
-  videoPosterImage: 'https://i.imgur.com/s65N47d.jpeg',
+  // Imagen destacada de presentación en el Hero (glow fijo + destello en relieve sobre la silueta)
+  heroShowcaseImage:
+    'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Dise%C3%B1o%20sin%20t%C3%ADtulo.png',
+  heroBackdropImage: 'https://i.imgur.com/s65N47d.jpeg',
   portadaImagen: COURSE_COVER_IMAGE,
 
   // Precios y Links de Pago — Argentina (Mercado Pago)
   precioBasicaArs: '$116.000',
   linkMercadoPagoBasica: 'https://mpago.la/TU-LINK-BASICA-AQUI',
 
-  precioKitArs: '$160.000',
-  valorSeparadoKitArs: '$195.000',
-  ahorroKitArs: '$35.000',
+  precioKitArs: '$170.000',
+  valorSeparadoKitArs: '$210.000',
+  ahorroKitArs: '$40.000',
   linkMercadoPagoKit: 'https://mpago.la/TU-LINK-KIT-AQUI',
 
-  cuotasTexto: 'o en cuotas con Mercado Pago',
+  cuotasTexto: 'o hasta en 2 cuotas con Mercado Pago',
 
-  // Precio y Link de Pago — Exterior (PayPal / Tarjeta Internacional)
+  // Precio y WhatsApp — Exterior (Jorge pasa su PayPal y habilita el acceso)
   precioUsd: 'US$ 97',
-  linkPayPal: 'https://www.paypal.com/ncp/payment/TU-LINK-AQUI',
+  linkWhatsappExterior:
+    'https://api.whatsapp.com/send?phone=5492216246179&text=' +
+    encodeURIComponent(
+      '¡Buenas y Santas Maestro! Me quiero inscribir al curso online De Cero a Visteador desde el exterior (US$ 97). ¿Me pasás tu PayPal para coordinar el acceso?'
+    ),
 
   // WhatsApp para dudas o coordinar talle y envío del Kit
   linkWhatsappSoporte:
@@ -56,21 +66,28 @@ export const COURSE_CONFIG = {
 
   // Datos de prueba rápida (Sección 2)
   metricasConfianza: [
-    { valor: '+500', etiqueta: 'Alumnos formados' },
-    { valor: '+12 países', etiqueta: 'Alumnos en el mundo' },
-    { valor: '8 sedes', etiqueta: 'En toda Argentina' },
-    { valor: 'De por vida', etiqueta: 'Acceso sin vencimiento' },
+    { valor: '+1000', etiqueta: 'Alumnos formados' },
+    { valor: '+12', etiqueta: 'Países entrenando' },
+    { valor: '8', etiqueta: 'Sedes en Argentina' },
+    { valor: '100%', etiqueta: 'Acceso de por vida' },
   ],
 
   // Resumen superior del temario (Sección 6)
   resumenTemario: '36 clases en video · 8 horas de práctica · Acceso de por vida · A tu ritmo',
 
-  // Trayectoria en 3 líneas del Maestro Jorge Prina (Sección 5 — [COMPLETAR])
+  // Trayectoria en 3 líneas del Maestro Jorge Prina (Sección 5)
   maestroFoto: 'https://i.imgur.com/pTL2uLq.png',
   maestroLineas: [
-    'Maestro fundador de la Academia de Esgrima Criolla "Buenas y Santas", con décadas dedicadas al rescate, investigación y enseñanza del combate gaucho. [COMPLETAR AÑOS DE TRAYECTORIA]',
-    'Forma instructores y alumnos en 8 sedes presenciales de Argentina y lidera la difusión internacional de nuestro arte marcial criollo.',
-    'Impulsor de los Juegos Gauchos y autor de investigaciones históricas sobre el uso real del facón, el poncho y las armas tradicionales.',
+    'Maestro fundador de la Academia de Esgrima Criolla, con más de 20 años dedicados al rescate, la investigación y la enseñanza del combate gaucho.',
+    'Dirige 8 sedes presenciales en Argentina y forma alumnos e instructores que mantienen viva la esgrima criolla dentro y fuera del país.',
+    'Impulsor de los Juegos Gauchos y referente histórico en la difusión del manejo real del facón, el poncho y las destrezas criollas.',
+  ],
+  maestroCredenciales: [
+    'Academia de Esgrima Criolla',
+    'Más de 20 años de trayectoria',
+    '8 Sedes en Argentina',
+    'Juegos Gauchos',
+    'Facón y Poncho',
   ],
 
   // Testimonios de ejemplo claramente marcados como [EDITAR] (Sección 7)
@@ -107,7 +124,6 @@ export const COURSE_CONFIG = {
 
 // ============================================================================
 // FUNCIÓN DE SEGUIMIENTO DE CONVERSIÓN (Meta Pixel + Google Analytics 4)
-// Se ejecuta en cada clic a un botón de compra o inscripción.
 // ============================================================================
 declare global {
   interface Window {
@@ -155,12 +171,31 @@ export const trackPurchaseClick = (
       });
     }
   } catch {
-    // No bloquear la compra si un bloqueador de anuncios intercepta el pixel
+    // Nunca bloquear la navegación si un bloqueador intercepta el seguimiento
   }
 };
 
 // ============================================================================
-// DATOS DEL CURSO (SECCIONES 3, 4, 6 Y 11)
+// MOTIVO CRIOLLO INLINE: CRUZ PAMPA GEOMÉTRICA SUTIL
+// ============================================================================
+const PampaMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    className={className}
+  >
+    <path
+      d="M12 2L15 5H18V9L22 12L18 15V19H15L12 22L9 19H6V15L2 12L6 9V5H9L12 2Z"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
+    <rect x="10.2" y="10.2" width="3.6" height="3.6" transform="rotate(45 12 12)" fill="currentColor" />
+  </svg>
+);
+
+// ============================================================================
+// DATOS DEL CURSO
 // ============================================================================
 const PARA_QUIEN_ES = [
   'Empezás totalmente desde cero y querés un método claro, seguro y paso a paso.',
@@ -170,15 +205,41 @@ const PARA_QUIEN_ES = [
 ];
 
 const LO_QUE_VAS_A_LOGRAR = [
-  'Voy a poder empuñar el facón con firmeza, pararme en guardia criolla y desplazarme con equilibrio.',
-  'Voy a poder ejecutar tiros de punta, hacha, achures, planazos y combinaciones fluidas sin trabarme.',
-  'Voy a poder enrollar y usar el poncho como defensa activa para cubrirme, desviar ataques y responder.',
-  'Voy a poder esquivar, medir los tiempos del duelo criollo y aplicar la táctica real de un visteo.',
-  'Voy a poder entrenar en mi casa con prácticas guiadas y acondicionamiento físico criollo.',
+  {
+    num: '01',
+    titulo: 'Empuñe y Guardia Base',
+    texto: 'Voy a poder empuñar el facón con firmeza, pararme en guardia criolla y desplazarme con equilibrio.',
+    Icon: Compass,
+  },
+  {
+    num: '02',
+    titulo: 'Cortes y Combinaciones',
+    texto: 'Voy a poder ejecutar tiros de punta, hacha, achures, planazos y combinaciones fluidas sin trabarme.',
+    Icon: Swords,
+  },
+  {
+    num: '03',
+    titulo: 'Defensa con el Poncho',
+    texto: 'Voy a poder enrollar y usar el poncho como defensa activa para cubrirme, desviar ataques y responder.',
+    Icon: Wind,
+  },
+  {
+    num: '04',
+    titulo: 'Visteo y Esquives',
+    texto: 'Voy a poder esquivar, medir los tiempos del duelo criollo y aplicar la táctica real de un visteo.',
+    Icon: Zap,
+  },
+  {
+    num: '05',
+    titulo: 'Entrenamiento en Casa',
+    texto: 'Voy a poder entrenar en mi casa con prácticas guiadas y acondicionamiento físico criollo.',
+    Icon: Dumbbell,
+  },
 ];
 
 interface CourseModule {
   id: string;
+  code: string;
   label: string;
   title: string;
   outcome: string;
@@ -188,60 +249,60 @@ interface CourseModule {
 
 const COURSE_MODULES: CourseModule[] = [
   {
-    id: 'intro',
-    label: 'Introducción',
-    title: 'Bienvenida, equipo de práctica en casa e historia',
-    outcome: 'Vas a preparar tus elementos seguros para practicar en casa y conocer la historia real de la Esgrima Criolla.',
-    details: 'Bienvenida al sistema, qué usar para entrenar seguro sin gastar de más y raíces históricas de nuestro arte marcial.',
+    id: 'n0',
+    code: '0',
+    label: 'Nivel 0',
+    title: 'Introducción',
+    outcome: 'Vas a preparar tus elementos seguros para practicar en casa y conocer las raíces históricas de la Esgrima Criolla.',
+    details: 'Bienvenida al sistema del Maestro Jorge Prina, qué elementos seguros usar sin gastar de más y contexto histórico real de nuestro arte marcial.',
   },
   {
-    id: 'm1',
-    label: 'Módulo 1',
-    title: 'El Hierro, la Postura y el Paso',
+    id: 'n1',
+    code: '1',
+    label: 'Nivel 1',
+    title: 'Cimientos y Primeros Pasos',
     outcome: 'Vas a dominar el empuñe criollo, la guardia base, el desenvaine y el desplazamiento con compás en cruz.',
     details: 'Partes del cuchillo, agarre firme, postura de equilibrio, pasos criollos y práctica guiada paso a paso.',
   },
   {
-    id: 'm2',
-    label: 'Módulo 2',
-    title: 'Cómo Pegar',
+    id: 'n2',
+    code: '2',
+    label: 'Nivel 2',
+    title: 'La Mecánica de Filo y Punta',
     outcome: 'Vas a ejecutar con técnica limpia el tiro de punta, tiro de hacha, achure, picotazo, planazo y cintarazo.',
-    details: 'Mecánica de corte correcta, ángulos de entrada y práctica guiada para ganar precisión desde el primer día.',
+    details: 'Mecánica de corte y estocada correcta, ángulos de entrada y práctica guiada para ganar precisión desde el primer día.',
   },
   {
-    id: 'm3',
-    label: 'Módulo 3',
-    title: 'Fluidez de Mano y Combinaciones',
-    outcome: 'Vas a soltar la mano con molinetes, dobletes, tripletes y completar la Serie Primera y la Serie La Viborita.',
-    details: 'Molinetes internos y externos, encadenamiento fluido de golpes y práctica guiada de las dos series tradicionales.',
-  },
-  {
-    id: 'm4',
-    label: 'Módulo 4',
-    title: 'El Poncho',
+    id: 'n3',
+    code: '3',
+    label: 'Nivel 3',
+    title: 'El Poncho y la Defensa Activa',
     outcome: 'Vas a enrollar el poncho en tu brazo y usarlo como escudo activo para defenderte, flequear, mantear y pisar.',
     details: 'Enrolle básico y medio, guardia combinada de poncho y facón, defensa activa, flecazo, manteada, enterrada y práctica guiada.',
   },
   {
-    id: 'm5',
-    label: 'Módulo 5',
-    title: 'El Visteo y las Destrezas de Esquive',
+    id: 'n4',
+    code: '4',
+    label: 'Nivel 4',
+    title: 'Fluidez y Encadenamientos (Los Molinetes)',
+    outcome: 'Vas a soltar la mano con molinetes, dobletes, tripletes y completar la Serie Primera y la Serie La Viborita.',
+    details: 'Molinetes internos y externos, encadenamiento fluido de golpes y práctica guiada de las series tradicionales.',
+  },
+  {
+    id: 'n5',
+    code: '5',
+    label: 'Nivel 5',
+    title: 'El Arte del Visteo',
     outcome: 'Vas a sacar el cuerpo de la línea de ataque con esquives de tronco y cabeza, barridas, saltos criollos, topada y retirada.',
-    details: 'Lectura de distancia, movilidad defensiva, entrada en topada y salida limpia fuera de alcance.',
+    details: 'Lectura de distancia, tiempos del duelo, movilidad defensiva, entrada en topada y salida limpia fuera de alcance.',
   },
   {
-    id: 'm6',
-    label: 'Módulo 6 · Teórico',
-    title: 'Técnica, Táctica y Estrategia',
-    outcome: 'Vas a entender la mentalidad del visteador, el manejo de los tiempos y qué errores no cometer jamás en un visteo.',
-    details: 'Tipos de ataque, tiempos del duelo, el principio "cada cuchillo para cada pelea" y criterio táctico.',
-  },
-  {
-    id: 'bonus',
-    label: 'Bonus Incluido',
-    title: 'Acondicionamiento, Legislación, Primeros Auxilios + Libro Digital',
-    outcome: 'Vas a entrenar tu físico en casa, conocer la ley argentina vigente, saber actuar ante heridas y recibir el Libro Digital.',
-    details: 'Rutina de preparación física criolla, marco legal sobre portación en Argentina, primeros auxilios y Libro Digital de regalo.',
+    id: 'n6',
+    code: '6',
+    label: 'Nivel 6',
+    title: 'Bonus Teórico',
+    outcome: 'Vas a dominar técnica, táctica y estrategia del visteador, preparación física en casa, marco legal argentino y primeros auxilios.',
+    details: 'Mentalidad y criterio táctico, acondicionamiento físico criollo, legislación vigente sobre portación en Argentina y primeros auxilios.',
     isBonus: true,
   },
 ];
@@ -275,12 +336,12 @@ const COURSE_FAQS: CourseFaq[] = [
   {
     question: '¿Sirve si vivo fuera de Argentina?',
     answer:
-      'Sí, tenemos alumnos entrenando en más de 12 países. Si vivís en el exterior podés inscribirte con la opción internacional en dólares por PayPal o tarjeta y accedés al instante.',
+      'Sí, tenemos alumnos entrenando en más de 12 países. Si vivís en el exterior tocás el botón de WhatsApp en la sección de precios, el Maestro Jorge Prina te pasa su PayPal y apenas confirmamos el pago te habilitamos el acceso al curso.',
   },
   {
     question: '¿Cómo sé si lo estoy haciendo bien sin un maestro?',
     answer:
-      'Cada módulo muestra los movimientos desde distintos ángulos, marca los errores más comunes para que los evites y cierra con una práctica guiada para que entrenes a la par del Maestro Jorge Prina.',
+      'Cada nivel muestra los movimientos desde distintos ángulos, marca los errores más comunes para que los evites y cierra con una práctica guiada para que entrenes a la par del Maestro Jorge Prina.',
   },
   {
     question: '¿Cuánto dura el acceso?',
@@ -290,12 +351,12 @@ const COURSE_FAQS: CourseFaq[] = [
   {
     question: '¿Cómo llega el kit?',
     answer:
-      'Si elegís la opción de $160.000 ARS (Curso + Kit), apenas se acredita tu pago coordinamos tu talle de remera y te despachamos el cuchillo de entrenamiento y la remera con envío gratis a cualquier punto de Argentina.',
+      'Si elegís la opción completa de $170.000 ARS (Curso + Kit + Libro Digital «Esgrima Criolla y otras yerbas...»), apenas se acredita tu pago coordinamos tu talle de remera y te despachamos el cuchillo de entrenamiento y la remera con envío gratis a cualquier punto de Argentina.',
   },
   {
     question: '¿Puedo pagar en cuotas?',
     answer:
-      'Sí. Desde Argentina podés abonar con todas las tarjetas de crédito en cuotas a través de Mercado Pago, además de débito o dinero en cuenta.',
+      'Sí. Desde Argentina podés abonar hasta en 2 cuotas con tarjeta de crédito a través de Mercado Pago, además de débito o dinero en cuenta.',
   },
 ];
 
@@ -304,16 +365,16 @@ interface CursoVisteadorProps {
 }
 
 const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
-  const [openModuleId, setOpenModuleId] = useState<string | null>('intro');
+  const [activeLevelIndex, setActiveLevelIndex] = useState<number>(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [isPricesVisible, setIsPricesVisible] = useState(false);
+
+  const activeLevel = COURSE_MODULES[activeLevelIndex] ?? COURSE_MODULES[0];
 
   const preciosRef = useRef<HTMLElement | null>(null);
   const recorridoRef = useRef<HTMLElement | null>(null);
   const testimoniosScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Actualizar título y meta descripción orientados 100% a la venta
   useEffect(() => {
     const prevTitle = document.title;
     document.title = 'Curso online de Esgrima Criolla | De Cero a Visteador';
@@ -322,7 +383,6 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
     };
   }, []);
 
-  // Ocultar la barra fija inferior cuando ya se ve la sección de precios
   useEffect(() => {
     const pricesEl = preciosRef.current;
     if (!pricesEl || typeof IntersectionObserver === 'undefined') return;
@@ -333,7 +393,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
           setIsPricesVisible(entries[0].isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.02 }
     );
 
     observer.observe(pricesEl);
@@ -341,7 +401,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
   }, []);
 
   const handleScrollToPrices = (sourceLabel: string) => {
-    trackPurchaseClick(sourceLabel, 'Scroll a Precios', 160000, 'ARS');
+    trackPurchaseClick(sourceLabel, 'Scroll a Precios', 170000, 'ARS');
     preciosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -359,834 +419,1287 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
     });
   };
 
-  const hasCustomVideo = Boolean(COURSE_CONFIG.videoPresentacionUrl.trim());
-  const isYoutubeEmbed =
-    hasCustomVideo &&
-    (COURSE_CONFIG.videoPresentacionUrl.includes('youtube.com/embed') ||
-      COURSE_CONFIG.videoPresentacionUrl.includes('youtu.be'));
-
   return (
-    <div className="min-h-screen bg-[#16120E] text-[#F2EFE9] font-sans text-base selection:bg-[#2B6592] selection:text-[#F2EFE9] pb-28 relative z-20">
+    <div className="curso-visteador-page min-h-screen bg-[#000000] text-[#F1F2F6] font-sans text-base selection:bg-[#CFA052] selection:text-[#000000] relative z-20 overflow-x-hidden">
       {/* ============================================================
-          CABECERA MÍNIMA SIN DISTRACCIONES (SOLO LOGO + VOLVER)
+          FRANJA SUPERIOR INSTITUCIONAL CRIOLLA (AZUL PATRIA + FILETE ORO)
          ============================================================ */}
-      <header className="sticky top-0 z-40 bg-[#16120E]/95 backdrop-blur-md border-b border-[#D4AA6A]/15">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+      <div className="cv-top-bar relative z-30 bg-[#1F4D73] border-b border-[#CFA052]/60 text-[#F5F6F8] min-h-[44px] px-4 py-2 flex items-center justify-between sm:justify-center gap-3 text-xs sm:text-sm">
+        <div className="flex items-center justify-center gap-2.5 flex-wrap">
+          <PampaMark className="w-4 h-4 text-[#E3B86B] shrink-0" />
+          <span className="font-bold tracking-wide text-[#F5F6F8]">
+            Curso online · Desde cero
+          </span>
+          <span aria-hidden="true" className="text-[#E3B86B]/70">·</span>
+          <strong className="font-extrabold text-[#F5D69B] tabular-nums">
+            Desde {COURSE_CONFIG.precioBasicaArs} ARS
+          </strong>
+          <span className="hidden md:inline text-[#DCE8F2]">
+            · Acceso inmediato digital
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Volver al sitio principal"
+          className="sm:absolute sm:left-4 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#E8F1F8] hover:text-[#F5D69B] transition-colors cursor-pointer shrink-0 min-h-[36px] px-2 whitespace-nowrap"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Sitio</span>
+        </button>
+      </div>
+
+      <main>
+        {/* ============================================================
+            1. HERO CRIOLLO CON VIDEO VERTICAL 9:16 + CORTE DIAGONAL
+           ============================================================ */}
+        <section className="cv-hero relative bg-[#000000] overflow-hidden">
+          {/* Fotografía atmosférica con veladura cálida tierra/cuero */}
+          <img
+            src={COURSE_CONFIG.heroBackdropImage}
+            alt="Práctica de Esgrima Criolla con facón y poncho"
+            width={1600}
+            height={1067}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-[66%_center] opacity-18 lg:opacity-15 pointer-events-none"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(100deg, #000000 0%, rgba(0,0,0,0.96) 50%, rgba(0,0,0,0.62) 100%), linear-gradient(0deg, #000000 0%, transparent 38%)',
+            }}
+          />
+
+          <div className="cv-section-pad relative z-10 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-9 pb-20 sm:pb-24 lg:pt-14 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Columna izquierda: Identidad criolla + propuesta + CTA dorado */}
+            <div className="lg:col-span-6">
+              <div className="flex items-center gap-3.5 mb-5">
+                <img
+                  src="/logo.png"
+                  onError={(e) => {
+                    e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
+                  }}
+                  alt="Logo Academia de Esgrima Criolla"
+                  width={48}
+                  height={48}
+                  decoding="async"
+                  className="w-12 h-12 object-contain drop-shadow-[0_4px_14px_rgba(207,160,82,0.3)]"
+                />
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#DFB264]">
+                  <PampaMark className="w-3.5 h-3.5 text-[#5899CC] shrink-0" />
+                  <span>Esgrima Criolla</span>
+                  <span aria-hidden="true" className="text-[#CFA052]/50">·</span>
+                  <span className="text-[#F5F5F2]/90">Método Maestro Jorge Prina</span>
+                </div>
+              </div>
+
+              <h1
+                className="font-criolloDisplay font-bold uppercase text-[clamp(52px,14vw,96px)] leading-[0.92] tracking-tight text-[#F5F6F8]"
+                style={{ textWrap: 'balance' }}
+              >
+                DE CERO A{' '}
+                <span className="font-criolloSerif italic font-semibold normal-case text-[#E2B665] tracking-normal block sm:inline">
+                  Visteador
+                </span>
+              </h1>
+
+              <p className="font-criolloSerif text-[clamp(22px,5.2vw,30px)] font-medium leading-[1.2] text-[#ECECE8] mt-5 max-w-xl">
+                Aprendé a manejar el facón y el poncho como un gaucho, desde tu casa.
+              </p>
+
+              <p className="cv-reading-text text-base sm:text-[17px] leading-[1.65] text-[#D5D8E0] mt-4 max-w-xl">
+                Un <strong className="text-[#E2B665] font-semibold">visteador</strong> es quien domina el arte argentino de medir la distancia, cubrirse con el poncho y manejar el hierro con templanza y precisión.
+              </p>
+
+              {/* 3 puntos directos */}
+              <ul className="mt-6 mb-7 space-y-2.5 max-w-lg">
+                {[
+                  'Sin experiencia previa ni años de academia.',
+                  'Sin necesitar equipo especial para empezar hoy.',
+                  'Con prácticas guiadas paso a paso desde tu celular.',
+                ].map((linea, idx) => (
+                  <li key={idx} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-base text-[#F1F2F6] leading-snug">
+                    <Check className="w-5 h-5 text-[#CFA052] mt-0.5 shrink-0" strokeWidth={2.5} />
+                    <span>{linea}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Bloque Precio + Botón Dorado Biselado */}
+              <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(280px,1fr)] items-end gap-4 max-w-xl">
+                <div className="flex flex-col">
+                  <span className="text-xs font-semibold tracking-wide text-[#DFB264]">
+                    Único pago · Desde
+                  </span>
+                  <strong className="font-criolloDisplay text-[44px] font-bold leading-none text-[#F5F6F8] tabular-nums mt-0.5">
+                    {COURSE_CONFIG.precioBasicaArs}{' '}
+                    <small className="cv-dark-muted font-sans text-sm font-semibold text-[#A6ABB8]">
+                      ARS
+                    </small>
+                  </strong>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleScrollToPrices('Hero CTA')}
+                  className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(207,160,82,0.3)] transition-all cursor-pointer"
+                >
+                  <span className="whitespace-nowrap">Quiero empezar ahora</span>
+                  <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
+                </button>
+              </div>
+
+              {/* Acción secundaria limpia */}
+              <div className="mt-3.5 max-w-xl">
+                <button
+                  type="button"
+                  onClick={handleScrollToRecorrido}
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 border border-[#CFA052]/40 hover:border-[#DFB264] text-[#F5F5F2] hover:text-[#DFB264] font-sans text-sm font-semibold tracking-wide transition-colors cursor-pointer"
+                >
+                  Ver qué incluye
+                </button>
+              </div>
+
+              <p className="cv-reading-text cv-dark-muted text-sm text-[#A1A7B5] mt-5 max-w-xl leading-relaxed">
+                Por <strong className="text-[#F5F6F8] font-semibold">Maestro Jorge Prina</strong>, fundador de la Academia de Esgrima Criolla · Más de 20 años de trayectoria · 8 sedes en Argentina.
+              </p>
+            </div>
+
+            {/* Columna derecha: Imagen destacada con glow fijo y resplandor en relieve por arriba */}
+            <div className="lg:col-span-6 flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-[520px] sm:max-w-[590px] lg:max-w-[660px] flex items-center justify-center py-2">
+                <div className="relative inline-block w-full transition-transform duration-300 hover:scale-[1.02]">
+                  <img
+                    src={COURSE_CONFIG.heroShowcaseImage}
+                    alt="De Cero a Visteador — Curso online de Esgrima Criolla"
+                    width={1024}
+                    height={1024}
+                    decoding="async"
+                    fetchPriority="high"
+                    referrerPolicy="no-referrer"
+                    className="relative z-10 w-full h-auto max-h-[640px] sm:max-h-[700px] lg:max-h-[780px] object-contain drop-shadow-[0_0_24px_rgba(207,160,82,0.42)]"
+                  />
+
+                  {/* Destello especular con relieve enmascarado estrictamente sobre la silueta del PNG */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-20 pointer-events-none overflow-hidden mix-blend-screen"
+                    style={{
+                      WebkitMaskImage: `url("${COURSE_CONFIG.heroShowcaseImage}")`,
+                      maskImage: `url("${COURSE_CONFIG.heroShowcaseImage}")`,
+                      WebkitMaskSize: 'contain',
+                      maskSize: 'contain',
+                      WebkitMaskRepeat: 'no-repeat',
+                      maskRepeat: 'no-repeat',
+                      WebkitMaskPosition: 'center',
+                      maskPosition: 'center',
+                    }}
+                  >
+                    <div className="hero-sheen-bar absolute -inset-y-6 -inset-x-10" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Corte diagonal criollo hacia el quiebre en pergamino arena suave */}
+          <div className="relative z-10 w-full overflow-hidden leading-none -mb-px pointer-events-none">
+            <svg
+              viewBox="0 0 1440 54"
+              preserveAspectRatio="none"
+              className="w-full h-8 sm:h-12 block"
+              aria-hidden="true"
+            >
+              <polygon points="0,54 1440,0 1440,54" fill="#F5F5F2" />
+              <line x1="0" y1="53" x2="1440" y2="0" stroke="#CFA052" strokeOpacity="0.65" strokeWidth="2" />
+            </svg>
+          </div>
+        </section>
+
+        {/* ============================================================
+            2. QUIEBRE EN PERGAMINO ARENA SUAVE + PRUEBA RÁPIDA
+           ============================================================ */}
+        <section className="cv-section-pad relative bg-[#F5F5F2] text-[#000000] pt-12 pb-20 sm:pt-16 sm:pb-24 px-5 sm:px-8 overflow-hidden">
+          <div className="max-w-[1000px] mx-auto relative z-10">
+            <div className="mb-8 sm:mb-10">
+              <p className="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wide text-[#24557D]">
+                <PampaMark className="cv-light-gold-accent w-4 h-4 text-[#A07628] shrink-0" />
+                <span>Respaldo real de la academia</span>
+              </p>
+              <h2
+                className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,64px)] leading-[0.96] mt-3 max-w-3xl text-[#000000]"
+                style={{ textWrap: 'balance' }}
+              >
+                NO ES TEORÍA SUELTA. ES EL{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#24557D]">
+                  sistema real de Esgrima Criolla.
+                </em>
+              </h2>
+            </div>
+
+            <div className="border-t border-[#A07628]/30 pt-7 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12">
+              <p className="font-criolloSerif text-xl sm:text-2xl font-semibold leading-[1.3] text-[#000000]">
+                No necesitás vivir cerca de una sede ni haber practicado artes marciales antes para aprender bien.
+              </p>
+              <p className="cv-reading-text text-base sm:text-[17px] leading-[1.68] text-[#2D313B]">
+                En este curso condensamos el método oficial de nuestra academia en clases ordenadas para practicar en casa.{' '}
+                <strong className="font-bold text-[#000000] underline decoration-[#B88435] decoration-2 underline-offset-4">
+                  Aprendés lo que de verdad funciona, paso a paso y sin vueltas.
+                </strong>
+              </p>
+            </div>
+
+            {/* Guarda pampa sutil sobre pergamino */}
+            <div className="guardapampa-sutil-light my-9" aria-hidden="true" />
+
+            {/* 4 Datos de Prueba Rápida en tarjetas cálidas biseladas */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+              {COURSE_CONFIG.metricasConfianza.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#FFFFFF]/90 border border-[#A07628]/25 clip-facon p-5 text-center sm:text-left"
+                >
+                  <p className="font-criolloDisplay text-4xl sm:text-5xl font-bold text-[#24557D] leading-none tabular-nums">
+                    {item.valor}
+                  </p>
+                  <p className="text-sm font-bold text-[#2D313B] mt-2 leading-snug">
+                    {item.etiqueta}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Corte diagonal de salida hacia fondo tierra oscuro */}
+          <div className="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none pointer-events-none">
+            <svg
+              viewBox="0 0 1440 44"
+              preserveAspectRatio="none"
+              className="w-full h-7 sm:h-10 block"
+              aria-hidden="true"
+            >
+              <polygon points="0,0 1440,44 0,44" fill="#000000" />
+            </svg>
+          </div>
+        </section>
+
+        {/* ============================================================
+            3. PARA QUIÉN ES (OSCURO CÁLIDO TIERRA)
+           ============================================================ */}
+        <section className="cv-section-pad bg-[#000000] py-16 sm:py-24 px-5 sm:px-8">
+          <div className="max-w-[960px] mx-auto">
+            <div className="mb-9">
+              <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#DFB264]">
+                <PampaMark className="w-4 h-4 text-[#5899CC] shrink-0" />
+                <span>Para quién es</span>
+              </p>
+              <h2
+                className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,62px)] leading-[0.96] mt-2.5 text-[#F5F6F8]"
+                style={{ textWrap: 'balance' }}
+              >
+                ESTE CURSO ES PARA{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#E2B665]">vos</em> si...
+              </h2>
+            </div>
+
+            <div className="border-t border-[#CFA052]/20">
+              {PARA_QUIEN_ES.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="border-b border-[#CFA052]/18 py-5 grid grid-cols-[34px_22px_1fr] items-start gap-3"
+                >
+                  <span className="font-criolloDisplay text-2xl font-bold text-[#DFB264] tabular-nums leading-snug">
+                    0{idx + 1}
+                  </span>
+                  <Check className="w-5 h-5 text-[#66A7DB] mt-1 shrink-0" strokeWidth={2.5} />
+                  <p className="cv-reading-text text-base sm:text-[17px] text-[#F1F2F6] leading-relaxed">
+                    {item}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 p-5 sm:p-6 bg-[#0B0B0D] border border-[#CFA052]/40 clip-facon-both text-center">
+              <p className="font-criolloSerif text-lg sm:text-xl font-semibold text-[#E8C582]">
+                No necesitás experiencia previa ni equipo especial para arrancar.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            4. LO QUE VAS A LOGRAR (BENTO ASIMÉTRICO CRIOLLO + CTA #2)
+           ============================================================ */}
+        <section className="cv-section-pad bg-[#060607] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#CFA052]/15">
+          <div className="max-w-[1140px] mx-auto">
+            <div className="mb-10">
+              <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#DFB264]">
+                <PampaMark className="w-4 h-4 text-[#5899CC] shrink-0" />
+                <span>Transformación concreta</span>
+              </p>
+              <h2
+                className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,62px)] leading-[0.96] mt-2.5 text-[#F5F6F8]"
+                style={{ textWrap: 'balance' }}
+              >
+                LO QUE VAS A{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#E2B665]">lograr</em>
+              </h2>
+            </div>
+
+            {/* Grilla bento asimétrica con bisel de facón */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {LO_QUE_VAS_A_LOGRAR.map((item, idx) => {
+                const Icon = item.Icon;
+                const isWide = idx === 4;
+                return (
+                  <div
+                    key={item.num}
+                    className={`bg-[#000000] border border-[#CFA052]/20 hover:border-[#CFA052]/50 clip-facon transition-colors p-6 sm:p-7 flex flex-col justify-between min-h-[210px] ${
+                      isWide ? 'sm:col-span-2 lg:col-span-2 bg-gradient-to-br from-[#000000] to-[#0B0B0D]' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-11 h-11 bg-[#0B0B0D] border border-[#CFA052]/30 flex items-center justify-center text-[#DFB264]">
+                        <Icon className="w-5 h-5" strokeWidth={1.8} />
+                      </div>
+                      <span className="cv-num-muted font-criolloDisplay text-3xl font-bold text-[#CFA052]/35 tabular-nums">
+                        {item.num}
+                      </span>
+                    </div>
+
+                    <div className="mt-7">
+                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide leading-tight text-[#F5F6F8] mb-2">
+                        {item.titulo}
+                      </h3>
+                      <p className="cv-reading-text text-base text-[#D2D6DF] leading-relaxed">
+                        "{item.texto}"
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Franja intermedia de conversión con CTA dorado */}
+            <div className="mt-10 bg-[#000000] border border-[#CFA052]/40 clip-facon-lg p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[1fr_auto_minmax(280px,auto)] items-center gap-5">
+              <div>
+                <p className="text-xs font-bold tracking-wide text-[#75B2E3]">
+                  Empezá desde tu casa
+                </p>
+                <p className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-[#F5F6F8] leading-tight mt-1">
+                  Llevate el sistema completo hoy mismo
+                </p>
+              </div>
+
+              <div className="md:text-right">
+                <span className="cv-dark-muted block text-xs font-semibold text-[#A6ABB8]">
+                  Desde
+                </span>
+                <strong className="font-criolloDisplay text-4xl font-bold text-[#E2B665] leading-none tabular-nums">
+                  {COURSE_CONFIG.precioBasicaArs}{' '}
+                  <small className="cv-dark-muted font-sans text-xs font-semibold text-[#A6ABB8]">ARS</small>
+                </strong>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleScrollToPrices('Resultados CTA')}
+                className="cv-cta group shine-effect clip-facon w-full min-h-[56px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(207,160,82,0.28)] transition-all cursor-pointer"
+              >
+                <span className="whitespace-nowrap">Quiero empezar ahora</span>
+                <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            5. AUTORIDAD: MAESTRO JORGE PRINA (CÁMARA OSCURA + PERGAMINO ARENA)
+           ============================================================ */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 bg-[#F5F5F2] text-[#000000] border-t border-[#CFA052]/25">
+          {/* Retrato en cámara oscura cálida con doble filete dorado */}
+          <div className="lg:col-span-5 bg-[#000000] flex items-center justify-center p-8 sm:p-12 min-h-[340px] lg:min-h-[560px]">
+            <div className="relative p-3 border border-[#CFA052]/35 clip-facon-lg">
+              <div className="border border-[#2B6592]/45 p-4 bg-[#060607]/80">
+                <img
+                  src={COURSE_CONFIG.maestroFoto}
+                  alt="Maestro Jorge Prina — Director de la Academia de Esgrima Criolla"
+                  width={620}
+                  height={760}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="w-56 sm:w-68 lg:w-full max-w-[310px] h-auto object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.8)]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Bio editorial sobre pergamino arena suave */}
+          <div className="cv-section-pad lg:col-span-7 px-5 sm:px-10 lg:px-14 py-14 lg:py-20 flex flex-col justify-center">
+            <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#24557D]">
+              <PampaMark className="cv-light-gold-accent w-4 h-4 text-[#A07628] shrink-0" />
+              <span>Quién te enseña</span>
+            </p>
+            <h2 className="font-criolloDisplay font-bold uppercase text-[clamp(38px,8vw,64px)] leading-[0.94] mt-2.5 text-[#000000]">
+              MAESTRO{' '}
+              <em className="font-criolloSerif italic font-semibold normal-case text-[#24557D]">
+                Jorge Prina
+              </em>
+            </h2>
+
+            <div className="mt-6 space-y-4 max-w-2xl">
+              {COURSE_CONFIG.maestroLineas.map((linea, idx) => (
+                <p
+                  key={idx}
+                  className={
+                    idx === 0
+                      ? 'cv-reading-text text-base sm:text-lg font-bold text-[#000000] leading-relaxed'
+                      : 'cv-reading-text text-base text-[#2D313B] leading-relaxed'
+                  }
+                >
+                  {linea}
+                </p>
+              ))}
+            </div>
+
+            {/* Credenciales como metadata editorial limpia sin cápsulas */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-7 text-sm font-bold text-[#24557D]">
+              {COURSE_CONFIG.maestroCredenciales.map((cred, idx) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="text-[#A07628]/70 text-xs">◆</span>
+                  )}
+                  <span>{cred}</span>
+                </React.Fragment>
+              ))}
+            </div>
+
+            <div className="guardapampa-sutil-light my-7 max-w-md" aria-hidden="true" />
+
+            <blockquote className="max-w-xl">
+              <p className="font-criolloSerif italic text-xl sm:text-2xl font-medium leading-snug text-[#000000]">
+                "La esgrima criolla es nuestra herencia viva, un arte de honor, templanza y destreza que hoy podés entrenar desde cualquier lugar."
+              </p>
+            </blockquote>
+          </div>
+        </section>
+
+        {/* ============================================================
+            6. RECORRIDO DEL CURSO (PERGAMINO CLARO + MAPA DE NIVELES)
+           ============================================================ */}
+        <section
+          ref={recorridoRef}
+          id="recorrido-visteador"
+          className="cv-section-pad relative bg-[#F5F5F2] text-[#000000] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#A07628]/30 scroll-mt-14 overflow-hidden"
+        >
+          <div className="max-w-[1140px] mx-auto relative z-10">
+            <div className="guardapampa-sutil-light max-w-md mb-8" aria-hidden="true" />
+
+            {/* Encabezado + Resumen en una línea */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+              <div>
+                <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#24557D]">
+                  <PampaMark className="cv-light-gold-accent w-4 h-4 text-[#A07628] shrink-0" />
+                  <span>Ruta de formación · 7 niveles progresivos</span>
+                </p>
+                <h2
+                  className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,62px)] leading-[0.96] mt-2.5 text-[#000000]"
+                  style={{ textWrap: 'balance' }}
+                >
+                  RECORRIDO DEL{' '}
+                  <em className="font-criolloSerif italic font-semibold normal-case text-[#24557D]">
+                    curso
+                  </em>
+                </h2>
+              </div>
+
+              <div className="bg-[#FFFFFF] border border-[#A07628]/30 clip-facon px-4 py-3 text-sm sm:text-[15px] font-semibold text-[#000000]">
+                {COURSE_CONFIG.resumenTemario}
+              </div>
+            </div>
+
+            {/* Selector rápido de Niveles (0 a 6) — Pulgar en móvil y acceso directo en escritorio */}
+            <div
+              role="tablist"
+              aria-label="Seleccionar nivel del curso"
+              className="cv-level-tabs grid grid-cols-7 gap-1.5 sm:gap-2.5 mb-7"
+            >
+              {COURSE_MODULES.map((mod, idx) => {
+                const isSelected = idx === activeLevelIndex;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveLevelIndex(idx)}
+                    className={`min-h-[54px] px-1 sm:px-3 py-2 flex flex-col items-center justify-center transition-all cursor-pointer border ${
+                      isSelected
+                        ? 'bg-gradient-to-b from-[#DFB264] to-[#C28F3E] text-[#000000] border-[#A07628] shadow-[0_8px_20px_rgba(140,99,41,0.28)]'
+                        : 'bg-[#F5F6F8]/90 hover:bg-[#FFFFFF] text-[#000000] border-[#A07628]/25 hover:border-[#24557D]/60'
+                    }`}
+                  >
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-85 leading-none">
+                      Nivel
+                    </span>
+                    <span className="font-criolloDisplay text-xl sm:text-2xl font-bold leading-none mt-1 tabular-nums">
+                      {mod.code}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interfaz Principal: Mapa de Ruta (Izquierda) + Ficha del Nivel (Derecha) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Ficha destacada del Nivel seleccionado (Primero en móvil para foco inmediato, derecha en desktop) */}
+              <div className="lg:col-span-7 lg:order-2">
+                <div
+                  role="tabpanel"
+                  className="bg-[#FFFFFF] border border-[#A07628]/35 clip-facon-lg p-6 sm:p-8 shadow-[0_18px_42px_rgba(9,9,11,0.08)]"
+                >
+                  {/* Barra de progreso del camino */}
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#24557D]">
+                      <PampaMark className="cv-light-gold-accent w-4 h-4 text-[#A07628] shrink-0" />
+                      <span>
+                        {activeLevel.label} de {COURSE_MODULES.length - 1}
+                      </span>
+                      {activeLevel.isBonus && (
+                        <>
+                          <span aria-hidden="true" className="cv-light-gold-accent text-[#A07628]">·</span>
+                          <span className="cv-light-gold-accent text-[#8C6520]">Incluido en el curso</span>
+                        </>
+                      )}
+                    </div>
+                    <span className="cv-light-gold-accent font-criolloDisplay text-3xl sm:text-4xl font-bold text-[#A07628]/30 leading-none tabular-nums">
+                      0{activeLevel.code}
+                    </span>
+                  </div>
+
+                  {/* Línea de progreso visual */}
+                  <div className="w-full h-1.5 bg-[#DCDCD6] mb-6 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#24557D] to-[#C89646] transition-all duration-300"
+                      style={{
+                        width: `${((activeLevelIndex + 1) / COURSE_MODULES.length) * 100}%`,
+                      }}
+                    />
+                  </div>
+
+                  <h3 className="font-criolloDisplay text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#000000] leading-[1.02]">
+                    {activeLevel.label}:{' '}
+                    <span className="font-criolloSerif italic font-semibold normal-case text-[#24557D]">
+                      {activeLevel.title}
+                    </span>
+                  </h3>
+
+                  <div className="mt-6 space-y-4">
+                    <div className="bg-[#ECECE8] border border-[#24557D]/25 p-4 sm:p-5">
+                      <p className="text-xs font-bold tracking-wide text-[#24557D] mb-1.5">
+                        Al terminar este nivel
+                      </p>
+                      <p className="cv-reading-text text-base sm:text-[17px] text-[#000000] leading-relaxed font-medium">
+                        {activeLevel.outcome}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#FFFFFF] border border-[#A07628]/25 p-4 sm:p-5">
+                      <p className="cv-light-gold-accent text-xs font-bold tracking-wide text-[#8C6520] mb-1.5">
+                        Qué vas a practicar
+                      </p>
+                      <p className="cv-reading-text text-base text-[#2D313B] leading-relaxed">
+                        {activeLevel.details}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Controles Anterior / Siguiente Nivel */}
+                  <div className="cv-level-nav mt-6 pt-5 border-t border-[#A07628]/20 flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      disabled={activeLevelIndex === 0}
+                      onClick={() => setActiveLevelIndex((prev) => Math.max(0, prev - 1))}
+                      className="min-h-[46px] px-4 py-2 border border-[#A07628]/35 hover:border-[#24557D] disabled:opacity-35 disabled:cursor-not-allowed text-sm font-bold text-[#000000] hover:text-[#24557D] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Anterior</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveLevelIndex((prev) =>
+                          prev < COURSE_MODULES.length - 1 ? prev + 1 : 0
+                        )
+                      }
+                      className="clip-facon min-h-[46px] px-5 py-2 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 text-[#000000] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap"
+                    >
+                      <span>
+                        {activeLevelIndex < COURSE_MODULES.length - 1
+                          ? 'Siguiente nivel'
+                          : 'Volver al Nivel 0'}
+                      </span>
+                      <ChevronRight className="w-4 h-4" strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Columna de Ruta Vertical Conectada (Todos los niveles visibles de un vistazo) */}
+              <div className="lg:col-span-5 lg:order-1 relative">
+                {/* Línea conectora vertical */}
+                <div
+                  className="absolute left-[23px] top-6 bottom-6 w-px bg-gradient-to-b from-[#A07628]/55 via-[#24557D]/40 to-[#A07628]/55 pointer-events-none"
+                  aria-hidden="true"
+                />
+
+                <ol className="space-y-2.5 relative">
+                  {COURSE_MODULES.map((mod, idx) => {
+                    const isSelected = idx === activeLevelIndex;
+                    const isCompleted = idx < activeLevelIndex;
+                    return (
+                      <li key={mod.id}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveLevelIndex(idx)}
+                          className={`w-full min-h-[60px] text-left flex items-center gap-3.5 px-3 py-3 transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-[#FFFFFF] border-[#24557D] clip-facon shadow-[0_8px_22px_rgba(9,9,11,0.08)]'
+                              : 'bg-[#ECECE8]/85 hover:bg-[#FFFFFF] border-[#A07628]/22 hover:border-[#24557D]/50'
+                          }`}
+                        >
+                          {/* Nodo rombo criollo */}
+                          <span
+                            className={`relative z-10 w-6 h-6 rotate-45 flex items-center justify-center shrink-0 border transition-colors ${
+                              isSelected
+                                ? 'bg-[#24557D] border-[#24557D] text-[#F5F6F8]'
+                                : isCompleted
+                                ? 'bg-[#DFB264] border-[#A07628] text-[#000000]'
+                                : 'bg-[#F5F5F2] border-[#A07628]/55 text-[#000000]'
+                            }`}
+                          >
+                            <span className="-rotate-45 font-criolloDisplay text-xs font-bold tabular-nums">
+                              {mod.code}
+                            </span>
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <span
+                              className={`block text-[11px] font-bold uppercase tracking-wider leading-none ${
+                                isSelected ? 'text-[#24557D]' : 'cv-light-gold-accent text-[#8C6520]'
+                              }`}
+                            >
+                              {mod.label}
+                            </span>
+                            <span
+                              className={`block font-criolloDisplay text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight mt-1 ${
+                                isSelected ? 'text-[#000000]' : 'text-[#1D2028]'
+                              }`}
+                            >
+                              {mod.title}
+                            </span>
+                          </div>
+
+                          <ChevronRight
+                            className={`w-4 h-4 shrink-0 transition-transform ${
+                              isSelected
+                                ? 'text-[#24557D] translate-x-0.5'
+                                : 'text-[#A07628]/60'
+                            }`}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            7. TESTIMONIOS (CARRUSEL DESLIZABLE — [EDITAR])
+           ============================================================ */}
+        <section className="cv-section-pad bg-[#060607] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#CFA052]/15">
+          <div className="max-w-[1140px] mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+              <div>
+                <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#DFB264]">
+                  <PampaMark className="w-4 h-4 text-[#5899CC] shrink-0" />
+                  <span>Alumnos en todo el mundo</span>
+                </p>
+                <h2 className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,60px)] leading-[0.96] mt-2.5 text-[#F5F6F8]">
+                  TESTIMONIOS
+                </h2>
+              </div>
+
+              <div className="cv-carousel-controls flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => scrollTestimonios('prev')}
+                  aria-label="Testimonio anterior"
+                  className="w-11 h-11 bg-[#000000] border border-[#CFA052]/30 hover:border-[#DFB264] text-[#DFB264] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollTestimonios('next')}
+                  aria-label="Siguiente testimonio"
+                  className="w-11 h-11 bg-[#000000] border border-[#CFA052]/30 hover:border-[#DFB264] text-[#DFB264] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={testimoniosScrollRef}
+              className="cv-testimonios-track flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-5 px-5 sm:mx-0 sm:px-0"
+            >
+              {COURSE_CONFIG.testimonios.map((testimonio) => (
+                <article
+                  key={testimonio.id}
+                  className="snap-center shrink-0 w-[86%] sm:w-[355px] bg-[#000000] border border-[#CFA052]/22 clip-facon overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="relative h-48 bg-[#000000] overflow-hidden">
+                      <img
+                        src={testimonio.imagen}
+                        alt={`Testimonio de ${testimonio.nombre}`}
+                        width={710}
+                        height={384}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover opacity-80"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-transparent to-black/30" />
+                    </div>
+
+                    <div className="p-5 sm:p-6">
+                      <p className="text-xs font-semibold text-[#DFB264] mb-2">
+                        {testimonio.tipoMedia}
+                      </p>
+                      <p className="cv-reading-text text-base text-[#F1F2F6] leading-relaxed">
+                        {testimonio.frase}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-[#CFA052]/15">
+                    <p className="font-criolloDisplay text-xl font-bold uppercase tracking-wide text-[#F5F6F8]">
+                      {testimonio.nombre}
+                    </p>
+                    <p className="text-sm font-medium text-[#89BEE8]">
+                      {testimonio.pais}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            8. CÓMO FUNCIONA (3 PASOS CONECTADOS)
+           ============================================================ */}
+        <section className="cv-section-pad bg-[#000000] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#CFA052]/15">
+          <div className="max-w-[1140px] mx-auto">
+            <div className="mb-10">
+              <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#DFB264]">
+                <PampaMark className="w-4 h-4 text-[#5899CC] shrink-0" />
+                <span>Simple y automático</span>
+              </p>
+              <h2
+                className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,60px)] leading-[0.96] mt-2.5 text-[#F5F6F8]"
+                style={{ textWrap: 'balance' }}
+              >
+                CÓMO FUNCIONA EN{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#E2B665]">3 pasos</em>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              {[
+                {
+                  step: '01',
+                  title: 'Pagás de forma segura',
+                  text: 'Elegís tu opción con Mercado Pago desde Argentina (hasta en 2 cuotas) o coordinás PayPal por WhatsApp desde el exterior.',
+                  Icon: CreditCard,
+                },
+                {
+                  step: '02',
+                  title: 'Recibís el acceso por email',
+                  text: 'Apenas se acredita el pago recibís tu entrada al aula virtual (y el Libro Digital exclusivo si elegiste la opción completa).',
+                  Icon: Mail,
+                },
+                {
+                  step: '03',
+                  title: 'Empezás hoy desde tu celular',
+                  text: 'Entrás con tu cuenta de Gmail y entrenás a tu ritmo, sin horarios fijos y de por vida.',
+                  Icon: Smartphone,
+                },
+              ].map((paso) => {
+                const Icon = paso.Icon;
+                return (
+                  <div
+                    key={paso.step}
+                    className="bg-[#0B0B0D] border border-[#CFA052]/22 clip-facon p-6 sm:p-7 flex flex-col justify-between"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-11 h-11 bg-[#000000] border border-[#CFA052]/30 flex items-center justify-center text-[#DFB264]">
+                        <Icon className="w-5 h-5" strokeWidth={1.8} />
+                      </div>
+                      <span className="font-criolloDisplay text-4xl font-bold text-[#6BA9DB] tabular-nums">
+                        {paso.step}
+                      </span>
+                    </div>
+                    <div className="mt-7">
+                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-[#F5F6F8] leading-tight mb-2">
+                        {paso.title}
+                      </h3>
+                      <p className="cv-reading-text text-base text-[#D2D6DF] leading-relaxed">
+                        {paso.text}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            9. INVERSIÓN / PRECIOS + 10. GARANTÍA
+           ============================================================ */}
+        <section
+          ref={preciosRef}
+          id="precios-visteador"
+          className="cv-section-pad py-16 sm:py-24 px-5 sm:px-8 border-t border-[#CFA052]/20 scroll-mt-12"
+          style={{
+            background:
+              'radial-gradient(circle at 28% 22%, rgba(207,160,82,0.2), transparent 46%), radial-gradient(circle at 78% 36%, rgba(43,101,146,0.22), transparent 46%), #000000',
+          }}
+        >
+          <div className="max-w-[960px] mx-auto">
+            <div className="text-center mb-10">
+              <div className="guardapampa-sutil-dark max-w-xs mx-auto mb-5" aria-hidden="true" />
+              <p className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-[#DFB264]">
+                <PampaMark className="w-4 h-4 text-[#5899CC] shrink-0" />
+                <span>Inversión única</span>
+              </p>
+              <h2
+                className="font-criolloDisplay font-bold uppercase text-[clamp(38px,9vw,70px)] leading-[0.94] mt-2.5 text-[#F5F6F8]"
+                style={{ textWrap: 'balance' }}
+              >
+                ELEGÍ TU OPCIÓN PARA{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#E2B665]">
+                  empezar hoy
+                </em>
+              </h2>
+              <p className="cv-reading-text text-base sm:text-lg text-[#D5D8E0] mt-3 max-w-xl mx-auto">
+                Un solo pago, sin cuotas mensuales de plataforma y con acceso de por vida.
+              </p>
+            </div>
+
+            {/* Dos tarjetas de alto impacto apiladas en móvil, lado a lado en escritorio */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-stretch">
+              {/* TARJETA DESTACADA: CURSO + KIT COMPLETO ($170.000 ARS — MÁS ELEGIDA) */}
+              <div className="relative bg-gradient-to-b from-[#14110B] via-[#0B0B0D] to-[#050506] border-2 border-[#E2B665] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_54px_rgba(207,160,82,0.32),0_26px_64px_rgba(0,0,0,0.82)] ring-1 ring-[#E2B665]/35">
+                <div>
+                  <div className="bg-gradient-to-r from-[#1F4D73] via-[#2B6592] to-[#1F4D73] border-b-2 border-[#E2B665]/75 px-5 py-3.5 flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#FFFFFF] flex items-center gap-1.5">
+                      <Package className="w-4 h-4 text-[#F5D69B] shrink-0" />
+                      <span>MÁS ELEGIDA</span>
+                    </span>
+                    <span className="text-xs font-extrabold text-[#F5D69B]">
+                      Envío gratis en Argentina
+                    </span>
+                  </div>
+
+                  <div className="p-6 sm:p-7 pb-0">
+                    <h3 className="font-criolloDisplay text-3xl sm:text-[34px] font-bold uppercase tracking-wide text-[#FFFFFF] leading-none">
+                      Curso + Kit Completo
+                    </h3>
+
+                    <div className="mt-4 flex items-baseline gap-2">
+                      <span className="font-criolloDisplay text-[58px] sm:text-[66px] font-bold text-[#F0C778] leading-none tabular-nums drop-shadow-[0_0_22px_rgba(226,182,101,0.35)]">
+                        {COURSE_CONFIG.precioKitArs}
+                      </span>
+                      <span className="cv-dark-muted text-base font-bold text-[#C7CCD8]">ARS</span>
+                    </div>
+
+                    <p className="text-sm font-bold text-[#98C8EE] mt-1.5">
+                      {COURSE_CONFIG.cuotasTexto}
+                    </p>
+
+                    <div className="mt-4 bg-[#181208] border border-[#E2B665]/60 px-3.5 py-2.5">
+                      <p className="text-sm font-bold text-[#F5D69B] tabular-nums">
+                        Valor por separado:{' '}
+                        <span className="line-through opacity-80">
+                          {COURSE_CONFIG.valorSeparadoKitArs}
+                        </span>{' '}
+                        · Ahorrás {COURSE_CONFIG.ahorroKitArs}
+                      </p>
+                    </div>
+
+                    <ul className="mt-6 mb-5 space-y-3 text-base text-[#F5F6F8]">
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Acceso completo a los 7 niveles (Nivel 0 al Nivel 6)</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 font-semibold text-[#F5D69B]">
+                        <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Cuchillo de entrenamiento incluido</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 font-semibold text-[#F5D69B]">
+                        <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Remera oficial de Esgrima Criolla incluida</span>
+                      </li>
+                      <li className="flex items-start gap-2.5 font-semibold text-[#98C8EE]">
+                        <Truck className="w-5 h-5 text-[#98C8EE] shrink-0 mt-0.5" />
+                        <span>Envío gratis a toda Argentina</span>
+                      </li>
+                    </ul>
+
+                    {/* Bonus editorial integrado con armonía debajo de la lista */}
+                    <div className="border-t border-[#E2B665]/35 pt-4 mb-6 flex items-start gap-3">
+                      <BookOpen className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={1.9} />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold tracking-wide text-[#E8C582]">
+                          Exclusivo de esta opción · Edición agotada
+                        </p>
+                        <p className="font-criolloSerif italic text-lg font-semibold text-[#FFFFFF] leading-snug mt-0.5">
+                          Libro Digital «Esgrima Criolla y otras yerbas...»
+                        </p>
+                        <p className="cv-reading-text cv-dark-muted text-sm text-[#C7CCD8] leading-snug mt-0.5">
+                          Ya no se consigue en ningún lado — incluido únicamente con el curso completo.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="px-6 sm:px-7 pb-6 sm:pb-7">
+                  <a
+                    href={COURSE_CONFIG.linkMercadoPagoKit}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackPurchaseClick('Click MP Kit', 'Curso + Kit', 170000, 'ARS')}
+                    className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-base font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(226,182,101,0.44)] transition-all"
+                  >
+                    <span className="whitespace-nowrap">Quiero el curso + kit</span>
+                    <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.5} />
+                  </a>
+                </div>
+              </div>
+
+              {/* TARJETA BÁSICA ($116.000 ARS) — ALTA PRESENCIA EN AZUL PATRIA */}
+              <div className="relative bg-gradient-to-b from-[#0A141E] via-[#070B10] to-[#050608] border-2 border-[#5899CC] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_46px_rgba(43,101,146,0.34),0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-[#89BEE8]/30">
+                <div>
+                  <div className="bg-[#132A40] border-b-2 border-[#5899CC]/65 px-5 py-3.5 flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-[0.11em] text-[#DCEEFF] flex items-center gap-1.5">
+                      <PampaMark className="w-4 h-4 text-[#E2B665] shrink-0" />
+                      <span>Opción Básica · Solo curso online</span>
+                    </span>
+                  </div>
+
+                  <div className="p-6 sm:p-7 pb-0">
+                    <h3 className="font-criolloDisplay text-3xl sm:text-[34px] font-bold uppercase tracking-wide text-[#FFFFFF] leading-none">
+                      Curso Online Completo
+                    </h3>
+
+                    <div className="mt-4 flex items-baseline gap-2">
+                      <span className="font-criolloDisplay text-[58px] sm:text-[66px] font-bold text-[#FFFFFF] leading-none tabular-nums drop-shadow-[0_0_18px_rgba(137,190,232,0.32)]">
+                        {COURSE_CONFIG.precioBasicaArs}
+                      </span>
+                      <span className="cv-dark-muted text-base font-bold text-[#C7CCD8]">ARS</span>
+                    </div>
+
+                    <p className="text-sm font-bold text-[#98C8EE] mt-1.5">
+                      {COURSE_CONFIG.cuotasTexto}
+                    </p>
+
+                    <ul className="my-6 space-y-3 text-base text-[#EFF3F8]">
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Acceso completo del Nivel 0 al Nivel 5</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Nivel 6: Bonus Teórico incluido</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Prácticas guiadas paso a paso desde tu celular</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>Acceso inmediato por email y de por vida</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="px-6 sm:px-7 pb-6 sm:pb-7">
+                  <a
+                    href={COURSE_CONFIG.linkMercadoPagoBasica}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackPurchaseClick('Click MP Basica', 'Opción Básica', 116000, 'ARS')}
+                    className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#1F4D73] via-[#2B6592] to-[#1F4D73] hover:brightness-110 active:scale-[0.99] text-[#FFFFFF] border-2 border-[#89BEE8] font-sans text-base font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(43,101,146,0.46)] transition-all"
+                  >
+                    <span className="whitespace-nowrap">Quiero la básica</span>
+                    <ArrowRight className="w-5 h-5 text-[#F5D69B] shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.5} />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Tarjeta Exterior (US$ 97 — WhatsApp con mensaje prearmado -> PayPal del Maestro) */}
+            <div className="mt-6 bg-[#060607] border border-[#2B6592]/60 clip-facon p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div>
+                <p className="text-xs font-bold tracking-wide text-[#89BEE8]">
+                  Alumnos en el exterior
+                </p>
+                <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-[#F5F6F8] mt-1 leading-tight">
+                  ¿Te inscribís desde fuera de Argentina?
+                </h3>
+                <p className="cv-reading-text text-base text-[#D2D6DF] mt-1">
+                  Curso online completo (Niveles 0 al 6) · Escribinos por WhatsApp, el Maestro Jorge Prina te pasa su PayPal y te habilitamos el acceso al curso.
+                </p>
+              </div>
+
+              <div className="sm:text-right shrink-0 space-y-2.5 sm:min-w-[275px]">
+                <p className="font-criolloDisplay text-4xl font-bold text-[#E2B665] leading-none tabular-nums">
+                  {COURSE_CONFIG.precioUsd}
+                </p>
+                <a
+                  href={COURSE_CONFIG.linkWhatsappExterior}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackPurchaseClick('Click WhatsApp Exterior', 'Curso Exterior USD', 97, 'USD')}
+                  className="cv-cta group clip-facon w-full min-h-[52px] px-5 py-3.5 bg-[#000000] hover:bg-[#24557D] text-[#F5F6F8] border border-[#5899CC] font-sans text-sm font-extrabold tracking-wide flex items-center justify-between gap-3 transition-all"
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <MessageCircle className="w-4 h-4 text-[#DFB264] group-hover:text-[#F5F6F8] shrink-0" />
+                    <span>Inscribirme desde el exterior</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[#DFB264] group-hover:text-[#F5F6F8] shrink-0 group-hover:translate-x-1 transition-transform" />
+                </a>
+              </div>
+            </div>
+
+            {/* ============================================================
+                10. GARANTÍA Y SEGURIDAD DE COMPRA
+               ============================================================ */}
+            <div className="mt-6 bg-[#060607] border border-[#CFA052]/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center text-center sm:text-left gap-4">
+              <div className="w-14 h-14 bg-[#24557D]/25 border border-[#5899CC]/60 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-8 h-8 text-[#E2B665]" />
+              </div>
+              <div>
+                <h3 className="font-criolloDisplay text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F6F8] leading-tight">
+                  Pago 100% seguro con Mercado Pago o PayPal y acceso garantizado
+                </h3>
+                <p className="cv-reading-text text-base text-[#D2D6DF] mt-1">
+                  Tu compra está protegida. Desde Argentina recibís el acceso automáticamente por correo; desde el exterior lo coordinás directo con el Maestro Jorge Prina por WhatsApp.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            11. PREGUNTAS FRECUENTES (PERGAMINO CLARO NUMERADO)
+           ============================================================ */}
+        <section className="cv-section-pad bg-[#F5F5F2] text-[#000000] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#A07628]/30">
+          <div className="max-w-[960px] mx-auto">
+            <div className="mb-9">
+              <p className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#24557D]">
+                <PampaMark className="cv-light-gold-accent w-4 h-4 text-[#A07628] shrink-0" />
+                <span>Respuestas directas</span>
+              </p>
+              <h2 className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,62px)] leading-[0.96] mt-2.5 text-[#000000]">
+                PREGUNTAS{' '}
+                <em className="font-criolloSerif italic font-semibold normal-case text-[#24557D]">
+                  frecuentes
+                </em>
+              </h2>
+            </div>
+
+            <div className="border-t border-[#A07628]/30">
+              {COURSE_FAQS.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                const num = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+                return (
+                  <div key={idx} className="border-b border-[#A07628]/25">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full min-h-[72px] py-4 text-left flex items-center justify-between gap-4 cursor-pointer group"
+                    >
+                      <span className="grid grid-cols-[36px_1fr] items-center gap-3">
+                        <b className="font-criolloDisplay text-2xl font-bold text-[#24557D] tabular-nums">
+                          {num}
+                        </b>
+                        <span className="font-sans text-lg sm:text-xl font-bold text-[#000000] group-hover:text-[#24557D] transition-colors leading-snug">
+                          {faq.question}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`cv-light-gold-accent w-5 h-5 text-[#A07628] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="cv-faq-answer pb-6 pl-[48px] pr-4">
+                        <p className="cv-reading-text text-base text-[#2D313B] leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            12. CIERRE EMOCIONAL CRIOLLO CON GUARDA PAMPA Y CTA DORADO
+           ============================================================ */}
+        <section className="cv-section-pad relative py-20 sm:py-28 px-5 sm:px-8 text-center flex items-center justify-center min-h-[580px] overflow-hidden bg-[#000000] border-t border-[#CFA052]/25">
+          <img
+            src={COURSE_CONFIG.heroBackdropImage}
+            alt=""
+            aria-hidden="true"
+            width={1600}
+            height={1067}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover object-[center_35%] opacity-14 pointer-events-none"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, #000000 0%, rgba(0,0,0,0.76) 50%, #000000 100%)',
+            }}
+          />
+
+          <div className="relative z-10 max-w-[820px] mx-auto w-full">
             <img
               src="/logo.png"
               onError={(e) => {
                 e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
               }}
-              alt="Logo Academia de Esgrima Criolla Buenas y Santas"
-              className="w-10 h-10 object-contain shrink-0"
+              alt="Escudo Academia de Esgrima Criolla"
+              width={64}
+              height={64}
+              loading="lazy"
+              decoding="async"
+              className="w-16 h-16 mx-auto mb-4 object-contain drop-shadow-[0_6px_18px_rgba(207,160,82,0.3)]"
             />
-            <div className="truncate">
-              <p className="font-display text-sm sm:text-base font-bold text-[#F2EFE9] leading-tight truncate">
-                Esgrima Criolla
-              </p>
-              <p className="text-xs text-[#D4AA6A] leading-tight truncate">
-                Maestro Jorge Prina
-              </p>
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={onBack}
-            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#D6D0C4] hover:text-[#F2EFE9] transition-colors cursor-pointer shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4 text-[#D4AA6A]" />
-            <span>Sitio principal</span>
-          </button>
-        </div>
-      </header>
+            <div className="guardapampa-sutil-dark max-w-xs mx-auto mb-5" aria-hidden="true" />
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6">
-        {/* ============================================================
-            1. HERO (ORIENTADO AL RESULTADO + VIDEO VERTICAL 9:16)
-           ============================================================ */}
-        <section className="pt-7 pb-12 border-b border-[#D4AA6A]/15">
-          <div className="space-y-5">
-            <p className="text-sm sm:text-base font-semibold tracking-wide text-[#78B7E8] uppercase">
-              Curso online · Desde cero
+            <p className="text-xs sm:text-sm font-bold text-[#DFB264] mb-3">
+              Acceso inmediato · De por vida
             </p>
 
-            <h1
-              className="font-display text-[2rem] sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#F2EFE9]"
+            <h2
+              className="font-criolloDisplay font-bold uppercase text-[clamp(40px,9.5vw,72px)] leading-[0.94] text-[#F5F6F8]"
               style={{ textWrap: 'balance' }}
             >
-              Aprendé a manejar el facón y el poncho como un gaucho, desde tu casa
-            </h1>
-
-            <p className="text-base sm:text-lg leading-relaxed text-[#E6E0D6]">
-              Un <strong className="text-[#D4AA6A] font-semibold">visteador</strong> es quien domina el arte argentino de medir la distancia, cubrirse con el poncho y manejar el hierro con templanza y precisión.
-            </p>
-
-            {/* Reproductor / Espacio para Video Vertical (9:16) con Poster y Botón de Play */}
-            <div className="pt-1">
-              <div className="mx-auto w-full max-w-[320px] sm:max-w-[340px] rounded-2xl overflow-hidden bg-[#1C1E21] border-2 border-[#2B6592]/75 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
-                <div className="relative aspect-[9/16] w-full bg-[#111315]">
-                  {isPlayingVideo && hasCustomVideo ? (
-                    isYoutubeEmbed ? (
-                      <iframe
-                        src={`${COURSE_CONFIG.videoPresentacionUrl}?autoplay=1&rel=0`}
-                        title="Presentación del curso De Cero a Visteador"
-                        className="w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <video
-                        src={COURSE_CONFIG.videoPresentacionUrl}
-                        poster={COURSE_CONFIG.videoPosterImage}
-                        controls
-                        autoPlay
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                    )
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (hasCustomVideo) {
-                          setIsPlayingVideo(true);
-                        } else {
-                          handleScrollToRecorrido();
-                        }
-                      }}
-                      aria-label="Reproducir video de presentación del curso"
-                      className="group relative w-full h-full flex flex-col items-center justify-between p-5 text-center cursor-pointer"
-                    >
-                      <img
-                        src={COURSE_CONFIG.videoPosterImage}
-                        alt="Maestro Jorge Prina enseñando Esgrima Criolla"
-                        referrerPolicy="no-referrer"
-                        className="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/35 to-[#111315]/60" />
-
-                      <div className="relative z-10 w-full flex items-center justify-between text-xs font-semibold text-[#F2EFE9]/90">
-                        <span className="text-[#78B7E8]">De Cero a Visteador</span>
-                        <span>Maestro Jorge Prina</span>
-                      </div>
-
-                      {/* Botón de Play central */}
-                      <div className="relative z-10 flex flex-col items-center gap-3">
-                        <div className="w-20 h-20 rounded-full bg-[#2B6592] group-hover:bg-[#3577AA] border-2 border-[#F2EFE9]/80 flex items-center justify-center shadow-[0_0_35px_rgba(43,101,146,0.75)] group-active:scale-95 transition-all">
-                          <Play className="w-9 h-9 text-[#F2EFE9] fill-current ml-1" />
-                        </div>
-                        <span className="font-display text-sm font-bold text-[#F2EFE9] bg-[#16120E]/85 px-3.5 py-1.5 rounded-md border border-[#D4AA6A]/40">
-                          Mirar presentación
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 w-full text-left">
-                        <p className="font-display text-lg font-bold text-[#F2EFE9] leading-snug">
-                          El sistema completo paso a paso desde cero
-                        </p>
-                        <p className="text-sm text-[#D6D0C4] mt-0.5">
-                          Entrená a tu ritmo desde el celular o la compu
-                        </p>
-                      </div>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* CTA #1: Quiero empezar ahora + Ver qué incluye */}
-            <div className="pt-3 space-y-3">
-              <button
-                type="button"
-                onClick={() => handleScrollToPrices('Hero CTA')}
-                className="w-full min-h-[56px] px-6 py-4 bg-[#2B6592] hover:bg-[#3577AA] active:scale-[0.99] text-[#F2EFE9] font-display text-lg font-bold rounded-xl shadow-[0_12px_30px_rgba(43,101,146,0.4)] transition-all cursor-pointer"
-              >
-                Quiero empezar ahora
-              </button>
-
-              <button
-                type="button"
-                onClick={handleScrollToRecorrido}
-                className="w-full min-h-[52px] px-6 py-3.5 bg-[#221E1A] hover:bg-[#2C2621] text-[#F2EFE9] font-display text-base font-semibold rounded-xl border border-[#D4AA6A]/35 transition-colors cursor-pointer"
-              >
-                Ver qué incluye
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            2. PRUEBA RÁPIDA (FRANJA DE 4 DATOS DE CONFIANZA)
-           ============================================================ */}
-        <section className="py-8 border-b border-[#D4AA6A]/15" aria-label="Datos de respaldo de la academia">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            {COURSE_CONFIG.metricasConfianza.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-[#221E1A] border border-[#D4AA6A]/25 rounded-xl p-4 text-center"
-              >
-                <p className="font-display text-xl sm:text-2xl font-extrabold text-[#D4AA6A] tabular-nums">
-                  {item.valor}
-                </p>
-                <p className="text-sm text-[#E6E0D6] mt-1 leading-snug">
-                  {item.etiqueta}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ============================================================
-            3. PARA QUIÉN ES
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-3">
-            ¿Para quién es este curso?
-          </h2>
-          <p className="text-base text-[#DCD6CC] leading-relaxed mb-6">
-            Armamos esta formación pensando en vos si te identificás con alguno de estos casos:
-          </p>
-
-          <ul className="space-y-4 mb-6">
-            {PARA_QUIEN_ES.map((item, idx) => (
-              <li
-                key={idx}
-                className="bg-[#221E1A] border border-[#2B6592]/40 rounded-xl p-4 flex items-start gap-3.5"
-              >
-                <CheckCircle2 className="w-6 h-6 text-[#78B7E8] shrink-0 mt-0.5" />
-                <span className="text-base text-[#F2EFE9] leading-relaxed">
-                  {item}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="bg-[#221E1A] border border-[#D4AA6A]/45 rounded-xl p-4 text-center">
-            <p className="font-display text-base sm:text-lg font-bold text-[#D4AA6A]">
-              No necesitás experiencia previa ni equipo especial para empezar.
-            </p>
-          </div>
-        </section>
-
-        {/* ============================================================
-            4. LO QUE VAS A LOGRAR (EN PRIMERA PERSONA + CTA #2)
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-3">
-            Lo que vas a lograr al terminar
-          </h2>
-          <p className="text-base text-[#DCD6CC] leading-relaxed mb-6">
-            Paso a paso, vas a pasar de no haber agarrado nunca un facón a decir con seguridad:
-          </p>
-
-          <div className="space-y-3.5 mb-8">
-            {LO_QUE_VAS_A_LOGRAR.map((logro, idx) => (
-              <div
-                key={idx}
-                className="bg-[#1C1E21] border border-[#F2EFE9]/12 rounded-xl p-4 sm:p-5 flex items-start gap-3.5"
-              >
-                <span className="w-7 h-7 rounded-lg bg-[#2B6592] text-[#F2EFE9] font-display text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
-                  {idx + 1}
-                </span>
-                <p className="text-base text-[#F2EFE9] leading-relaxed font-medium">
-                  "{logro}"
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA #2: Después de resultados */}
-          <button
-            type="button"
-            onClick={() => handleScrollToPrices('Resultados CTA')}
-            className="w-full min-h-[56px] px-6 py-4 bg-[#2B6592] hover:bg-[#3577AA] active:scale-[0.99] text-[#F2EFE9] font-display text-lg font-bold rounded-xl shadow-[0_12px_30px_rgba(43,101,146,0.38)] transition-all cursor-pointer"
-          >
-            Quiero empezar ahora
-          </button>
-        </section>
-
-        {/* ============================================================
-            5. MAESTRO JORGE PRINA
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <p className="text-sm font-semibold text-[#D4AA6A] uppercase tracking-wider mb-2">
-            Quién te guía en cada clase
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-6">
-            Maestro Jorge Prina
-          </h2>
-
-          <div className="bg-[#221E1A] border border-[#D4AA6A]/35 rounded-2xl overflow-hidden shadow-xl">
-            <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
-              <div className="sm:col-span-5 bg-[#16120E] flex items-center justify-center p-6">
-                <img
-                  src={COURSE_CONFIG.maestroFoto}
-                  alt="Maestro Jorge Prina — Director de la Academia de Esgrima Criolla Buenas y Santas"
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-44 h-44 sm:w-full sm:h-auto max-h-64 object-contain rounded-xl"
-                />
-              </div>
-
-              <div className="sm:col-span-7 p-5 sm:p-7 flex flex-col justify-center space-y-3.5">
-                {COURSE_CONFIG.maestroLineas.map((linea, idx) => (
-                  <p key={idx} className="text-base text-[#E6E0D6] leading-relaxed">
-                    {linea}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            6. RECORRIDO DEL CURSO (ACORDEÓN CON LO QUE VAS A LOGRAR)
-           ============================================================ */}
-        <section ref={recorridoRef} id="recorrido-visteador" className="py-12 border-b border-[#D4AA6A]/15 scroll-mt-20">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-2">
-            Recorrido del curso
-          </h2>
-          <p className="text-base text-[#DCD6CC] leading-relaxed mb-4">
-            Tocá cada módulo para ver qué vas a poder hacer al terminarlo:
-          </p>
-
-          {/* Barra superior de resumen del temario */}
-          <div className="bg-[#221E1A] border border-[#2B6592]/55 rounded-xl px-4 py-3.5 mb-5">
-            <p className="font-display text-sm sm:text-base font-semibold text-[#9BD0FA] text-center">
-              {COURSE_CONFIG.resumenTemario}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {COURSE_MODULES.map((mod) => {
-              const isOpen = openModuleId === mod.id;
-              const isBonus = Boolean(mod.isBonus);
-
-              return (
-                <div
-                  key={mod.id}
-                  className={`rounded-xl border transition-colors overflow-hidden ${
-                    isBonus
-                      ? isOpen
-                        ? 'bg-[#25201A] border-[#D4AA6A]'
-                        : 'bg-[#221E1A] border-[#6E4726]'
-                      : isOpen
-                        ? 'bg-[#1F2429] border-[#2B6592]'
-                        : 'bg-[#1C1E21] border-[#F2EFE9]/15'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenModuleId(isOpen ? null : mod.id)}
-                    className="w-full min-h-[68px] px-4 sm:px-5 py-4 text-left flex items-center justify-between gap-3.5 cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <span
-                        className={`block text-xs sm:text-sm font-bold uppercase tracking-wide mb-0.5 ${
-                          isBonus ? 'text-[#D4AA6A]' : 'text-[#78B7E8]'
-                        }`}
-                      >
-                        {mod.label}
-                      </span>
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#F2EFE9] leading-snug">
-                        {mod.title}
-                      </h3>
-                      <p className="text-base text-[#DCD6CC] mt-1 leading-relaxed">
-                        {mod.outcome}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                        isOpen
-                          ? 'bg-[#2B6592] border-[#2B6592] text-[#F2EFE9] rotate-180'
-                          : 'border-[#F2EFE9]/25 text-[#D6D0C4]'
-                      }`}
-                    >
-                      <ChevronDown className="w-5 h-5" />
-                    </div>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-[#F2EFE9]/10">
-                      <p className="text-base text-[#E6E0D6] leading-relaxed">
-                        <strong className="text-[#F2EFE9] font-semibold">Incluye: </strong>
-                        {mod.details}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ============================================================
-            7. TESTIMONIOS (CARRUSEL DESLIZABLE — DATOS [EDITAR])
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <div className="flex items-end justify-between gap-3 mb-5">
-            <div>
-              <p className="text-sm font-semibold text-[#D4AA6A] uppercase tracking-wider mb-1">
-                Alumnos reales
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9]">
-                Lo que dicen quienes ya entrenan
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollTestimonios('prev')}
-                aria-label="Testimonio anterior"
-                className="w-11 h-11 rounded-xl bg-[#221E1A] border border-[#D4AA6A]/35 text-[#D4AA6A] flex items-center justify-center cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollTestimonios('next')}
-                aria-label="Siguiente testimonio"
-                className="w-11 h-11 rounded-xl bg-[#221E1A] border border-[#D4AA6A]/35 text-[#D4AA6A] flex items-center justify-center cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={testimoniosScrollRef}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
-          >
-            {COURSE_CONFIG.testimonios.map((testimonio) => (
-              <article
-                key={testimonio.id}
-                className="snap-center shrink-0 w-[86%] sm:w-[320px] bg-[#221E1A] border border-[#D4AA6A]/30 rounded-2xl overflow-hidden flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative h-44 bg-[#111315] overflow-hidden">
-                    <img
-                      src={testimonio.imagen}
-                      alt={`Testimonio de ${testimonio.nombre}`}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover opacity-80"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#221E1A] via-transparent to-black/30" />
-                    <span className="absolute bottom-3 left-3 text-xs font-semibold text-[#D4AA6A] bg-[#16120E]/90 px-2.5 py-1 rounded-md border border-[#D4AA6A]/30">
-                      {testimonio.tipoMedia}
-                    </span>
-                  </div>
-
-                  <div className="p-5">
-                    <p className="text-base text-[#F2EFE9] leading-relaxed">
-                      {testimonio.frase}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-5 pb-5 pt-3 border-t border-[#F2EFE9]/10">
-                  <p className="font-display text-base font-bold text-[#F2EFE9]">
-                    {testimonio.nombre}
-                  </p>
-                  <p className="text-sm text-[#D4AA6A]">
-                    {testimonio.pais}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* ============================================================
-            8. CÓMO FUNCIONA (3 PASOS ILUSTRADOS)
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-3">
-            ¿Cómo funciona la inscripción?
-          </h2>
-          <p className="text-base text-[#DCD6CC] leading-relaxed mb-6">
-            Empezás en menos de 2 minutos con estos 3 pasos simples:
-          </p>
-
-          <div className="space-y-4">
-            <div className="bg-[#221E1A] border border-[#2B6592]/45 rounded-xl p-5 flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[#2B6592]/25 border border-[#2B6592] flex items-center justify-center shrink-0 text-[#78B7E8]">
-                <CreditCard className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#78B7E8]">
-                  Paso 1
-                </p>
-                <h3 className="font-display text-lg font-bold text-[#F2EFE9] mt-0.5">
-                  Pagás de forma segura
-                </h3>
-                <p className="text-base text-[#DCD6CC] leading-relaxed mt-1">
-                  Elegís acá abajo tu opción con Mercado Pago desde Argentina o PayPal desde el exterior.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#221E1A] border border-[#D4AA6A]/40 rounded-xl p-5 flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[#6E4726]/30 border border-[#D4AA6A]/60 flex items-center justify-center shrink-0 text-[#D4AA6A]">
-                <Mail className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#D4AA6A]">
-                  Paso 2
-                </p>
-                <h3 className="font-display text-lg font-bold text-[#F2EFE9] mt-0.5">
-                  Recibís el acceso por email al instante
-                </h3>
-                <p className="text-base text-[#DCD6CC] leading-relaxed mt-1">
-                  Apenas se acredita el pago, te llega un correo automático con tu entrada al aula y el Libro Digital.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#221E1A] border border-[#2B6592]/45 rounded-xl p-5 flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-[#2B6592]/25 border border-[#2B6592] flex items-center justify-center shrink-0 text-[#78B7E8]">
-                <Smartphone className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#78B7E8]">
-                  Paso 3
-                </p>
-                <h3 className="font-display text-lg font-bold text-[#F2EFE9] mt-0.5">
-                  Empezás hoy desde tu celular
-                </h3>
-                <p className="text-base text-[#DCD6CC] leading-relaxed mt-1">
-                  Ingresás con tu cuenta de Gmail y mirás las clases a tu ritmo, sin horarios fijos y para siempre.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            9. PRECIOS (DOS TARJETAS APILADAS + TARJETA EXTERIOR)
-           ============================================================ */}
-        <section ref={preciosRef} id="precios-visteador" className="py-12 border-b border-[#D4AA6A]/15 scroll-mt-20">
-          <div className="mb-7">
-            <p className="text-sm font-semibold text-[#78B7E8] uppercase tracking-wider mb-1">
-              Inscripción inmediata
-            </p>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#F2EFE9] mb-2">
-              Elegí tu opción para empezar hoy
+              TU PRIMER PASO COMO{' '}
+              <em className="font-criolloSerif italic font-semibold normal-case text-[#E2B665]">
+                visteador
+              </em>{' '}
+              EMPIEZA HOY
             </h2>
-            <p className="text-base text-[#DCD6CC] leading-relaxed">
-              Un solo pago con acceso de por vida. Sin mensualidades ni costos ocultos.
+
+            <p className="cv-reading-text text-base sm:text-lg text-[#DCE0E8] max-w-xl mx-auto mt-5 leading-relaxed">
+              Entrená el manejo del facón y el poncho desde tu casa con el método paso a paso del Maestro Jorge Prina.
             </p>
-          </div>
 
-          {/* Dos tarjetas apiladas (Full-width mobile-first) */}
-          <div className="space-y-6">
-            {/* OPCIÓN DESTACADA: CURSO + KIT ($160.000 ARS — MÁS ELEGIDA) */}
-            <div className="bg-[#1F2328] border-2 border-[#2B6592] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(43,101,146,0.28)]">
-              <div className="bg-[#2B6592] px-5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F2EFE9] flex items-center gap-1.5">
-                  <Package className="w-4 h-4 shrink-0" />
-                  <span>MÁS ELEGIDA · CURSO + KIT</span>
-                </span>
-                <span className="text-xs sm:text-sm font-bold text-[#F5D096]">
-                  Envío gratis en Argentina
-                </span>
-              </div>
+            <strong className="block font-criolloDisplay text-5xl font-bold text-[#E2B665] mt-6 mb-5 leading-none tabular-nums">
+              {COURSE_CONFIG.precioBasicaArs}{' '}
+              <small className="cv-dark-muted font-sans text-sm font-semibold text-[#A6ABB8]">
+                ARS (Básica) · {COURSE_CONFIG.precioKitArs} (con Kit)
+              </small>
+            </strong>
 
-              <div className="p-5 sm:p-7">
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9]">
-                  Curso + Cuchillo + Remera Oficial
-                </h3>
-
-                <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
-                  <span className="font-display text-4xl sm:text-5xl font-extrabold text-[#F2EFE9] tabular-nums">
-                    {COURSE_CONFIG.precioKitArs}
-                  </span>
-                  <span className="text-base font-semibold text-[#D6D0C4]">ARS</span>
-                </div>
-
-                <p className="text-sm sm:text-base text-[#9BD0FA] font-medium mt-1">
-                  {COURSE_CONFIG.cuotasTexto}
-                </p>
-
-                <div className="mt-3 inline-block bg-[#16120E] border border-[#D4AA6A]/50 rounded-lg px-3.5 py-2">
-                  <p className="text-sm sm:text-base font-semibold text-[#D4AA6A] tabular-nums">
-                    Valor por separado: <span className="line-through opacity-80">{COURSE_CONFIG.valorSeparadoKitArs}</span> · Ahorrás {COURSE_CONFIG.ahorroKitArs}
-                  </p>
-                </div>
-
-                <ul className="my-6 space-y-3.5 text-base text-[#F2EFE9]">
-                  <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                    <span>Acceso completo a los 6 módulos e Introducción paso a paso</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                    <span>Módulo Bonus + Libro Digital de Esgrima Criolla de regalo</span>
-                  </li>
-                  <li className="flex items-start gap-3 font-semibold text-[#F5D096]">
-                    <CheckCircle2 className="w-5 h-5 text-[#D4AA6A] shrink-0 mt-0.5" />
-                    <span>Cuchillo de entrenamiento incluido para tus prácticas</span>
-                  </li>
-                  <li className="flex items-start gap-3 font-semibold text-[#F5D096]">
-                    <CheckCircle2 className="w-5 h-5 text-[#D4AA6A] shrink-0 mt-0.5" />
-                    <span>Remera oficial de Esgrima Criolla incluida</span>
-                  </li>
-                  <li className="flex items-start gap-3 font-semibold text-[#9BD0FA]">
-                    <Truck className="w-5 h-5 text-[#9BD0FA] shrink-0 mt-0.5" />
-                    <span>Envío gratis a domicilio a toda Argentina</span>
-                  </li>
-                </ul>
-
-                <a
-                  href={COURSE_CONFIG.linkMercadoPagoKit}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackPurchaseClick('Click MP Kit', 'Curso + Kit', 160000, 'ARS')}
-                  className="w-full min-h-[56px] px-6 py-4 bg-[#2B6592] hover:bg-[#3577AA] active:scale-[0.99] text-[#F2EFE9] font-display text-lg font-bold rounded-xl shadow-[0_12px_30px_rgba(43,101,146,0.45)] flex items-center justify-center text-center transition-all"
-                >
-                  Quiero el curso + kit
-                </a>
-              </div>
-            </div>
-
-            {/* OPCIÓN BÁSICA ($116.000 ARS) */}
-            <div className="bg-[#221E1A] border border-[#F2EFE9]/20 rounded-2xl p-5 sm:p-7 shadow-xl">
-              <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#78B7E8] mb-1">
-                Opción Básica · Solo Curso Online
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9]">
-                Curso Online Completo
-              </h3>
-
-              <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
-                <span className="font-display text-4xl sm:text-5xl font-extrabold text-[#F2EFE9] tabular-nums">
-                  {COURSE_CONFIG.precioBasicaArs}
-                </span>
-                <span className="text-base font-semibold text-[#D6D0C4]">ARS</span>
-              </div>
-
-              <p className="text-sm sm:text-base text-[#D6D0C4] mt-1">
-                {COURSE_CONFIG.cuotasTexto}
-              </p>
-
-              <ul className="my-6 space-y-3.5 text-base text-[#E6E0D6]">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                  <span>Acceso a los 6 módulos prácticos y teóricos e Introducción</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                  <span>Módulo Bonus (Acondicionamiento, Legislación y Primeros Auxilios)</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                  <span>Libro Digital de regalo</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#78B7E8] shrink-0 mt-0.5" />
-                  <span>Acceso inmediato por email y de por vida</span>
-                </li>
-              </ul>
+            <div className="max-w-[520px] mx-auto space-y-3.5">
+              <button
+                type="button"
+                onClick={() => handleScrollToPrices('Cierre CTA')}
+                className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-base font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(207,160,82,0.35)] transition-all cursor-pointer"
+              >
+                <span className="whitespace-nowrap">Quiero empezar ahora</span>
+                <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
+              </button>
 
               <a
-                href={COURSE_CONFIG.linkMercadoPagoBasica}
+                href={COURSE_CONFIG.linkWhatsappSoporte}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackPurchaseClick('Click MP Basica', 'Opción Básica', 116000, 'ARS')}
-                className="w-full min-h-[56px] px-6 py-4 bg-[#16120E] hover:bg-[#2A241E] active:scale-[0.99] text-[#F2EFE9] font-display text-lg font-bold rounded-xl border-2 border-[#2B6592] flex items-center justify-center text-center transition-all"
+                className="cv-cta w-full min-h-[52px] px-6 py-3.5 bg-[#060607] hover:bg-[#121317] text-[#F5F6F8] border border-[#CFA052]/40 font-sans text-sm sm:text-base font-bold flex items-center justify-center gap-2.5 transition-colors"
               >
-                Quiero la básica
+                <MessageCircle className="w-5 h-5 text-[#E2B665] shrink-0" />
+                <span>Tengo una duda</span>
               </a>
             </div>
-
-            {/* TARJETA EXTERIOR (USD / PAYPAL) */}
-            <div className="bg-[#221E1A] border border-[#6E4726] rounded-2xl p-5 sm:p-7">
-              <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#D4AA6A] mb-1">
-                Alumnos Internacionales
-              </p>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#F2EFE9]">
-                ¿Te inscribís desde fuera de Argentina?
-              </h3>
-              <p className="text-base text-[#DCD6CC] leading-relaxed mt-2">
-                Accedé al curso online completo (6 módulos + Introducción + Bonus + Libro Digital) desde cualquier país del mundo.
-              </p>
-
-              <div className="mt-4 mb-5 flex items-baseline gap-2">
-                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[#D4AA6A] tabular-nums">
-                  {COURSE_CONFIG.precioUsd}
-                </span>
-                <span className="text-sm text-[#D6D0C4]">
-                  · Pago único vía PayPal o tarjeta internacional
-                </span>
-              </div>
-
-              <a
-                href={COURSE_CONFIG.linkPayPal}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackPurchaseClick('Click PayPal Exterior', 'Curso Exterior USD', 97, 'USD')}
-                className="w-full min-h-[54px] px-6 py-3.5 bg-[#16120E] hover:bg-[#2A231C] active:scale-[0.99] text-[#F2EFE9] font-display text-base sm:text-lg font-bold rounded-xl border border-[#D4AA6A]/60 flex items-center justify-center text-center transition-all"
-              >
-                Inscribirme desde el exterior
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            10. GARANTÍA Y PAGO SEGURO
-           ============================================================ */}
-        <section className="py-10 border-b border-[#D4AA6A]/15">
-          <div className="bg-[#221E1A] border border-[#2B6592]/60 rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center text-center sm:text-left gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-[#2B6592]/20 border border-[#2B6592] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-9 h-9 text-[#78B7E8]" />
-            </div>
-            <div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F2EFE9]">
-                Pago 100% seguro con Mercado Pago o PayPal y acceso automático por email
-              </h2>
-              <p className="text-base text-[#DCD6CC] leading-relaxed mt-1.5">
-                Tu compra está protegida. Apenas se confirma el pago, nuestro sistema te envía automáticamente el acceso al aula virtual y tu Libro Digital sin demoras.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            11. PREGUNTAS FRECUENTES (ACORDEÓN DE 9 PREGUNTAS)
-           ============================================================ */}
-        <section className="py-12 border-b border-[#D4AA6A]/15">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] mb-2">
-            Preguntas frecuentes
-          </h2>
-          <p className="text-base text-[#DCD6CC] leading-relaxed mb-6">
-            Resolvé cualquier duda antes de dar el paso:
-          </p>
-
-          <div className="space-y-3">
-            {COURSE_FAQS.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className={`rounded-xl border transition-colors overflow-hidden ${
-                    isOpen
-                      ? 'bg-[#221E1A] border-[#D4AA6A]/55'
-                      : 'bg-[#1C1E21] border-[#F2EFE9]/15'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full min-h-[60px] px-4 sm:px-5 py-4 text-left flex items-center justify-between gap-3.5 cursor-pointer"
-                  >
-                    <h3 className="font-display text-base sm:text-lg font-bold text-[#F2EFE9] leading-snug">
-                      {faq.question}
-                    </h3>
-                    <div
-                      className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                        isOpen
-                          ? 'bg-[#D4AA6A] border-[#D4AA6A] text-[#16120E] rotate-180'
-                          : 'border-[#F2EFE9]/25 text-[#D6D0C4]'
-                      }`}
-                    >
-                      <ChevronDown className="w-4 h-4" />
-                    </div>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-[#F2EFE9]/10">
-                      <p className="text-base text-[#E6E0D6] leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ============================================================
-            12. CIERRE EMOCIONAL (CTA #4 + WHATSAPP SECUNDARIO)
-           ============================================================ */}
-        <section className="py-12 text-center">
-          <img
-            src="/logo.png"
-            onError={(e) => {
-              e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
-            }}
-            alt="Escudo Academia de Esgrima Criolla"
-            loading="lazy"
-            decoding="async"
-            className="w-16 h-16 mx-auto mb-4 object-contain"
-          />
-
-          <h2
-            className="font-display text-3xl sm:text-4xl font-extrabold text-[#F2EFE9] leading-tight mb-3"
-            style={{ textWrap: 'balance' }}
-          >
-            Tu primer paso como visteador empieza hoy
-          </h2>
-
-          <p className="text-base sm:text-lg text-[#DCD6CC] max-w-xl mx-auto leading-relaxed mb-7">
-            Aprendé a defenderte con el poncho y a manejar el facón desde tu casa con la guía paso a paso del Maestro Jorge Prina.
-          </p>
-
-          <div className="space-y-3.5 max-w-md mx-auto">
-            <button
-              type="button"
-              onClick={() => handleScrollToPrices('Cierre CTA')}
-              className="w-full min-h-[56px] px-6 py-4 bg-[#2B6592] hover:bg-[#3577AA] active:scale-[0.99] text-[#F2EFE9] font-display text-lg font-bold rounded-xl shadow-[0_12px_30px_rgba(43,101,146,0.45)] transition-all cursor-pointer"
-            >
-              Quiero empezar ahora
-            </button>
-
-            <a
-              href={COURSE_CONFIG.linkWhatsappSoporte}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full min-h-[52px] px-6 py-3.5 bg-[#221E1A] hover:bg-[#2C2621] text-[#F2EFE9] font-display text-base font-semibold rounded-xl border border-[#D4AA6A]/40 flex items-center justify-center gap-2.5 transition-colors"
-            >
-              <MessageCircle className="w-5 h-5 text-[#D4AA6A] shrink-0" />
-              <span>Tengo una duda</span>
-            </a>
           </div>
         </section>
       </main>
+
+      {/* FOOTER COMPACTO */}
+      <footer className="cv-footer cv-section-pad border-t border-[#CFA052]/18 bg-[#000000] px-5 py-9 pb-28 sm:pb-10">
+        <div className="max-w-[1140px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <strong className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-[#F5F6F8]">
+            ACADEMIA DE ESGRIMA <span className="text-[#E2B665]">CRIOLLA</span>
+          </strong>
+          <p className="cv-dark-muted text-xs text-[#8F96A6]">
+            © 2026 Academia de Esgrima Criolla — Maestro Jorge Prina. Todos los derechos reservados.
+          </p>
+        </div>
+      </footer>
 
       {/* ============================================================
           BARRA DE COMPRA FIJA ABAJO (SE OCULTA AL VER PRECIOS)
          ============================================================ */}
       {!isPricesVisible && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-40 bg-[#16120E]/96 backdrop-blur-md border-t border-[#2B6592]/70 px-4 py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.75)]"
-          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          className="cv-sticky-bar fixed bottom-0 left-0 right-0 z-50 border-t border-[#CFA052]/35 bg-[#000000]/95 backdrop-blur-md px-3.5 py-2.5 shadow-[0_-12px_30px_rgba(0,0,0,0.75)]"
+          style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))' }}
         >
-          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <div className="cv-sticky-bar-inner max-w-[940px] mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
-              <p className="text-xs text-[#D6D0C4] truncate">
-                Acceso de por vida
-              </p>
-              <p className="font-display text-base sm:text-lg font-extrabold text-[#F2EFE9] tabular-nums truncate">
-                Desde {COURSE_CONFIG.precioBasicaArs} ARS
-              </p>
+              <span className="block text-[11px] font-semibold text-[#DFB264] truncate">
+                Acceso de por vida · Desde
+              </span>
+              <strong className="cv-sticky-price block font-criolloDisplay text-2xl font-bold text-[#F5F6F8] leading-none tabular-nums truncate">
+                {COURSE_CONFIG.precioBasicaArs} ARS
+              </strong>
             </div>
 
             <button
               type="button"
               onClick={() => handleScrollToPrices('Sticky Bar CTA')}
-              className="min-h-[48px] px-5 py-2.5 bg-[#2B6592] hover:bg-[#3577AA] active:scale-[0.98] text-[#F2EFE9] font-display text-sm sm:text-base font-bold rounded-xl shadow-[0_6px_20px_rgba(43,101,146,0.45)] transition-all shrink-0 cursor-pointer whitespace-nowrap"
+              className="cv-sticky-cta clip-facon min-h-[48px] px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.98] text-[#000000] font-sans text-xs sm:text-sm font-extrabold tracking-wide inline-flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer whitespace-nowrap"
             >
-              Quiero empezar ahora
+              <span>Quiero empezar ahora</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.4} />
             </button>
           </div>
         </div>
@@ -1219,64 +1732,67 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
 
   return (
     <div
-      className="fixed inset-0 z-[120] bg-[#121417]/90 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[120] bg-[#000000]/92 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-approved-title"
     >
       <div
-        className="relative w-full max-w-xl max-h-[92dvh] overflow-y-auto bg-[#23262A] border-t sm:border border-[#2B6592]/75 rounded-t-2xl sm:rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.65)] text-[#F2EFE9] font-sans"
+        className="cv-modal-sheet relative w-full max-w-xl max-h-[92dvh] overflow-y-auto bg-[#060607] border-t sm:border border-[#CFA052]/60 rounded-t-xl sm:rounded-none sm:clip-facon-lg shadow-[0_30px_80px_rgba(0,0,0,0.78)] text-[#F5F6F8] font-sans"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="sm:hidden pt-3 pb-1 flex justify-center">
-          <div className="w-10 h-1 bg-[#F2EFE9]/25 rounded-full" />
+          <div className="w-10 h-1 bg-[#CFA052]/35 rounded-full" />
         </div>
 
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar confirmación"
-          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors cursor-pointer"
+          className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#A6ABB8] hover:text-[#F5F6F8] transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="p-6 sm:p-8 text-center">
-          <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-[#2B6592]/20 border border-[#2B6592]/70 flex items-center justify-center">
-            <CheckCircle2 className="w-8 h-8 text-[#78B7E8]" />
+          <div className="w-14 h-14 mx-auto mb-4 bg-[#CFA052]/15 border border-[#CFA052] flex items-center justify-center">
+            <Check className="w-8 h-8 text-[#E2B665]" strokeWidth={2.5} />
           </div>
 
-          <p className="text-sm font-semibold text-[#78B7E8] mb-1.5">
+          <p className="text-xs font-bold tracking-wide text-[#DFB264] mb-2">
             Pago aprobado
           </p>
 
           <h2
             id="payment-approved-title"
-            className="font-display text-2xl sm:text-3xl font-bold text-[#F2EFE9] leading-tight mb-3.5"
+            className="font-criolloDisplay text-3xl sm:text-4xl font-bold uppercase text-[#F5F6F8] leading-[1.02] mb-4"
             style={{ textWrap: 'balance' }}
           >
-            ¡Inscripción confirmada! Bienvenido a De Cero a Visteador.
+            ¡Inscripción confirmada! Bienvenido a{' '}
+            <span className="font-criolloSerif italic normal-case text-[#E2B665]">
+              De Cero a Visteador
+            </span>
+            .
           </h2>
 
-          <p className="text-base text-[#E4E0D8] leading-relaxed mb-4">
-            En los próximos 2 minutos vas a recibir un correo automático con tu acceso al aula y el Libro Digital (revisá también las carpetas de Spam o Promociones).
+          <p className="text-base text-[#DCE0E8] leading-relaxed mb-4">
+            En los próximos 2 minutos vas a recibir un correo automático con tu acceso al aula virtual (revisá también las carpetas de Spam o Promociones).
           </p>
 
-          <div className="bg-[#1C1E21] border border-[#6E4726] rounded-xl px-4 py-3 mb-4 flex items-center justify-center gap-2.5 text-left sm:text-center">
-            <Mail className="w-5 h-5 text-[#D4AA6A] flex-shrink-0" />
-            <p className="text-base font-semibold text-[#F2EFE9]">
+          <div className="bg-[#000000] border border-[#CFA052]/45 px-4 py-3 mb-4 flex items-center justify-center gap-2.5 text-left sm:text-center">
+            <Mail className="w-5 h-5 text-[#E2B665] flex-shrink-0" />
+            <p className="text-base font-bold text-[#F5F6F8]">
               Importante: ingresá al aula desde una cuenta de Gmail.
             </p>
           </div>
 
-          {/* Aviso para quienes compraron la Opción Curso + Kit ($160.000) */}
-          <div className="bg-[#1C1E21] border border-[#2B6592]/60 rounded-xl p-4 mb-5 text-left">
-            <p className="font-display text-base font-bold text-[#9BD0FA] flex items-center gap-2 mb-1">
-              <Package className="w-5 h-5 shrink-0" />
-              <span>¿Elegiste la opción de {COURSE_CONFIG.precioKitArs} con Cuchillo y Remera?</span>
+          <div className="bg-[#000000] border border-[#2B6592] p-4 mb-5 text-left">
+            <p className="font-criolloDisplay text-xl font-bold uppercase text-[#98C8EE] flex items-center gap-2 mb-1">
+              <Package className="w-5 h-5 shrink-0 text-[#E2B665]" />
+              <span>¿Elegiste la opción completa de {COURSE_CONFIG.precioKitArs} con Kit y Libro Digital?</span>
             </p>
-            <p className="text-sm sm:text-base text-[#DCD8D0] leading-relaxed">
-              Escribinos por WhatsApp con tu nombre para indicarnos tu <strong className="text-[#F2EFE9]">talle de remera</strong> y los <strong className="text-[#F2EFE9]">datos de envío gratis</strong> dentro de Argentina.
+            <p className="text-base text-[#D2D6DF] leading-relaxed">
+              Escribinos por WhatsApp con tu nombre para indicarnos tu <strong className="text-[#F5F6F8]">talle de remera</strong>, los <strong className="text-[#F5F6F8]">datos de envío gratis</strong> dentro de Argentina y recibir tu copia del libro digital <strong className="text-[#E2B665]">«Esgrima Criolla y otras yerbas...»</strong>.
             </p>
           </div>
 
@@ -1285,7 +1801,7 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
               href={COURSE_CONFIG.linkWhatsappSoporte}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full min-h-[54px] inline-flex items-center justify-center gap-2.5 px-5 py-3.5 bg-[#2B6592] hover:bg-[#3577AA] text-[#F2EFE9] font-display text-base font-bold rounded-xl transition-colors leading-snug"
+              className="clip-facon w-full min-h-[54px] inline-flex items-center justify-center gap-2.5 px-5 py-3.5 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 text-[#000000] font-sans text-sm sm:text-base font-extrabold tracking-wide transition-all leading-snug"
             >
               <MessageCircle className="w-5 h-5 flex-shrink-0" />
               <span>Coordinar envío / talle o consultar acceso por WhatsApp</span>
@@ -1294,7 +1810,7 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
             <button
               type="button"
               onClick={onClose}
-              className="w-full min-h-[44px] py-2 text-base font-medium text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors cursor-pointer"
+              className="w-full min-h-[44px] py-2 text-sm font-semibold text-[#A6ABB8] hover:text-[#F5F6F8] transition-colors cursor-pointer"
             >
               Cerrar aviso
             </button>

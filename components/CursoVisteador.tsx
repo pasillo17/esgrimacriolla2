@@ -37,12 +37,12 @@ export const COURSE_CONFIG = {
   portadaImagen: COURSE_COVER_IMAGE,
 
   // Precios y Links de Pago — Argentina (Mercado Pago)
-  precioBasicaArs: '$116.000',
+  precioBasicaArs: '$117.000',
   linkMercadoPagoBasica: 'https://mpago.la/TU-LINK-BASICA-AQUI',
 
-  precioKitArs: '$170.000',
+  precioKitArs: '$168.000',
   valorSeparadoKitArs: '$210.000',
-  ahorroKitArs: '$40.000',
+  ahorroKitArs: '$42.000',
   linkMercadoPagoKit: 'https://mpago.la/TU-LINK-KIT-AQUI',
 
   cuotasTexto: 'o hasta en 2 cuotas con Mercado Pago',
@@ -59,6 +59,9 @@ export const COURSE_CONFIG = {
   linkWhatsappSoporte:
     'https://api.whatsapp.com/send?phone=5492216246179&text=' +
     encodeURIComponent('¡Buenas y Santas! Tengo una duda sobre el curso online De Cero a Visteador.'),
+
+  // Perfil oficial de reseñas en Google Maps (5 estrellas)
+  linkResenasGoogleMaps: 'https://maps.app.goo.gl/5RUow9NegMFTbGzm7?g_st=aw',
 
   // IDs de seguimiento (Dejar vacíos hasta activar campañas)
   metaPixelId: '', // Ej: '123456789012345'
@@ -151,7 +154,7 @@ export const trackPurchaseClick = (
         content_name: `De Cero a Visteador - ${planName}`,
         content_category: 'Curso Online Esgrima Criolla',
         status: actionName,
-        value: value ?? 116000,
+        value: value ?? 117000,
         currency,
       });
     }
@@ -160,11 +163,11 @@ export const trackPurchaseClick = (
       window.gtag('event', 'begin_checkout', {
         event_label: `${planName} (${actionName})`,
         currency,
-        value: value ?? 116000,
+        value: value ?? 117000,
         items: [
           {
             item_name: `De Cero a Visteador - ${planName}`,
-            price: value ?? 116000,
+            price: value ?? 117000,
             quantity: 1,
           },
         ],
@@ -341,7 +344,7 @@ const COURSE_FAQS: CourseFaq[] = [
   {
     question: '¿Cómo sé si lo estoy haciendo bien sin un maestro?',
     answer:
-      'Cada nivel muestra los movimientos desde distintos ángulos, marca los errores más comunes para que los evites y cierra con una práctica guiada para que entrenes a la par del Maestro Jorge Prina.',
+      'Cada nivel muestra los movimientos desde distintos ángulos, marca los errores más comunes para que los evites y cierra con una práctica guiada junto al Maestro Jorge Prina. Además, dentro de Skool tenés acceso a nuestra comunidad privada de Esgrima Criolla para preguntar tus dudas y recibir orientación.',
   },
   {
     question: '¿Cuánto dura el acceso?',
@@ -351,7 +354,7 @@ const COURSE_FAQS: CourseFaq[] = [
   {
     question: '¿Cómo llega el kit?',
     answer:
-      'Si elegís la opción completa de $170.000 ARS (Curso + Kit + Libro Digital «Esgrima Criolla y otras yerbas...»), apenas se acredita tu pago coordinamos tu talle de remera y te despachamos el cuchillo de entrenamiento y la remera con envío gratis a cualquier punto de Argentina.',
+      'Si elegís la opción completa de $168.000 ARS (Curso + Kit + Libro Digital «Esgrima Criolla y otras yerbas...»), apenas se acredita tu pago coordinamos tu talle de remera y te despachamos el cuchillo de entrenamiento y la remera con envío gratis a cualquier punto de Argentina.',
   },
   {
     question: '¿Puedo pagar en cuotas?',
@@ -401,7 +404,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
   }, []);
 
   const handleScrollToPrices = (sourceLabel: string) => {
-    trackPurchaseClick(sourceLabel, 'Scroll a Precios', 170000, 'ARS');
+    trackPurchaseClick(sourceLabel, 'Scroll a Precios', 168000, 'ARS');
     preciosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -1136,6 +1139,15 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 <h2 className="font-criolloDisplay font-bold uppercase text-[clamp(36px,8vw,60px)] leading-[0.96] mt-2.5 text-[#F5F6F8]">
                   TESTIMONIOS
                 </h2>
+                <a
+                  href={COURSE_CONFIG.linkResenasGoogleMaps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#89BEE8] hover:text-[#DFB264] transition-colors mt-2"
+                >
+                  <span>5,0 en Google Maps · Ver reseñas verificadas</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </a>
               </div>
 
               <div className="cv-carousel-controls flex items-center gap-2 shrink-0">
@@ -1236,13 +1248,13 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 {
                   step: '02',
                   title: 'Recibís el acceso por email',
-                  text: 'Apenas se acredita el pago recibís tu entrada al aula virtual (y el Libro Digital exclusivo si elegiste la opción completa).',
+                  text: 'Apenas se acredita el pago recibís tu entrada a nuestra plataforma en Skool (y el Libro Digital exclusivo si elegiste la opción completa).',
                   Icon: Mail,
                 },
                 {
                   step: '03',
                   title: 'Empezás hoy desde tu celular',
-                  text: 'Entrás con tu cuenta de Gmail y entrenás a tu ritmo, sin horarios fijos y de por vida.',
+                  text: 'Entrás al curso y a la comunidad privada de Esgrima Criolla en Skool para entrenar a tu ritmo, consultar dudas y ver material exclusivo de por vida.',
                   Icon: Smartphone,
                 },
               ].map((paso) => {
@@ -1310,7 +1322,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
             {/* Dos tarjetas de alto impacto apiladas en móvil, lado a lado en escritorio */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7 items-stretch">
-              {/* TARJETA DESTACADA: CURSO + KIT COMPLETO ($170.000 ARS — MÁS ELEGIDA) */}
+              {/* TARJETA DESTACADA: CURSO + KIT COMPLETO ($168.000 ARS — MÁS ELEGIDA) */}
               <div className="relative bg-gradient-to-b from-[#14110B] via-[#0B0B0D] to-[#050506] border-2 border-[#E2B665] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_54px_rgba(207,160,82,0.32),0_26px_64px_rgba(0,0,0,0.82)] ring-1 ring-[#E2B665]/35">
                 <div>
                   <div className="bg-gradient-to-r from-[#1F4D73] via-[#2B6592] to-[#1F4D73] border-b-2 border-[#E2B665]/75 px-5 py-3.5 flex items-center justify-between gap-2">
@@ -1354,6 +1366,13 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                         <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
                         <span>Acceso completo a los 7 niveles (Nivel 0 al Nivel 6)</span>
                       </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>
+                          <strong className="text-[#FFFFFF] font-semibold">Plataforma Skool + Comunidad privada:</strong>{' '}
+                          resolvé tus dudas y accedé a contenido exclusivo solo para miembros
+                        </span>
+                      </li>
                       <li className="flex items-start gap-2.5 font-semibold text-[#F5D69B]">
                         <Check className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={2.6} />
                         <span>Cuchillo de entrenamiento incluido</span>
@@ -1391,7 +1410,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     href={COURSE_CONFIG.linkMercadoPagoKit}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackPurchaseClick('Click MP Kit', 'Curso + Kit', 170000, 'ARS')}
+                    onClick={() => trackPurchaseClick('Click MP Kit', 'Curso + Kit', 168000, 'ARS')}
                     className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-base font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(226,182,101,0.44)] transition-all"
                   >
                     <span className="whitespace-nowrap">Quiero el curso + kit</span>
@@ -1400,7 +1419,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 </div>
               </div>
 
-              {/* TARJETA BÁSICA ($116.000 ARS) — ALTA PRESENCIA EN AZUL PATRIA */}
+              {/* TARJETA BÁSICA ($117.000 ARS) — ALTA PRESENCIA EN AZUL PATRIA */}
               <div className="relative bg-gradient-to-b from-[#0A141E] via-[#070B10] to-[#050608] border-2 border-[#5899CC] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_46px_rgba(43,101,146,0.34),0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-[#89BEE8]/30">
                 <div>
                   <div className="bg-[#132A40] border-b-2 border-[#5899CC]/65 px-5 py-3.5 flex items-center justify-between gap-2">
@@ -1437,6 +1456,13 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       </li>
                       <li className="flex items-start gap-2.5">
                         <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
+                        <span>
+                          <strong className="text-[#FFFFFF] font-semibold">Plataforma Skool + Comunidad privada:</strong>{' '}
+                          resolvé tus dudas y accedé a contenido exclusivo solo para miembros
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <Check className="w-5 h-5 text-[#89BEE8] shrink-0 mt-0.5" strokeWidth={2.6} />
                         <span>Prácticas guiadas paso a paso desde tu celular</span>
                       </li>
                       <li className="flex items-start gap-2.5">
@@ -1452,7 +1478,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     href={COURSE_CONFIG.linkMercadoPagoBasica}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackPurchaseClick('Click MP Basica', 'Opción Básica', 116000, 'ARS')}
+                    onClick={() => trackPurchaseClick('Click MP Basica', 'Opción Básica', 117000, 'ARS')}
                     className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#1F4D73] via-[#2B6592] to-[#1F4D73] hover:brightness-110 active:scale-[0.99] text-[#FFFFFF] border-2 border-[#89BEE8] font-sans text-base font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(43,101,146,0.46)] transition-all"
                   >
                     <span className="whitespace-nowrap">Quiero la básica</span>
@@ -1472,7 +1498,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                   ¿Te inscribís desde fuera de Argentina?
                 </h3>
                 <p className="cv-reading-text text-base text-[#D2D6DF] mt-1">
-                  Curso online completo (Niveles 0 al 6) · Escribinos por WhatsApp, el Maestro Jorge Prina te pasa su PayPal y te habilitamos el acceso al curso.
+                  Curso online completo + comunidad privada en Skool (Niveles 0 al 6) · Escribinos por WhatsApp, el Maestro Jorge Prina te pasa su PayPal y te habilitamos el acceso.
                 </p>
               </div>
 
@@ -1776,13 +1802,13 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
           </h2>
 
           <p className="text-base text-[#DCE0E8] leading-relaxed mb-4">
-            En los próximos 2 minutos vas a recibir un correo automático con tu acceso al aula virtual (revisá también las carpetas de Spam o Promociones).
+            En los próximos 2 minutos vas a recibir un correo automático con tu acceso al curso y a nuestra comunidad privada en Skool (revisá también las carpetas de Spam o Promociones).
           </p>
 
           <div className="bg-[#000000] border border-[#CFA052]/45 px-4 py-3 mb-4 flex items-center justify-center gap-2.5 text-left sm:text-center">
             <Mail className="w-5 h-5 text-[#E2B665] flex-shrink-0" />
             <p className="text-base font-bold text-[#F5F6F8]">
-              Importante: ingresá al aula desde una cuenta de Gmail.
+              Importante: ingresá a Skool con el mismo email con el que realizaste tu inscripción.
             </p>
           </div>
 

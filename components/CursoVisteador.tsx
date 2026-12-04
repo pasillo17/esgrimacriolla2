@@ -38,12 +38,13 @@ export const COURSE_CONFIG = {
 
   // Precios y Links de Pago — Argentina (Mercado Pago)
   precioBasicaArs: '$117.000',
-  linkMercadoPagoBasica: 'https://mpago.la/TU-LINK-BASICA-AQUI',
+  linkMercadoPagoBasica:
+    'https://www.mercadopago.com.ar/payment-link/v1/go?link-id=6a6cc171-6e84-45bd-85ec-6a037fcdfb2d&router-request-id=baf08f57-817c-4ec2-b88b-a3d655e59233',
 
   precioKitArs: '$168.000',
   valorSeparadoKitArs: '$210.000',
   ahorroKitArs: '$42.000',
-  linkMercadoPagoKit: 'https://mpago.la/TU-LINK-KIT-AQUI',
+  linkMercadoPagoKit: 'https://mpago.li/1VGp7qY',
 
   cuotasTexto: 'o hasta en 2 cuotas con Mercado Pago',
 

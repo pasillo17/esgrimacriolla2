@@ -394,9 +394,167 @@
             animation: hero-sheen-sweep 8.2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
             will-change: transform, opacity;
         }
+        /* =====================================================================
+           LUCES AMBIENTALES Y ACABADO FINAL — EXCLUSIVO "DE CERO A VISTEADOR"
+           ===================================================================== */
+        @keyframes cv-orb-float-gold {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+                opacity: 0.48;
+            }
+            50% {
+                transform: translate3d(38px, -26px, 0) scale(1.12);
+                opacity: 0.78;
+            }
+        }
+        @keyframes cv-orb-float-blue {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(1);
+                opacity: 0.42;
+            }
+            50% {
+                transform: translate3d(-34px, 28px, 0) scale(1.14);
+                opacity: 0.72;
+            }
+        }
+        @keyframes cv-beam-drift {
+            0%, 100% {
+                transform: translate3d(-4%, 0, 0) rotate(-14deg);
+                opacity: 0.16;
+            }
+            50% {
+                transform: translate3d(5%, -2%, 0) rotate(-11deg);
+                opacity: 0.34;
+            }
+        }
+        @keyframes cv-spark-rise {
+            0% {
+                transform: translate3d(0, 12px, 0) scale(0.75);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.65;
+            }
+            80% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translate3d(14px, -78px, 0) scale(1.15);
+                opacity: 0;
+            }
+        }
+        @keyframes cv-hero-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 20px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        @keyframes cv-panel-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 10px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        @keyframes cv-faq-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -6px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+        @keyframes cv-pricing-halo {
+            0%, 100% {
+                box-shadow: 0 0 46px rgba(207, 160, 82, 0.28), 0 26px 64px rgba(0, 0, 0, 0.82);
+            }
+            50% {
+                box-shadow: 0 0 64px rgba(226, 182, 101, 0.46), 0 26px 64px rgba(0, 0, 0, 0.82);
+            }
+        }
+        .curso-visteador-page .cv-orb-gold {
+            background: radial-gradient(circle, rgba(226, 182, 101, 0.24) 0%, rgba(207, 160, 82, 0.08) 42%, transparent 72%);
+            filter: blur(22px);
+            animation: cv-orb-float-gold 14s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-orb-blue {
+            background: radial-gradient(circle, rgba(88, 153, 204, 0.24) 0%, rgba(36, 85, 125, 0.1) 45%, transparent 74%);
+            filter: blur(26px);
+            animation: cv-orb-float-blue 17s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-light-beam {
+            background: linear-gradient(90deg, transparent 0%, rgba(226, 182, 101, 0.14) 38%, rgba(88, 153, 204, 0.14) 62%, transparent 100%);
+            filter: blur(28px);
+            animation: cv-beam-drift 13s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-spark {
+            background: radial-gradient(circle, rgba(245, 214, 155, 0.92) 0%, rgba(207, 160, 82, 0) 72%);
+            border-radius: 9999px;
+            animation: cv-spark-rise var(--cv-spark-dur, 9s) ease-in-out infinite;
+            animation-delay: var(--cv-spark-delay, 0s);
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-hero-stagger {
+            animation: cv-hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .curso-visteador-page .cv-panel-enter {
+            animation: cv-panel-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .curso-visteador-page .cv-faq-enter {
+            animation: cv-faq-enter 0.26s ease-out both;
+        }
+        .curso-visteador-page .cv-pricing-featured {
+            animation: cv-pricing-halo 5.5s ease-in-out infinite;
+        }
+        .curso-visteador-page [data-cv-reveal] {
+            opacity: 0;
+            transform: translate3d(0, 22px, 0);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .curso-visteador-page [data-cv-reveal="visible"] {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+        .curso-visteador-page .cv-card-polish {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+        }
+        @media (hover: hover) {
+            .curso-visteador-page .cv-card-polish:hover {
+                transform: translate3d(0, -4px, 0);
+                box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(207, 160, 82, 0.14);
+            }
+        }
         @media (prefers-reduced-motion: reduce) {
-            .animate-guardapampa, .animate-scroll, .dust-particle, .hero-sheen-bar {
+            .animate-guardapampa,
+            .animate-scroll,
+            .dust-particle,
+            .hero-sheen-bar,
+            .curso-visteador-page .cv-orb-gold,
+            .curso-visteador-page .cv-orb-blue,
+            .curso-visteador-page .cv-light-beam,
+            .curso-visteador-page .cv-spark,
+            .curso-visteador-page .cv-hero-stagger,
+            .curso-visteador-page .cv-panel-enter,
+            .curso-visteador-page .cv-faq-enter,
+            .curso-visteador-page .cv-pricing-featured {
                 animation: none !important;
+            }
+            .curso-visteador-page [data-cv-reveal] {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
         }
 

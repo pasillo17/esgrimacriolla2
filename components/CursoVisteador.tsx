@@ -425,7 +425,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
       {/* ============================================================
           FRANJA SUPERIOR INSTITUCIONAL CRIOLLA (AZUL PATRIA + FILETE ORO)
          ============================================================ */}
-      <div className="cv-top-bar relative z-30 bg-[#1F4D73] border-b border-[#CFA052]/60 text-[#F5F6F8] min-h-[44px] px-4 py-2 flex items-center justify-between sm:justify-center gap-3 text-xs sm:text-sm">
+      <div className="cv-top-bar cv-topbar-enter relative z-30 bg-[#1F4D73] border-b border-[#CFA052]/60 text-[#F5F6F8] min-h-[44px] px-4 py-2 flex items-center justify-between sm:justify-center gap-3 text-xs sm:text-sm">
         <div className="flex items-center justify-center gap-2.5 flex-wrap">
           <PampaMark className="w-4 h-4 text-[#E3B86B] shrink-0" />
           <span className="font-bold tracking-wide text-[#F5F6F8]">
@@ -464,7 +464,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             height={1067}
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-[66%_center] opacity-18 lg:opacity-15 pointer-events-none"
+            className="cv-backdrop-enter absolute inset-0 w-full h-full object-cover object-[66%_center] opacity-18 lg:opacity-15 pointer-events-none"
           />
           <div
             className="absolute inset-0 pointer-events-none"
@@ -502,7 +502,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             <div className="lg:col-span-6">
               <div
                 className="cv-hero-stagger flex items-center gap-3.5 mb-5"
-                style={{ animationDelay: '40ms' }}
+                style={{ animationDelay: '70ms' }}
               >
                 <img
                   src="/logo.png"
@@ -525,7 +525,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
               <h1
                 className="cv-hero-stagger font-criolloDisplay font-bold uppercase text-[clamp(52px,14vw,96px)] leading-[0.92] tracking-tight text-[#F5F6F8]"
-                style={{ textWrap: 'balance', animationDelay: '100ms' }}
+                style={{ textWrap: 'balance', animationDelay: '150ms' }}
               >
                 DE CERO A{' '}
                 <span className="font-criolloSerif italic font-semibold normal-case text-[#E2B665] tracking-normal block sm:inline">
@@ -535,29 +535,30 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
               <p
                 className="cv-hero-stagger font-criolloSerif text-[clamp(22px,5.2vw,30px)] font-medium leading-[1.2] text-[#ECECE8] mt-5 max-w-xl"
-                style={{ animationDelay: '170ms' }}
+                style={{ animationDelay: '240ms' }}
               >
                 Aprendé a manejar el facón y el poncho como un gaucho, desde tu casa.
               </p>
 
               <p
                 className="cv-hero-stagger cv-reading-text text-base sm:text-[17px] leading-[1.65] text-[#D5D8E0] mt-4 max-w-xl"
-                style={{ animationDelay: '220ms' }}
+                style={{ animationDelay: '320ms' }}
               >
                 Es un <strong className="text-[#F5F6F8] font-semibold">curso online de videos divididos en niveles, desde lo más básico hasta lo más complejo</strong>. Un <strong className="text-[#E2B665] font-semibold">visteador</strong> es quien domina el arte argentino de medir la distancia, cubrirse con el poncho y manejar el hierro con templanza y precisión.
               </p>
 
               {/* 3 puntos directos */}
-              <ul
-                className="cv-hero-stagger mt-6 mb-7 space-y-2.5 max-w-lg"
-                style={{ animationDelay: '270ms' }}
-              >
+              <ul className="mt-6 mb-7 space-y-2.5 max-w-lg">
                 {[
                   'Sin experiencia previa ni años de academia.',
                   'Sin necesitar equipo especial para empezar hoy.',
                   'Con prácticas guiadas paso a paso desde tu celular.',
                 ].map((linea, idx) => (
-                  <li key={idx} className="grid grid-cols-[20px_1fr] items-start gap-2.5 text-base text-[#F1F2F6] leading-snug">
+                  <li
+                    key={idx}
+                    className="cv-hero-stagger grid grid-cols-[20px_1fr] items-start gap-2.5 text-base text-[#F1F2F6] leading-snug"
+                    style={{ animationDelay: `${390 + idx * 70}ms` }}
+                  >
                     <Check className="w-5 h-5 text-[#CFA052] mt-0.5 shrink-0" strokeWidth={2.5} />
                     <span>{linea}</span>
                   </li>
@@ -567,7 +568,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               {/* Bloque Precio + Botón Dorado Biselado */}
               <div
                 className="cv-hero-stagger grid grid-cols-1 sm:grid-cols-[auto_minmax(280px,1fr)] items-end gap-4 max-w-xl"
-                style={{ animationDelay: '330ms' }}
+                style={{ animationDelay: '580ms' }}
               >
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold tracking-wide text-[#DFB264]">
@@ -584,7 +585,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 <button
                   type="button"
                   onClick={() => handleScrollToPrices('Hero CTA')}
-                  className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(207,160,82,0.3)] transition-all cursor-pointer"
+                  className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(207,160,82,0.34)] transition-all cursor-pointer"
                 >
                   <span className="whitespace-nowrap">Quiero empezar ahora</span>
                   <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
@@ -592,11 +593,11 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               </div>
 
               {/* Acción secundaria limpia */}
-              <div className="cv-hero-stagger mt-3.5 max-w-xl" style={{ animationDelay: '380ms' }}>
+              <div className="cv-hero-stagger mt-3.5 max-w-xl" style={{ animationDelay: '650ms' }}>
                 <button
                   type="button"
                   onClick={handleScrollToRecorrido}
-                  className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 border border-[#CFA052]/40 hover:border-[#DFB264] text-[#F5F5F2] hover:text-[#DFB264] font-sans text-sm font-semibold tracking-wide transition-colors cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-[#151821]/85 hover:bg-[#1E2330] border border-[#CFA052]/45 hover:border-[#E2B665] text-[#F5F5F2] hover:text-[#F5D69B] font-sans text-sm font-semibold tracking-wide transition-all cursor-pointer"
                 >
                   Ver qué incluye
                 </button>
@@ -604,7 +605,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
               <p
                 className="cv-hero-stagger cv-reading-text cv-dark-muted text-sm text-[#A1A7B5] mt-5 max-w-xl leading-relaxed"
-                style={{ animationDelay: '430ms' }}
+                style={{ animationDelay: '710ms' }}
               >
                 Por <strong className="text-[#F5F6F8] font-semibold">Maestro Jorge Prina</strong>, fundador de la Academia de Esgrima Criolla · Más de 20 años de trayectoria · 8 sedes en Argentina.
               </p>
@@ -612,10 +613,14 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
             {/* Columna derecha: Imagen destacada con glow fijo y resplandor en relieve por arriba */}
             <div
-              className="cv-hero-stagger lg:col-span-6 flex justify-center lg:justify-end"
-              style={{ animationDelay: '160ms' }}
+              className="cv-hero-visual-enter lg:col-span-6 flex justify-center lg:justify-end"
+              style={{ animationDelay: '220ms' }}
             >
               <div className="relative w-full max-w-[520px] sm:max-w-[590px] lg:max-w-[660px] flex items-center justify-center py-2">
+                <div
+                  aria-hidden="true"
+                  className="cv-showcase-halo absolute inset-[12%] rounded-full pointer-events-none"
+                />
                 <div className="relative inline-block w-full transition-transform duration-300 hover:scale-[1.02]">
                   <img
                     src={COURSE_CONFIG.heroShowcaseImage}
@@ -707,7 +712,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                   key={idx}
                   data-cv-reveal=""
                   style={{ transitionDelay: `${idx * 70}ms` }}
-                  className="cv-card-polish bg-[#FFFFFF]/90 border border-[#A07628]/25 clip-facon p-5 text-center sm:text-left"
+                  className="cv-surface-light cv-card-polish clip-facon p-5 text-center sm:text-left"
                 >
                   <p className="font-criolloDisplay text-4xl sm:text-5xl font-bold text-[#24557D] leading-none tabular-nums">
                     {item.valor}
@@ -757,18 +762,18 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               </h2>
             </div>
 
-            <div className="border-t border-[#CFA052]/20">
+            <div className="space-y-3">
               {PARA_QUIEN_ES.map((item, idx) => (
                 <div
                   key={idx}
                   data-cv-reveal=""
                   style={{ transitionDelay: `${idx * 65}ms` }}
-                  className="border-b border-[#CFA052]/18 py-5 grid grid-cols-[34px_22px_1fr] items-start gap-3"
+                  className="cv-surface-dark cv-card-polish clip-facon px-5 py-4 sm:px-6 sm:py-5 grid grid-cols-[34px_22px_1fr] items-start gap-3"
                 >
-                  <span className="font-criolloDisplay text-2xl font-bold text-[#DFB264] tabular-nums leading-snug">
+                  <span className="font-criolloDisplay text-2xl font-bold text-[#E2B665] tabular-nums leading-snug">
                     0{idx + 1}
                   </span>
-                  <Check className="w-5 h-5 text-[#66A7DB] mt-1 shrink-0" strokeWidth={2.5} />
+                  <Check className="w-5 h-5 text-[#75B2E3] mt-1 shrink-0" strokeWidth={2.5} />
                   <p className="cv-reading-text text-base sm:text-[17px] text-[#F1F2F6] leading-relaxed">
                     {item}
                   </p>
@@ -779,9 +784,9 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             <div
               data-cv-reveal=""
               style={{ transitionDelay: '220ms' }}
-              className="mt-8 p-5 sm:p-6 bg-[#0B0B0D]/90 border border-[#CFA052]/40 clip-facon-both text-center"
+              className="cv-surface-dark-gold mt-8 p-5 sm:p-6 clip-facon-both text-center"
             >
-              <p className="font-criolloSerif text-lg sm:text-xl font-semibold text-[#E8C582]">
+              <p className="font-criolloSerif text-lg sm:text-xl font-semibold text-[#F5D69B]">
                 No necesitás experiencia previa ni equipo especial para arrancar.
               </p>
             </div>
@@ -814,7 +819,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             </div>
 
             {/* Grilla bento asimétrica con bisel de facón */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {LO_QUE_VAS_A_LOGRAR.map((item, idx) => {
                 const Icon = item.Icon;
                 const isWide = idx === 4;
@@ -823,24 +828,26 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     key={item.num}
                     data-cv-reveal=""
                     style={{ transitionDelay: `${idx * 65}ms` }}
-                    className={`group cv-card-polish bg-[#000000]/95 border border-[#CFA052]/22 hover:border-[#CFA052]/55 clip-facon p-6 sm:p-7 flex flex-col justify-between min-h-[210px] ${
-                      isWide ? 'sm:col-span-2 lg:col-span-2 bg-gradient-to-br from-[#000000] to-[#0B0B0D]' : ''
+                    className={`group cv-card-polish clip-facon p-6 sm:p-7 flex flex-col justify-between min-h-[216px] ${
+                      isWide
+                        ? 'sm:col-span-2 lg:col-span-2 cv-surface-dark-gold'
+                        : 'cv-surface-dark'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="w-11 h-11 bg-[#0B0B0D] border border-[#CFA052]/30 group-hover:border-[#E2B665]/65 group-hover:scale-105 transition-all flex items-center justify-center text-[#DFB264]">
+                      <div className="w-11 h-11 bg-[#0A0C12] border border-[#CFA052]/40 group-hover:border-[#E2B665]/80 group-hover:scale-105 transition-all flex items-center justify-center text-[#E2B665] shadow-[inset_0_1px_0_rgba(255,241,214,0.12)]">
                         <Icon className="w-5 h-5" strokeWidth={1.8} />
                       </div>
-                      <span className="cv-num-muted font-criolloDisplay text-3xl font-bold text-[#CFA052]/35 group-hover:text-[#CFA052]/65 transition-colors tabular-nums">
+                      <span className="cv-num-muted font-criolloDisplay text-3xl font-bold text-[#CFA052]/45 group-hover:text-[#E2B665]/80 transition-colors tabular-nums">
                         {item.num}
                       </span>
                     </div>
 
                     <div className="mt-7">
-                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide leading-tight text-[#F5F6F8] mb-2">
+                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide leading-tight text-[#FFFFFF] mb-2">
                         {item.titulo}
                       </h3>
-                      <p className="cv-reading-text text-base text-[#D2D6DF] leading-relaxed">
+                      <p className="cv-reading-text text-base text-[#D7DBE4] leading-relaxed">
                         "{item.texto}"
                       </p>
                     </div>
@@ -852,7 +859,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             {/* Franja intermedia de conversión con CTA dorado */}
             <div
               data-cv-reveal=""
-              className="cv-card-polish mt-10 bg-[#000000]/95 border border-[#CFA052]/40 clip-facon-lg p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[1fr_auto_minmax(280px,auto)] items-center gap-5"
+              className="cv-surface-dark-gold cv-card-polish mt-10 clip-facon-lg p-6 sm:p-8 grid grid-cols-1 md:grid-cols-[1fr_auto_minmax(280px,auto)] items-center gap-5"
             >
               <div>
                 <p className="text-xs font-bold tracking-wide text-[#75B2E3]">
@@ -894,8 +901,8 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
               <div className="cv-orb-gold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full opacity-75" />
             </div>
-            <div data-cv-reveal="" className="relative z-10 p-3 border border-[#CFA052]/35 clip-facon-lg">
-              <div className="border border-[#2B6592]/45 p-4 bg-[#060607]/80">
+            <div data-cv-reveal="" className="cv-surface-dark relative z-10 p-3 clip-facon-lg">
+              <div className="border border-[#5899CC]/45 p-4 bg-[#0D1118]/90">
                 <img
                   src={COURSE_CONFIG.maestroFoto}
                   alt="Maestro Jorge Prina — Director de la Academia de Esgrima Criolla"
@@ -992,7 +999,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 </p>
               </div>
 
-              <div className="bg-[#FFFFFF] border border-[#A07628]/30 clip-facon px-4 py-3 text-sm sm:text-[15px] font-semibold text-[#000000] shrink-0">
+              <div className="cv-surface-light clip-facon px-4 py-3 text-sm sm:text-[15px] font-semibold text-[#000000] shrink-0">
                 {COURSE_CONFIG.resumenTemario}
               </div>
             </div>
@@ -1014,8 +1021,8 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     onClick={() => setActiveLevelIndex(idx)}
                     className={`min-h-[54px] px-1 sm:px-3 py-2 flex flex-col items-center justify-center transition-all cursor-pointer border ${
                       isSelected
-                        ? 'bg-gradient-to-b from-[#DFB264] to-[#C28F3E] text-[#000000] border-[#A07628] shadow-[0_8px_20px_rgba(140,99,41,0.28)]'
-                        : 'bg-[#F5F6F8]/90 hover:bg-[#FFFFFF] text-[#000000] border-[#A07628]/25 hover:border-[#24557D]/60'
+                        ? 'bg-gradient-to-b from-[#DFB264] to-[#C28F3E] text-[#000000] border-[#966C24] shadow-[0_10px_22px_rgba(140,99,41,0.3)]'
+                        : 'bg-[#FFFFFF] hover:bg-[#FAF9F5] text-[#000000] border-[#A07628]/30 hover:border-[#24557D]/65 shadow-[0_4px_12px_rgba(15,23,42,0.05)]'
                     }`}
                   >
                     <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-85 leading-none">
@@ -1036,7 +1043,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 <div
                   key={activeLevel.id}
                   role="tabpanel"
-                  className="cv-panel-enter bg-[#FFFFFF] border border-[#A07628]/35 clip-facon-lg p-6 sm:p-8 shadow-[0_18px_42px_rgba(9,9,11,0.08)]"
+                  className="cv-panel-enter cv-surface-light clip-facon-lg p-6 sm:p-8 shadow-[0_20px_46px_rgba(9,9,11,0.1)]"
                 >
                   {/* Barra de progreso del camino */}
                   <div className="flex items-center justify-between gap-3 mb-5">
@@ -1145,8 +1152,8 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                           onClick={() => setActiveLevelIndex(idx)}
                           className={`w-full min-h-[60px] text-left flex items-center gap-3.5 px-3 py-3 transition-all cursor-pointer border ${
                             isSelected
-                              ? 'bg-[#FFFFFF] border-[#24557D] clip-facon shadow-[0_8px_22px_rgba(9,9,11,0.08)]'
-                              : 'bg-[#ECECE8]/85 hover:bg-[#FFFFFF] border-[#A07628]/22 hover:border-[#24557D]/50'
+                              ? 'bg-[#FFFFFF] border-[#24557D] clip-facon shadow-[0_10px_26px_rgba(15,23,42,0.1)]'
+                              : 'bg-[#E9E8E1]/90 hover:bg-[#FFFFFF] border-[#A07628]/28 hover:border-[#24557D]/55'
                           }`}
                         >
                           {/* Nodo rombo criollo */}
@@ -1249,21 +1256,21 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     key={paso.step}
                     data-cv-reveal=""
                     style={{ transitionDelay: `${idx * 80}ms` }}
-                    className="group cv-card-polish bg-[#0B0B0D]/95 border border-[#CFA052]/22 hover:border-[#CFA052]/55 clip-facon p-6 sm:p-7 flex flex-col justify-between"
+                    className="group cv-surface-dark cv-card-polish clip-facon p-6 sm:p-7 flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="w-11 h-11 bg-[#000000] border border-[#CFA052]/30 group-hover:border-[#E2B665]/65 group-hover:scale-105 transition-all flex items-center justify-center text-[#DFB264]">
+                      <div className="w-11 h-11 bg-[#0A0C12] border border-[#CFA052]/40 group-hover:border-[#E2B665]/80 group-hover:scale-105 transition-all flex items-center justify-center text-[#E2B665] shadow-[inset_0_1px_0_rgba(255,241,214,0.12)]">
                         <Icon className="w-5 h-5" strokeWidth={1.8} />
                       </div>
-                      <span className="font-criolloDisplay text-4xl font-bold text-[#6BA9DB] tabular-nums">
+                      <span className="font-criolloDisplay text-4xl font-bold text-[#75B2E3] tabular-nums">
                         {paso.step}
                       </span>
                     </div>
                     <div className="mt-7">
-                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-[#F5F6F8] leading-tight mb-2">
+                      <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-[#FFFFFF] leading-tight mb-2">
                         {paso.title}
                       </h3>
-                      <p className="cv-reading-text text-base text-[#D2D6DF] leading-relaxed">
+                      <p className="cv-reading-text text-base text-[#D7DBE4] leading-relaxed">
                         {paso.text}
                       </p>
                     </div>
@@ -1314,7 +1321,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               {/* TARJETA DESTACADA: CURSO + KIT COMPLETO ($168.000 ARS — MÁS ELEGIDA) */}
               <div
                 data-cv-reveal=""
-                className="cv-pricing-featured cv-card-polish relative bg-gradient-to-b from-[#14110B] via-[#0B0B0D] to-[#050506] border-2 border-[#E2B665] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_54px_rgba(207,160,82,0.32),0_26px_64px_rgba(0,0,0,0.82)] ring-1 ring-[#E2B665]/35"
+                className="cv-pricing-featured cv-card-polish relative bg-gradient-to-b from-[#241D12] via-[#171513] to-[#111319] border-2 border-[#E2B665] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_54px_rgba(207,160,82,0.32),0_26px_64px_rgba(0,0,0,0.82)] ring-1 ring-[#E2B665]/40"
               >
                 <div>
                   <div className="bg-gradient-to-r from-[#1F4D73] via-[#2B6592] to-[#1F4D73] border-b-2 border-[#E2B665]/75 px-5 py-3.5 flex items-center justify-between gap-2">
@@ -1415,7 +1422,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               <div
                 data-cv-reveal=""
                 style={{ transitionDelay: '90ms' }}
-                className="cv-card-polish relative bg-gradient-to-b from-[#0A141E] via-[#070B10] to-[#050608] border-2 border-[#5899CC] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_46px_rgba(43,101,146,0.34),0_24px_60px_rgba(0,0,0,0.8)] ring-1 ring-[#89BEE8]/30"
+                className="cv-card-polish relative bg-gradient-to-b from-[#132538] via-[#0F1B28] to-[#0D141E] border-2 border-[#66A7DB] clip-facon-lg overflow-hidden flex flex-col justify-between shadow-[0_0_46px_rgba(43,101,146,0.34),0_24px_60px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(190,224,250,0.2)] ring-1 ring-[#89BEE8]/35"
               >
                 <div>
                   <div className="bg-[#132A40] border-b-2 border-[#5899CC]/65 px-5 py-3.5 flex items-center justify-between gap-2">
@@ -1489,16 +1496,16 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             {/* Tarjeta Exterior (US$ 97 — WhatsApp con mensaje prearmado -> PayPal del Maestro) */}
             <div
               data-cv-reveal=""
-              className="cv-card-polish mt-6 bg-[#060607]/95 border border-[#2B6592]/60 clip-facon p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+              className="cv-surface-dark-blue cv-card-polish mt-6 clip-facon p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
             >
               <div>
                 <p className="text-xs font-bold tracking-wide text-[#89BEE8]">
                   Alumnos en el exterior
                 </p>
-                <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-[#F5F6F8] mt-1 leading-tight">
+                <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-[#FFFFFF] mt-1 leading-tight">
                   ¿Te inscribís desde fuera de Argentina?
                 </h3>
-                <p className="cv-reading-text text-base text-[#D2D6DF] mt-1">
+                <p className="cv-reading-text text-base text-[#D7DBE4] mt-1">
                   Curso online completo + comunidad privada en Skool (Niveles 0 al 6) · Escribinos por WhatsApp, el Maestro Jorge Prina te pasa su PayPal y te habilitamos el acceso.
                 </p>
               </div>
@@ -1512,7 +1519,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackPurchaseClick('Click WhatsApp Exterior', 'Curso Exterior USD', 97, 'USD')}
-                  className="cv-cta group clip-facon w-full min-h-[52px] px-5 py-3.5 bg-[#000000] hover:bg-[#24557D] text-[#F5F6F8] border border-[#5899CC] font-sans text-sm font-extrabold tracking-wide flex items-center justify-between gap-3 transition-all"
+                  className="cv-cta group clip-facon w-full min-h-[52px] px-5 py-3.5 bg-[#0A111A] hover:bg-[#24557D] text-[#F5F6F8] border border-[#66A7DB] font-sans text-sm font-extrabold tracking-wide flex items-center justify-between gap-3 transition-all"
                 >
                   <span className="inline-flex items-center gap-2 whitespace-nowrap">
                     <MessageCircle className="w-4 h-4 text-[#DFB264] group-hover:text-[#F5F6F8] shrink-0" />
@@ -1528,9 +1535,9 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                ============================================================ */}
             <div
               data-cv-reveal=""
-              className="mt-6 bg-[#060607]/95 border border-[#CFA052]/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center text-center sm:text-left gap-4"
+              className="cv-surface-dark mt-6 clip-facon p-5 sm:p-6 flex flex-col sm:flex-row items-center text-center sm:text-left gap-4"
             >
-              <div className="w-14 h-14 bg-[#24557D]/25 border border-[#5899CC]/60 flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 bg-[#19334D] border border-[#66A7DB]/65 flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(190,224,250,0.2)]">
                 <ShieldCheck className="w-8 h-8 text-[#E2B665]" />
               </div>
               <div>
@@ -1563,17 +1570,24 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               </h2>
             </div>
 
-            <div className="border-t border-[#A07628]/30">
+            <div className="space-y-3">
               {COURSE_FAQS.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 const num = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
                 return (
-                  <div key={idx} className="border-b border-[#A07628]/25">
+                  <div
+                    key={idx}
+                    className={`transition-all border ${
+                      isOpen
+                        ? 'cv-surface-light border-[#24557D]/45 shadow-[0_12px_28px_rgba(15,23,42,0.09)]'
+                        : 'bg-[#ECEBE4]/80 hover:bg-[#FFFFFF] border-[#A07628]/25'
+                    }`}
+                  >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full min-h-[72px] py-4 text-left flex items-center justify-between gap-4 cursor-pointer group"
+                      className="w-full min-h-[70px] px-4 sm:px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer group"
                     >
                       <span className="grid grid-cols-[36px_1fr] items-center gap-3">
                         <b className="font-criolloDisplay text-2xl font-bold text-[#24557D] tabular-nums">
@@ -1591,7 +1605,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     </button>
 
                     {isOpen && (
-                      <div className="cv-faq-answer cv-faq-enter pb-6 pl-[48px] pr-4">
+                      <div className="cv-faq-answer cv-faq-enter pb-5 pl-[56px] sm:pl-[72px] pr-5 sm:pr-6">
                         <p className="cv-reading-text text-base text-[#2D313B] leading-relaxed">
                           {faq.answer}
                         </p>
@@ -1700,7 +1714,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 href={COURSE_CONFIG.linkWhatsappSoporte}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cv-cta w-full min-h-[52px] px-6 py-3.5 bg-[#060607] hover:bg-[#121317] text-[#F5F6F8] border border-[#CFA052]/40 font-sans text-sm sm:text-base font-bold flex items-center justify-center gap-2.5 transition-colors"
+                className="cv-cta cv-surface-dark hover:border-[#E2B665] w-full min-h-[52px] px-6 py-3.5 text-[#F5F6F8] font-sans text-sm sm:text-base font-bold flex items-center justify-center gap-2.5 transition-all"
               >
                 <MessageCircle className="w-5 h-5 text-[#E2B665] shrink-0" />
                 <span>Tengo una duda</span>
@@ -1785,7 +1799,7 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
       aria-labelledby="payment-approved-title"
     >
       <div
-        className="cv-modal-sheet relative w-full max-w-xl max-h-[92dvh] overflow-y-auto bg-[#060607] border-t sm:border border-[#CFA052]/60 rounded-t-xl sm:rounded-none sm:clip-facon-lg shadow-[0_30px_80px_rgba(0,0,0,0.78)] text-[#F5F6F8] font-sans"
+        className="cv-modal-sheet relative w-full max-w-xl max-h-[92dvh] overflow-y-auto bg-gradient-to-b from-[#171A22] via-[#12151C] to-[#0D1016] border-t sm:border border-[#CFA052]/60 rounded-t-xl sm:rounded-none sm:clip-facon-lg shadow-[0_30px_80px_rgba(0,0,0,0.82)] text-[#F5F6F8] font-sans"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="sm:hidden pt-3 pb-1 flex justify-center">
@@ -1826,19 +1840,19 @@ export const PaymentApprovedModal: React.FC<PaymentApprovedModalProps> = ({ isOp
             En los próximos 2 minutos vas a recibir un correo automático con tu acceso al curso y a nuestra comunidad privada en Skool (revisá también las carpetas de Spam o Promociones).
           </p>
 
-          <div className="bg-[#000000] border border-[#CFA052]/45 px-4 py-3 mb-4 flex items-center justify-center gap-2.5 text-left sm:text-center">
+          <div className="bg-[#0B0E14] border border-[#CFA052]/50 px-4 py-3 mb-4 flex items-center justify-center gap-2.5 text-left sm:text-center">
             <Mail className="w-5 h-5 text-[#E2B665] flex-shrink-0" />
             <p className="text-base font-bold text-[#F5F6F8]">
               Importante: ingresá a Skool con el mismo email con el que realizaste tu inscripción.
             </p>
           </div>
 
-          <div className="bg-[#000000] border border-[#2B6592] p-4 mb-5 text-left">
+          <div className="bg-[#102030] border border-[#5899CC]/70 p-4 mb-5 text-left">
             <p className="font-criolloDisplay text-xl font-bold uppercase text-[#98C8EE] flex items-center gap-2 mb-1">
               <Package className="w-5 h-5 shrink-0 text-[#E2B665]" />
               <span>¿Elegiste la opción completa de {COURSE_CONFIG.precioKitArs} con Kit y Libro Digital?</span>
             </p>
-            <p className="text-base text-[#D2D6DF] leading-relaxed">
+            <p className="text-base text-[#D7DBE4] leading-relaxed">
               Escribinos por WhatsApp con tu nombre para indicarnos tu <strong className="text-[#F5F6F8]">talle de remera</strong>, los <strong className="text-[#F5F6F8]">datos de envío gratis</strong> dentro de Argentina y recibir tu copia del libro digital <strong className="text-[#E2B665]">«Esgrima Criolla y otras yerbas...»</strong>.
             </p>
           </div>

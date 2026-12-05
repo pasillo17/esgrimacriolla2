@@ -395,7 +395,7 @@
             will-change: transform, opacity;
         }
         /* =====================================================================
-           LUCES AMBIENTALES Y ACABADO FINAL — EXCLUSIVO "DE CERO A VISTEADOR"
+           LUCES AMBIENTALES, CONTRASTE Y ACABADO FINAL — "DE CERO A VISTEADOR"
            ===================================================================== */
         @keyframes cv-orb-float-gold {
             0%, 100% {
@@ -443,14 +443,58 @@
                 opacity: 0;
             }
         }
-        @keyframes cv-hero-enter {
+        @keyframes cv-topbar-enter {
             from {
                 opacity: 0;
-                transform: translate3d(0, 20px, 0);
+                transform: translate3d(0, -10px, 0);
             }
             to {
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
+            }
+        }
+        @keyframes cv-backdrop-enter {
+            from {
+                opacity: 0;
+                transform: scale(1.06);
+            }
+            to {
+                opacity: 0.18;
+                transform: scale(1);
+            }
+        }
+        @keyframes cv-hero-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 22px, 0);
+                filter: blur(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+                filter: blur(0);
+            }
+        }
+        @keyframes cv-hero-visual-enter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 26px, 0) scale(0.955);
+                filter: blur(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+                filter: blur(0);
+            }
+        }
+        @keyframes cv-showcase-breathe {
+            0%, 100% {
+                opacity: 0.48;
+                transform: scale(0.96);
+            }
+            50% {
+                opacity: 0.78;
+                transform: scale(1.04);
             }
         }
         @keyframes cv-panel-enter {
@@ -475,10 +519,10 @@
         }
         @keyframes cv-pricing-halo {
             0%, 100% {
-                box-shadow: 0 0 46px rgba(207, 160, 82, 0.28), 0 26px 64px rgba(0, 0, 0, 0.82);
+                box-shadow: 0 0 44px rgba(207, 160, 82, 0.28), 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 214, 155, 0.28);
             }
             50% {
-                box-shadow: 0 0 64px rgba(226, 182, 101, 0.46), 0 26px 64px rgba(0, 0, 0, 0.82);
+                box-shadow: 0 0 66px rgba(226, 182, 101, 0.46), 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 214, 155, 0.42);
             }
         }
         .curso-visteador-page .cv-orb-gold {
@@ -506,11 +550,29 @@
             animation-delay: var(--cv-spark-delay, 0s);
             will-change: transform, opacity;
         }
+        .curso-visteador-page .cv-topbar-enter {
+            animation: cv-topbar-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .curso-visteador-page .cv-backdrop-enter {
+            animation: cv-backdrop-enter 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
         .curso-visteador-page .cv-hero-stagger {
-            animation: cv-hero-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: cv-hero-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity, filter;
+        }
+        .curso-visteador-page .cv-hero-visual-enter {
+            animation: cv-hero-visual-enter 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity, filter;
+        }
+        .curso-visteador-page .cv-showcase-halo {
+            background: radial-gradient(circle, rgba(226, 182, 101, 0.24) 0%, rgba(88, 153, 204, 0.12) 45%, transparent 72%);
+            filter: blur(32px);
+            animation: cv-showcase-breathe 7.5s ease-in-out infinite;
+            will-change: transform, opacity;
         }
         .curso-visteador-page .cv-panel-enter {
-            animation: cv-panel-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: cv-panel-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .curso-visteador-page .cv-faq-enter {
             animation: cv-faq-enter 0.26s ease-out both;
@@ -518,23 +580,53 @@
         .curso-visteador-page .cv-pricing-featured {
             animation: cv-pricing-halo 5.5s ease-in-out infinite;
         }
+        /* Superficies con contraste real y relieve sutil frente al fondo */
+        .curso-visteador-page .cv-surface-dark {
+            background: linear-gradient(165deg, #1A1E27 0%, #13161D 58%, #0E1117 100%);
+            border: 1px solid rgba(207, 160, 82, 0.32);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 241, 214, 0.11);
+        }
+        .curso-visteador-page .cv-surface-dark-gold {
+            background: linear-gradient(155deg, #251D12 0%, #181410 54%, #111216 100%);
+            border: 1px solid rgba(226, 182, 101, 0.46);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 214, 155, 0.2);
+        }
+        .curso-visteador-page .cv-surface-dark-blue {
+            background: linear-gradient(160deg, #142536 0%, #0F1B27 56%, #0B131C 100%);
+            border: 1px solid rgba(102, 167, 219, 0.48);
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(190, 224, 250, 0.16);
+        }
+        .curso-visteador-page .cv-surface-light {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F5 100%);
+            border: 1px solid rgba(160, 118, 40, 0.32);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
         .curso-visteador-page [data-cv-reveal] {
             opacity: 0;
             transform: translate3d(0, 22px, 0);
-            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .curso-visteador-page [data-cv-reveal="visible"] {
             opacity: 1;
             transform: translate3d(0, 0, 0);
         }
         .curso-visteador-page .cv-card-polish {
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease;
         }
         @media (hover: hover) {
             .curso-visteador-page .cv-card-polish:hover {
                 transform: translate3d(0, -4px, 0);
-                box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(207, 160, 82, 0.14);
+                border-color: rgba(226, 182, 101, 0.62);
+                box-shadow: 0 22px 46px rgba(0, 0, 0, 0.52), 0 0 30px rgba(207, 160, 82, 0.16), inset 0 1px 0 rgba(255, 241, 214, 0.2);
             }
+            .curso-visteador-page .cv-surface-light.cv-card-polish:hover {
+                border-color: rgba(36, 85, 125, 0.55);
+                box-shadow: 0 16px 34px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 1);
+            }
+        }
+        .curso-visteador-page :is(button, a):focus-visible {
+            outline: 2px solid #E2B665;
+            outline-offset: 2px;
         }
         @media (prefers-reduced-motion: reduce) {
             .animate-guardapampa,
@@ -545,7 +637,11 @@
             .curso-visteador-page .cv-orb-blue,
             .curso-visteador-page .cv-light-beam,
             .curso-visteador-page .cv-spark,
+            .curso-visteador-page .cv-topbar-enter,
+            .curso-visteador-page .cv-backdrop-enter,
             .curso-visteador-page .cv-hero-stagger,
+            .curso-visteador-page .cv-hero-visual-enter,
+            .curso-visteador-page .cv-showcase-halo,
             .curso-visteador-page .cv-panel-enter,
             .curso-visteador-page .cv-faq-enter,
             .curso-visteador-page .cv-pricing-featured {
@@ -724,10 +820,10 @@
                 padding-right: clamp(16px, 4.5vw, 20px);
             }
 
-            /* FAQ respuesta alineada sin exceso de sangría en 320px */
+            /* FAQ respuesta alineada dentro de la tarjeta móvil */
             .curso-visteador-page .cv-faq-answer {
-                padding-left: 0;
-                padding-right: 0;
+                padding-left: 16px;
+                padding-right: 16px;
             }
 
             /* Barra de compra fija: <= 64px de alto útil + zona segura inferior */

@@ -49,11 +49,11 @@ export const COURSE_CONFIG = {
   cuotasTexto: 'o hasta en 2 cuotas con Mercado Pago',
 
   // Precio y WhatsApp — Exterior (Jorge pasa su PayPal y habilita el acceso)
-  precioUsd: 'US$ 97',
+  precioUsd: 'US$ 87',
   linkWhatsappExterior:
     'https://api.whatsapp.com/send?phone=5492216246179&text=' +
     encodeURIComponent(
-      '¡Buenas y Santas Maestro! Me quiero inscribir al curso online De Cero a Visteador desde el exterior (US$ 97). ¿Me pasás tu PayPal para coordinar el acceso?'
+      '¡Buenas y Santas Maestro! Me quiero inscribir al curso online De Cero a Visteador desde el exterior (US$ 87). ¿Me pasás tu PayPal para coordinar el acceso?'
     ),
 
   // WhatsApp para dudas o coordinar talle y envío del Kit
@@ -1493,7 +1493,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
               </div>
             </div>
 
-            {/* Tarjeta Exterior (US$ 97 — WhatsApp con mensaje prearmado -> PayPal del Maestro) */}
+            {/* Tarjeta Exterior (US$ 87 — WhatsApp con mensaje prearmado -> PayPal del Maestro) */}
             <div
               data-cv-reveal=""
               className="cv-surface-dark-blue cv-card-polish mt-6 clip-facon p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
@@ -1518,7 +1518,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                   href={COURSE_CONFIG.linkWhatsappExterior}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackPurchaseClick('Click WhatsApp Exterior', 'Curso Exterior USD', 97, 'USD')}
+                  onClick={() => trackPurchaseClick('Click WhatsApp Exterior', 'Curso Exterior USD', 87, 'USD')}
                   className="cv-cta group clip-facon w-full min-h-[52px] px-5 py-3.5 bg-[#0A111A] hover:bg-[#24557D] text-[#F5F6F8] border border-[#66A7DB] font-sans text-sm font-extrabold tracking-wide flex items-center justify-between gap-3 transition-all"
                 >
                   <span className="inline-flex items-center gap-2 whitespace-nowrap">

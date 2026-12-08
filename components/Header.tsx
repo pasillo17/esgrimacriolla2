@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 
 interface HeaderProps {
-  onNavigate: (view: 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador') => void;
+  onNavigate: (view: 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream') => void;
+  currentView?: 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream';
   isMenuOpen: boolean;
   onToggleMenu: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ onNavigate, isMenuOpen, onToggleMenu }) => {
+const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, isMenuOpen, onToggleMenu }) => {
   const [isLightMode, setIsLightMode] = useState(false);
 
   useEffect(() => {
@@ -32,6 +33,8 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, isMenuOpen, onToggleMenu })
       onNavigate('academia-online');
     } else if (href === '#curso-visteador') {
       onNavigate('curso-visteador');
+    } else if (href === '#stream') {
+      onNavigate('stream');
     } else if (href === '#novedades') {
       onNavigate('novedades');
     } else {
@@ -49,19 +52,26 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, isMenuOpen, onToggleMenu })
     }
   };
 
-  const navItems: Array<{ name: string; href: string; highlight?: boolean; courseHighlight?: boolean }> = [
-    { name: 'Inicio', href: '#inicio' },
-    { name: 'Sedes', href: '#sedes' },
-    { name: 'Aprende Online', href: '#academia-online' },
-    { name: 'De Cero a Visteador', href: '#curso-visteador', courseHighlight: true },
-    { name: 'Biblioteca', href: '#novedades' },
-    { name: 'Tienda', href: '#merch', highlight: true },
+  const navItems: Array<{
+    name: string;
+    href: string;
+    viewKey?: HeaderProps['currentView'];
+    highlight?: boolean;
+    courseHighlight?: boolean;
+  }> = [
+    { name: 'Inicio', href: '#inicio', viewKey: 'home' },
+    { name: 'Sedes', href: '#sedes', viewKey: 'sedes' },
+    { name: 'Aprende Online', href: '#academia-online', viewKey: 'academia-online' },
+    { name: 'De Cero a Visteador', href: '#curso-visteador', viewKey: 'curso-visteador', courseHighlight: true },
+    { name: 'Esgrima Criolla Stream', href: '#stream', viewKey: 'stream' },
+    { name: 'Biblioteca', href: '#novedades', viewKey: 'novedades' },
+    { name: 'Tienda', href: '#merch', viewKey: 'merch', highlight: true },
   ];
 
   return (
     <header className="fixed w-full z-50 bg-void/95 backdrop-blur-xl border-b border-gold/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 md:h-22 gap-6">
+        <div className="flex justify-between items-center h-16 md:h-22 gap-4">
           <motion.div
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
@@ -69,39 +79,44 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, isMenuOpen, onToggleMenu })
             className="flex-shrink-0 flex items-center group cursor-pointer min-h-[44px]"
             onClick={() => handleNavClick('#inicio')}
           >
-            <div className="relative mr-2.5 md:mr-3.5">
+            <div className="relative mr-2.5 md:mr-3">
               <img
                 src="https://i.imgur.com/cbCrHDB.png"
                 referrerPolicy="no-referrer"
-                className="w-10 h-10 md:w-14 md:h-14 logo-glow opacity-90 group-hover:opacity-100 transition-opacity"
+                className="w-10 h-10 md:w-12 md:h-12 xl:w-14 xl:h-14 logo-glow opacity-90 group-hover:opacity-100 transition-opacity"
                 alt="Logo Esgrima Criolla"
               />
             </div>
-            <span className="font-display font-bold text-stone-100 tracking-tight text-base md:text-lg group-hover:text-gold transition-colors whitespace-nowrap">
+            <span className="font-display font-bold text-stone-100 tracking-tight text-base xl:text-lg group-hover:text-gold transition-colors whitespace-nowrap">
               Esgrima Criolla
             </span>
           </motion.div>
 
-          <nav className="hidden lg:flex items-center gap-7">
-            {navItems.map((item, idx) => (
-              <motion.button
-                key={item.name}
-                type="button"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: idx * 0.04 }}
-                onClick={() => handleNavClick(item.href)}
-                className={`font-display text-sm transition-colors duration-200 font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                  item.courseHighlight
-                    ? 'text-[#78B7E8] hover:text-[#A3CFF0] border-b-2 border-[#2B6592] pb-0.5'
-                    : item.highlight
-                      ? 'text-gold hover:text-stone-100'
-                      : 'text-stone-200 hover:text-gold'
-                }`}
-              >
-                {item.name}
-              </motion.button>
-            ))}
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6">
+            {navItems.map((item, idx) => {
+              const isActive = item.viewKey && currentView === item.viewKey;
+              return (
+                <motion.button
+                  key={item.name}
+                  type="button"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: idx * 0.04 }}
+                  onClick={() => handleNavClick(item.href)}
+                  className={`font-display text-[13px] xl:text-sm transition-colors duration-200 font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                    item.courseHighlight
+                      ? 'text-[#78B7E8] hover:text-[#A3CFF0] border-b-2 border-[#2B6592] pb-0.5'
+                      : isActive
+                        ? 'text-gold border-b-2 border-gold pb-0.5'
+                        : item.highlight
+                          ? 'text-gold hover:text-stone-100'
+                          : 'text-stone-200 hover:text-gold'
+                  }`}
+                >
+                  {item.name}
+                </motion.button>
+              );
+            })}
 
             <button
               type="button"

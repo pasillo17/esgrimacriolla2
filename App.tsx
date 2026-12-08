@@ -11,20 +11,22 @@ import Merch from './components/Merch';
 import Sedes from './components/Sedes';
 import AcademiaOnline from './components/AcademiaOnline';
 import CursoVisteador, { PaymentApprovedModal } from './components/CursoVisteador';
+import EsgrimaStream from './components/EsgrimaStream';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
 import { FEATURES } from './constants';
 
-type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador';
+type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream';
 
 const getInitialUrlParams = () => {
   if (typeof window === 'undefined') {
-    return { isPagoAprobado: false, isCursoVisteador: false };
+    return { isPagoAprobado: false, isCursoVisteador: false, isStream: false };
   }
   const params = new URLSearchParams(window.location.search);
   return {
     isPagoAprobado: params.get('pago') === 'aprobado',
     isCursoVisteador: params.get('curso') === 'de-cero-a-visteador',
+    isStream: params.get('seccion') === 'stream',
   };
 };
 
@@ -90,9 +92,15 @@ const CustomCursor: React.FC = () => {
 
 const App: React.FC = () => {
   const initialUrl = getInitialUrlParams();
-  const [isLoadingApp, setIsLoadingApp] = useState(!(initialUrl.isPagoAprobado || initialUrl.isCursoVisteador));
+  const [isLoadingApp, setIsLoadingApp] = useState(
+    !(initialUrl.isPagoAprobado || initialUrl.isCursoVisteador || initialUrl.isStream)
+  );
   const [currentView, setCurrentView] = useState<AppView>(
-    initialUrl.isPagoAprobado || initialUrl.isCursoVisteador ? 'curso-visteador' : 'home'
+    initialUrl.isPagoAprobado || initialUrl.isCursoVisteador
+      ? 'curso-visteador'
+      : initialUrl.isStream
+        ? 'stream'
+        : 'home'
   );
   const [isPaymentApprovedOpen, setIsPaymentApprovedOpen] = useState(initialUrl.isPagoAprobado);
   const [selectedBlogPostId, setSelectedBlogPostId] = useState<string | null>(null);
@@ -106,8 +114,13 @@ const App: React.FC = () => {
       const url = new URL(window.location.href);
       if (view === 'curso-visteador') {
         url.searchParams.set('curso', 'de-cero-a-visteador');
+        url.searchParams.delete('seccion');
+      } else if (view === 'stream') {
+        url.searchParams.set('seccion', 'stream');
+        url.searchParams.delete('curso');
       } else {
         url.searchParams.delete('curso');
+        url.searchParams.delete('seccion');
       }
       const nextUrl = `${url.pathname}${url.search}${url.hash}`;
       window.history.replaceState({}, '', nextUrl);
@@ -238,6 +251,7 @@ const App: React.FC = () => {
 
       {currentView !== 'curso-visteador' && (
         <Header
+          currentView={currentView}
           onNavigate={(view) => {
             if (view === 'novedades') {
               setSelectedBlogPostId(null);
@@ -606,6 +620,8 @@ const App: React.FC = () => {
           />
         ) : currentView === 'curso-visteador' ? (
           <CursoVisteador onBack={() => navigateToView('home')} />
+        ) : currentView === 'stream' ? (
+          <EsgrimaStream onBack={() => navigateToView('home')} />
         ) : (
           <BibliotecaBlog
             onBack={() => navigateToView('home')}

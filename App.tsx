@@ -18,15 +18,26 @@ import { FEATURES } from './constants';
 
 type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream';
 
+const getBasePath = (pathname: string) =>
+  pathname
+    .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
+    .replace(/\/index\.html$/i, '')
+    .replace(/\/+$/, '');
+
 const getInitialUrlParams = () => {
   if (typeof window === 'undefined') {
     return { isPagoAprobado: false, isCursoVisteador: false, isStream: false };
   }
   const params = new URLSearchParams(window.location.search);
+  const seccion = (params.get('seccion') || '').toLowerCase();
+  const isStreamPath = /\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i.test(window.location.pathname);
   return {
     isPagoAprobado: params.get('pago') === 'aprobado',
     isCursoVisteador: params.get('curso') === 'de-cero-a-visteador',
-    isStream: params.get('seccion') === 'stream',
+    isStream:
+      isStreamPath ||
+      seccion === 'stream' ||
+      seccion === 'esgrima-criolla-stream',
   };
 };
 
@@ -112,13 +123,17 @@ const App: React.FC = () => {
     setCurrentView(view);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
+      const basePath = getBasePath(url.pathname);
       if (view === 'curso-visteador') {
+        url.pathname = basePath || '/';
         url.searchParams.set('curso', 'de-cero-a-visteador');
         url.searchParams.delete('seccion');
       } else if (view === 'stream') {
-        url.searchParams.set('seccion', 'stream');
+        url.pathname = `${basePath}/esgrima-criolla-stream`;
         url.searchParams.delete('curso');
+        url.searchParams.delete('seccion');
       } else {
+        url.pathname = basePath || '/';
         url.searchParams.delete('curso');
         url.searchParams.delete('seccion');
       }
@@ -126,6 +141,16 @@ const App: React.FC = () => {
       window.history.replaceState({}, '', nextUrl);
     }
   };
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined' && initialUrl.isStream) {
+      const url = new URL(window.location.href);
+      const basePath = getBasePath(url.pathname);
+      url.pathname = `${basePath}/esgrima-criolla-stream`;
+      url.searchParams.delete('seccion');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
 
   const handleClosePaymentApproved = () => {
     setIsPaymentApprovedOpen(false);

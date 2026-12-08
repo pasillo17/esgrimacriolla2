@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Play,
   Radio,
+  Share2,
   Users,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
@@ -336,16 +337,65 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
   );
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [icsDownloaded, setIcsDownloaded] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [groupPhotoFailed, setGroupPhotoFailed] = useState(false);
   const calendarMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = 'Esgrima Criolla Stream | Academia de Esgrima Criolla';
+    const streamTitle = `Esgrima Criolla Stream | ${lema}`;
+    const streamDescription = `${lema} ${hero.bajada}`;
+    const streamImage = equipo.fotoGrupalUrl;
+    const basePath = window.location.pathname
+      .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
+      .replace(/\/index\.html$/i, '')
+      .replace(/\/+$/, '');
+    const streamUrl = `${window.location.origin}${basePath}/esgrima-criolla-stream`;
+
+    document.title = streamTitle;
+
+    const metaUpdates: Array<{ selector: string; content: string }> = [
+      { selector: 'meta[name="description"]', content: streamDescription },
+      { selector: 'meta[property="og:title"]', content: 'Esgrima Criolla Stream — Charlas en vivo sobre esgrima criolla y cultura gaucha' },
+      { selector: 'meta[property="og:description"]', content: streamDescription },
+      { selector: 'meta[property="og:image"]', content: streamImage },
+      { selector: 'meta[name="twitter:title"]', content: streamTitle },
+      { selector: 'meta[name="twitter:description"]', content: streamDescription },
+      { selector: 'meta[name="twitter:image"]', content: streamImage },
+    ];
+
+    const previousValues: Array<{ el: HTMLMetaElement; prev: string | null }> = [];
+    metaUpdates.forEach(({ selector, content }) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) {
+        previousValues.push({ el, prev: el.getAttribute('content') });
+        el.setAttribute('content', content);
+      }
+    });
+
+    let ogUrlEl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    let createdOgUrl = false;
+    const prevOgUrl = ogUrlEl?.getAttribute('content') ?? null;
+    if (!ogUrlEl) {
+      ogUrlEl = document.createElement('meta');
+      ogUrlEl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrlEl);
+      createdOgUrl = true;
+    }
+    ogUrlEl.setAttribute('content', streamUrl);
+
     return () => {
       document.title = prevTitle;
+      previousValues.forEach(({ el, prev }) => {
+        if (prev !== null) el.setAttribute('content', prev);
+      });
+      if (createdOgUrl && ogUrlEl?.parentNode) {
+        ogUrlEl.parentNode.removeChild(ogUrlEl);
+      } else if (ogUrlEl && prevOgUrl !== null) {
+        ogUrlEl.setAttribute('content', prevOgUrl);
+      }
     };
-  }, []);
+  }, [lema, hero.bajada, equipo.fotoGrupalUrl]);
 
   useEffect(() => {
     const update = () => setCountdown(getCountdown(proximoStream.fechaIsoArgentina));
@@ -395,6 +445,43 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
     window.setTimeout(() => setIcsDownloaded(false), 3200);
   };
 
+  const handleShareStream = async () => {
+    if (typeof window === 'undefined') return;
+    const basePath = window.location.pathname
+      .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
+      .replace(/\/index\.html$/i, '')
+      .replace(/\/+$/, '');
+    const shareUrl = `${window.location.origin}${basePath}/esgrima-criolla-stream`;
+    const shareTitle = 'Esgrima Criolla Stream';
+    const shareText = `${lema} ${hero.bajada}`;
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // Si el usuario cancela o falla el menú nativo, copiamos el enlace
+      }
+    }
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 2800);
+    } catch {
+      setShareCopied(false);
+    }
+  };
+
   const hasValidGroupPhoto = Boolean(equipo.fotoGrupalUrl.trim()) && !groupPhotoFailed;
 
   return (
@@ -422,14 +509,35 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
           />
 
           <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 sm:pt-10 sm:pb-20 md:pt-12 md:pb-24">
-            <button
-              type="button"
-              onClick={onBack}
-              className="stream-enter mb-8 min-h-[44px] px-1 inline-flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-wide text-stone-400 hover:text-gold transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ArrowLeft className="w-4 h-4 shrink-0" />
-              <span>Volver al Inicio</span>
-            </button>
+            <div className="stream-enter mb-8 flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={onBack}
+                className="min-h-[44px] px-1 inline-flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-wide text-stone-400 hover:text-gold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span>Volver al Inicio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleShareStream}
+                aria-label="Compartir enlace de Esgrima Criolla Stream"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-gold/30 hover:border-gold bg-void/45 hover:bg-gold/10 text-stone-200 hover:text-gold font-display text-xs sm:text-sm font-semibold tracking-wide inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {shareCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-gold shrink-0" />
+                    <span className="text-gold">Link copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-4 h-4 text-gold shrink-0" />
+                    <span>Compartir</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             <div className="max-w-4xl">
               <p

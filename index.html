@@ -868,99 +868,143 @@
         }
 
         /* =====================================================================
-           ESGRIMA CRIOLLA STREAM — TEXTURAS GAUCHESCAS (CUERO, MADERA, LATÓN)
-           Exclusivo de .esgrima-stream-page, compatible con tema oscuro y claro.
+           ESGRIMA CRIOLLA STREAM — ESTUDIO MODERNO EN CRISTAL OSCURO Y ACENTOS CÁLIDOS
+           Exclusivo de .esgrima-stream-page (no afecta el estilo clásico del resto del sitio).
            ===================================================================== */
         @keyframes stream-fade-rise {
             from {
                 opacity: 0;
-                transform: translate3d(0, 16px, 0);
+                transform: translate3d(0, 14px, 0);
             }
             to {
                 opacity: 1;
                 transform: translate3d(0, 0, 0);
             }
         }
+        @keyframes stream-ambient-breathe {
+            0%, 100% {
+                opacity: 0.72;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.96;
+                transform: scale(1.04);
+            }
+        }
         .esgrima-stream-page .stream-enter {
-            animation: stream-fade-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: stream-fade-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        .esgrima-stream-page .stream-wood-bg {
-            background-color: rgb(var(--color-void));
+        .esgrima-stream-page .stream-studio-bg {
+            background-color: #110D0B;
             background-image:
-                repeating-linear-gradient(
-                    92deg,
-                    rgba(212, 170, 106, 0.022) 0px,
-                    rgba(212, 170, 106, 0.022) 2px,
-                    transparent 2px,
-                    transparent 18px
-                ),
-                radial-gradient(ellipse at 18% 0%, rgba(139, 90, 43, 0.24) 0%, transparent 52%),
-                radial-gradient(ellipse at 85% 18%, rgba(107, 29, 20, 0.22) 0%, transparent 48%);
+                radial-gradient(ellipse 68% 42% at 18% 0%, rgba(212, 170, 106, 0.16) 0%, transparent 62%),
+                radial-gradient(ellipse 56% 38% at 86% 10%, rgba(128, 36, 26, 0.24) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 44% at 50% 62%, rgba(139, 90, 43, 0.1) 0%, transparent 65%),
+                linear-gradient(rgba(212, 170, 106, 0.032) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 170, 106, 0.032) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
         }
-        html.light .esgrima-stream-page .stream-wood-bg {
+        html.light .esgrima-stream-page .stream-studio-bg {
+            background-color: #F4EDE2;
             background-image:
-                repeating-linear-gradient(
-                    92deg,
-                    rgba(112, 72, 32, 0.03) 0px,
-                    rgba(112, 72, 32, 0.03) 2px,
-                    transparent 2px,
-                    transparent 18px
-                ),
-                radial-gradient(ellipse at 18% 0%, rgba(139, 90, 43, 0.12) 0%, transparent 52%),
-                radial-gradient(ellipse at 85% 18%, rgba(107, 29, 20, 0.08) 0%, transparent 48%);
+                radial-gradient(ellipse 68% 42% at 18% 0%, rgba(164, 114, 58, 0.13) 0%, transparent 62%),
+                radial-gradient(ellipse 56% 38% at 86% 10%, rgba(107, 29, 20, 0.08) 0%, transparent 60%),
+                linear-gradient(rgba(112, 72, 32, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(112, 72, 32, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
         }
-        .esgrima-stream-page .stream-leather-card {
+        .esgrima-stream-page .stream-hero-orb {
+            background: radial-gradient(circle, rgba(212, 170, 106, 0.22) 0%, rgba(107, 29, 20, 0.12) 45%, transparent 72%);
+            filter: blur(42px);
+            animation: stream-ambient-breathe 9s ease-in-out infinite;
+        }
+        html.light .esgrima-stream-page .stream-hero-orb {
+            background: radial-gradient(circle, rgba(164, 114, 58, 0.16) 0%, rgba(107, 29, 20, 0.06) 45%, transparent 72%);
+        }
+        .esgrima-stream-page .stream-glass-card {
+            background: linear-gradient(155deg, rgba(30, 23, 19, 0.78) 0%, rgba(18, 14, 11, 0.86) 100%);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 170, 106, 0.22);
+            box-shadow:
+                0 18px 42px rgba(4, 3, 2, 0.5),
+                inset 0 1px 0 rgba(255, 240, 214, 0.12);
+        }
+        html.light .esgrima-stream-page .stream-glass-card {
+            background: linear-gradient(155deg, rgba(255, 252, 247, 0.86) 0%, rgba(247, 239, 226, 0.84) 100%);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(112, 72, 32, 0.2);
+            box-shadow:
+                0 12px 30px rgba(68, 44, 20, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        .esgrima-stream-page .stream-glass-featured {
             background:
-                radial-gradient(circle at 20% 0%, rgba(212, 170, 106, 0.08), transparent 58%),
-                linear-gradient(165deg, #2D1E14 0%, #22170F 58%, #1A110B 100%);
-            border: 1px solid rgba(212, 170, 106, 0.28);
+                radial-gradient(circle at 88% 12%, rgba(128, 36, 26, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 12% 8%, rgba(212, 170, 106, 0.16) 0%, transparent 48%),
+                linear-gradient(155deg, rgba(34, 25, 20, 0.82) 0%, rgba(18, 13, 10, 0.9) 100%);
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 170, 106, 0.38);
             box-shadow:
-                0 16px 38px rgba(10, 6, 3, 0.55),
-                inset 0 1px 0 rgba(238, 207, 152, 0.16);
+                0 24px 58px rgba(4, 3, 2, 0.62),
+                inset 0 1px 0 rgba(255, 238, 206, 0.2);
         }
-        html.light .esgrima-stream-page .stream-leather-card {
-            background: linear-gradient(165deg, #FAF4EA 0%, #F2E7D6 100%);
-            border: 1px solid rgba(112, 72, 32, 0.28);
-            box-shadow:
-                0 12px 28px rgba(72, 46, 20, 0.09),
-                inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        }
-        .esgrima-stream-page .stream-featured-card {
+        html.light .esgrima-stream-page .stream-glass-featured {
             background:
-                radial-gradient(circle at 86% 14%, rgba(107, 29, 20, 0.34), transparent 52%),
-                radial-gradient(circle at 12% 10%, rgba(212, 170, 106, 0.14), transparent 50%),
-                linear-gradient(160deg, #332216 0%, #241810 52%, #1A110B 100%);
-            border: 1px solid rgba(212, 170, 106, 0.48);
+                radial-gradient(circle at 88% 12%, rgba(107, 29, 20, 0.07) 0%, transparent 50%),
+                radial-gradient(circle at 12% 8%, rgba(180, 130, 68, 0.1) 0%, transparent 48%),
+                linear-gradient(155deg, rgba(255, 252, 247, 0.92) 0%, rgba(246, 237, 222, 0.88) 100%);
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(112, 72, 32, 0.34);
             box-shadow:
-                0 22px 52px rgba(8, 5, 2, 0.65),
-                inset 0 1px 0 rgba(244, 217, 166, 0.26);
-        }
-        html.light .esgrima-stream-page .stream-featured-card {
-            background:
-                radial-gradient(circle at 86% 14%, rgba(107, 29, 20, 0.08), transparent 52%),
-                linear-gradient(160deg, #FCF8F0 0%, #F3E8D6 100%);
-            border: 1px solid rgba(112, 72, 32, 0.42);
-            box-shadow:
-                0 18px 40px rgba(72, 46, 20, 0.12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.92);
+                0 18px 42px rgba(68, 44, 20, 0.11),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
         }
         .esgrima-stream-page .stream-countdown-tile {
-            background: linear-gradient(180deg, rgba(20, 13, 8, 0.92) 0%, rgba(30, 20, 13, 0.95) 100%);
-            border: 1px solid rgba(212, 170, 106, 0.34);
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(238, 207, 152, 0.12);
+            background: linear-gradient(180deg, rgba(12, 9, 7, 0.82) 0%, rgba(26, 19, 15, 0.88) 100%);
+            border: 1px solid rgba(212, 170, 106, 0.28);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 238, 206, 0.14),
+                0 8px 20px rgba(0, 0, 0, 0.32);
         }
         html.light .esgrima-stream-page .stream-countdown-tile {
-            background: linear-gradient(180deg, #EFE3CE 0%, #FAF3E7 100%);
-            border: 1px solid rgba(112, 72, 32, 0.3);
-            box-shadow: inset 0 1px 3px rgba(72, 46, 20, 0.08);
+            background: linear-gradient(180deg, rgba(242, 232, 216, 0.9) 0%, rgba(255, 251, 244, 0.95) 100%);
+            border: 1px solid rgba(112, 72, 32, 0.26);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        .esgrima-stream-page .stream-photo-frame {
+            background: #140F0C;
+            border: 1px solid rgba(212, 170, 106, 0.32);
+            box-shadow:
+                0 26px 64px rgba(4, 3, 2, 0.62),
+                inset 0 1px 0 rgba(255, 240, 214, 0.22);
+        }
+        html.light .esgrima-stream-page .stream-photo-frame {
+            border: 1px solid rgba(112, 72, 32, 0.32);
+            box-shadow: 0 22px 52px rgba(68, 44, 20, 0.18);
+        }
+        /* Contraste fijo sobre el velo oscuro de la foto grupal (inmune a html.light) */
+        .esgrima-stream-page .stream-on-photo-title {
+            color: #FCF7EE;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+        }
+        .esgrima-stream-page .stream-on-photo-accent {
+            color: #ECC985;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+        }
+        .esgrima-stream-page .stream-on-photo-meta {
+            color: rgba(244, 236, 224, 0.86);
         }
         .esgrima-stream-page .stream-card-hover {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.28s ease;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.22s ease;
         }
         @media (hover: hover) {
             .esgrima-stream-page .stream-card-hover:hover {
                 transform: translate3d(0, -3px, 0);
-                border-color: rgb(var(--color-gold) / 0.65);
+                border-color: rgb(var(--color-gold) / 0.56);
             }
         }
         .esgrima-stream-page :is(button, a):focus-visible {
@@ -968,7 +1012,8 @@
             outline-offset: 2px;
         }
         @media (prefers-reduced-motion: reduce) {
-            .esgrima-stream-page .stream-enter {
+            .esgrima-stream-page .stream-enter,
+            .esgrima-stream-page .stream-hero-orb {
                 animation: none !important;
             }
         }

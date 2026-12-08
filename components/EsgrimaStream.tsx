@@ -17,16 +17,14 @@ import RevealOnScroll from './RevealOnScroll';
 
 // ============================================================================
 // BLOQUE ÚNICO EDITABLE — ESGRIMA CRIOLLA STREAM
-// Actualizá aquí los datos de cada episodio, los integrantes y los videos
-// sin necesidad de modificar el diseño ni la estructura de la página.
+// Actualizá aquí el lema, el próximo episodio, la foto grupal, los integrantes
+// y los videos sin necesidad de tocar el diseño ni la estructura de la página.
 // ============================================================================
 export interface StreamIntegrante {
   id: string;
   nombre: string;
   rol: string;
   frase: string;
-  fotoUrl: string; // Pegá la URL de la foto; si queda vacío, muestra retrato gauchesco con iniciales
-  iniciales: string;
 }
 
 export interface StreamVideoItem {
@@ -37,9 +35,12 @@ export interface StreamVideoItem {
 }
 
 export const STREAM_CONFIG = {
+  // FRASE INSIGNIA (se muestra destacada en el Hero y sobre la foto grupal)
+  lema: '¡La tecnología del hoy al servicio del ayer!',
+
   // 1. HERO
   hero: {
-    etiquetaSuperior: 'Transmisión Oficial · Academia de Esgrima Criolla',
+    etiquetaSuperior: 'Estudio en Vivo · Academia de Esgrima Criolla',
     titulo: 'Esgrima Criolla Stream',
     bajada:
       'Charlas en vivo sobre esgrima criolla, historia del combate gaucho, técnica tradicional y cultura de nuestra tierra.',
@@ -65,46 +66,43 @@ export const STREAM_CONFIG = {
       'Estamos preparando la próxima emisión en vivo de Esgrima Criolla Stream. Activá las notificaciones en nuestro canal de YouTube para enterarte apenas anunciemos la nueva fecha.',
   },
 
-  // 3. INTEGRANTES (4 tarjetas)
-  // Editá rol, frase y fotoUrl cuando tengas las fotos definitivas.
-  integrantes: [
-    {
-      id: 'jorge-prina',
-      nombre: 'Jorge Prina',
-      rol: 'Maestro Fundador · Conducción',
-      frase:
-        'La historia viva de la esgrima criolla contada desde el rigor técnico y el respeto por nuestra tradición.',
-      fotoUrl: 'https://i.imgur.com/pTL2uLq.png',
-      iniciales: 'JP',
-    },
-    {
-      id: 'luisina-montero',
-      nombre: 'Luisina Montero',
-      rol: 'Coconducción · Cultura Gaucha',
-      frase:
-        'Mirada atenta a nuestras raíces, las historias de la tierra y la comunidad que mantiene vivo este arte.',
-      fotoUrl: '',
-      iniciales: 'LM',
-    },
-    {
-      id: 'cristian-ciarlo',
-      nombre: 'Cristian Ciarlo',
-      rol: 'Panelista · Práctica y Oficio',
-      frase:
-        'Análisis del entrenamiento real, el manejo del hierro y el poncho y la vivencia en cada sede.',
-      fotoUrl: '',
-      iniciales: 'CC',
-    },
-    {
-      id: 'ariel-antivero',
-      nombre: 'Ariel "Doc" Antivero',
-      rol: 'Panelista · Historia y Debate',
-      frase:
-        'Investigación, contexto histórico y charlas abiertas sobre el espíritu criollo y sus protagonistas.',
-      fotoUrl: '',
-      iniciales: 'AA',
-    },
-  ] as StreamIntegrante[],
+  // 3. EQUIPO E INTEGRANTES (foto grupal + 4 perfiles editables)
+  equipo: {
+    fotoGrupalUrl: 'https://github.com/pasillo17/galeriaPasillo/blob/main/IMG_5415.jpeg?raw=true',
+    fotoGrupalAlt:
+      'Equipo de Esgrima Criolla Stream: Jorge Prina, Luisina Montero, Cristian Ciarlo y Ariel "Doc" Antivero',
+    epigrafeFoto: 'Jorge Prina · Luisina Montero · Cristian Ciarlo · Ariel "Doc" Antivero',
+    integrantes: [
+      {
+        id: 'jorge-prina',
+        nombre: 'Jorge Prina',
+        rol: 'Maestro Fundador · Conducción',
+        frase:
+          'La historia viva de la esgrima criolla contada desde el rigor técnico y el respeto por nuestra tradición.',
+      },
+      {
+        id: 'luisina-montero',
+        nombre: 'Luisina Montero',
+        rol: 'Coconducción · Cultura Gaucha',
+        frase:
+          'Mirada atenta a nuestras raíces, las historias de la tierra y la comunidad que mantiene vivo este arte.',
+      },
+      {
+        id: 'cristian-ciarlo',
+        nombre: 'Cristian Ciarlo',
+        rol: 'Panelista · Práctica y Oficio',
+        frase:
+          'Análisis del entrenamiento real, el manejo del hierro y el poncho y la vivencia en cada sede.',
+      },
+      {
+        id: 'ariel-antivero',
+        nombre: 'Ariel "Doc" Antivero',
+        rol: 'Panelista · Historia y Debate',
+        frase:
+          'Investigación, contexto histórico y charlas abiertas sobre el espíritu criollo y sus protagonistas.',
+      },
+    ] as StreamIntegrante[],
+  },
 
   // 4. VIDEOS DE YOUTUBE (2 o 3 videos embebidos)
   // Pegá el link de cada stream en youtubeUrl. Si queda vacío, muestra acceso directo al canal sin marco roto.
@@ -331,14 +329,14 @@ interface EsgrimaStreamProps {
 }
 
 const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
-  const { hero, proximoStream, integrantes, videos, cierre } = STREAM_CONFIG;
+  const { lema, hero, proximoStream, equipo, videos, cierre } = STREAM_CONFIG;
 
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     getCountdown(proximoStream.fechaIsoArgentina)
   );
   const [isCalendarMenuOpen, setIsCalendarMenuOpen] = useState(false);
   const [icsDownloaded, setIcsDownloaded] = useState(false);
-  const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
+  const [groupPhotoFailed, setGroupPhotoFailed] = useState(false);
   const calendarMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -397,52 +395,54 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
     window.setTimeout(() => setIcsDownloaded(false), 3200);
   };
 
-  const handlePhotoError = (memberId: string) => {
-    setFailedPhotos((prev) => ({ ...prev, [memberId]: true }));
-  };
+  const hasValidGroupPhoto = Boolean(equipo.fotoGrupalUrl.trim()) && !groupPhotoFailed;
 
   return (
-    <div className="esgrima-stream-page min-h-screen stream-wood-bg text-stone-200 selection:bg-gold selection:text-void relative z-20 overflow-x-hidden pt-20 md:pt-28 pb-16">
+    <div className="esgrima-stream-page min-h-screen stream-studio-bg text-stone-200 selection:bg-gold selection:text-void relative z-20 overflow-x-hidden pt-20 md:pt-28 pb-16">
       <main className="relative z-10">
         {/* ============================================================
-            1. HERO — ESGRIMA CRIOLLA STREAM
+            1. HERO — ESTUDIO MODERNO + LEMA INSIGNIA
            ============================================================ */}
-        <section className="relative overflow-hidden border-b border-gold/20">
+        <section className="relative overflow-hidden border-b border-gold/15">
           <img
             src={hero.imagenFondoHero}
             alt="Atmósfera de Esgrima Criolla"
             loading="eager"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-15 pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.11] pointer-events-none"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none bg-gradient-to-b from-void/75 via-void/85 to-void"
+            className="stream-hero-orb absolute -top-24 right-[-10%] w-[360px] h-[360px] sm:w-[520px] sm:h-[520px] rounded-full pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none bg-gradient-to-b from-void/55 via-void/75 to-void/95"
           />
 
-          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-10 sm:pb-16 md:pt-12 md:pb-20">
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 sm:pt-10 sm:pb-20 md:pt-12 md:pb-24">
             <button
               type="button"
               onClick={onBack}
-              className="stream-enter mb-7 min-h-[44px] px-1 inline-flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-wide text-stone-400 hover:text-gold transition-colors cursor-pointer"
+              className="stream-enter mb-8 min-h-[44px] px-1 inline-flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-wide text-stone-400 hover:text-gold transition-colors cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Volver al Inicio</span>
             </button>
 
-            <div className="max-w-3xl">
+            <div className="max-w-4xl">
               <p
-                className="stream-enter flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.14em] uppercase text-gold mb-3"
-                style={{ animationDelay: '60ms' }}
+                className="stream-enter flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-4"
+                style={{ animationDelay: '50ms' }}
               >
                 <PampaOrnament className="w-4 h-4 shrink-0" />
                 <span>{hero.etiquetaSuperior}</span>
               </p>
 
               <h1
-                className="stream-enter font-criolloDisplay font-bold uppercase text-[clamp(44px,11vw,80px)] leading-[0.94] tracking-tight text-stone-100"
-                style={{ textWrap: 'balance', animationDelay: '130ms' }}
+                className="stream-enter font-criolloDisplay font-bold uppercase text-[clamp(44px,11vw,86px)] leading-[0.93] tracking-tight text-stone-100"
+                style={{ textWrap: 'balance', animationDelay: '110ms' }}
               >
                 Esgrima Criolla{' '}
                 <span className="font-criolloSerif italic font-semibold normal-case text-gold block sm:inline">
@@ -450,22 +450,30 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                 </span>
               </h1>
 
+              {/* Frase insignia en el Hero */}
               <p
-                className="stream-enter font-sans text-base sm:text-lg md:text-xl text-stone-200 leading-relaxed mt-5 max-w-2xl"
-                style={{ animationDelay: '200ms' }}
+                className="stream-enter font-criolloSerif italic text-xl sm:text-2xl md:text-[28px] leading-snug text-gold mt-5 max-w-2xl"
+                style={{ textWrap: 'balance', animationDelay: '170ms' }}
+              >
+                “{lema}”
+              </p>
+
+              <p
+                className="stream-enter font-sans text-base sm:text-lg text-stone-300 leading-relaxed mt-4 max-w-2xl"
+                style={{ animationDelay: '220ms' }}
               >
                 {hero.bajada}
               </p>
 
               <div
-                className="stream-enter mt-7 flex flex-col sm:flex-row sm:items-center gap-3.5"
+                className="stream-enter mt-8 flex flex-col sm:flex-row sm:items-center gap-4"
                 style={{ animationDelay: '270ms' }}
               >
                 <a
                   href={hero.linkCanalYoutube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group shine-effect w-full sm:w-auto min-h-[52px] px-7 py-3.5 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm sm:text-base font-extrabold tracking-wide rounded-sm inline-flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(212,170,106,0.28)] transition-all whitespace-nowrap"
+                  className="group shine-effect w-full sm:w-auto min-h-[52px] px-7 py-3.5 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm sm:text-base font-extrabold tracking-wide rounded-xl inline-flex items-center justify-center gap-2.5 shadow-[0_14px_34px_rgba(212,170,106,0.28)] transition-all whitespace-nowrap"
                 >
                   <YoutubeIcon className="w-5 h-5 shrink-0" />
                   <span>{hero.textoBotonYoutube}</span>
@@ -479,20 +487,20 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
             </div>
           </div>
 
-          <div className="guardapampa-divider w-full opacity-35" aria-hidden="true" />
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/45 to-transparent" aria-hidden="true" />
         </section>
 
         {/* ============================================================
-            2. PRÓXIMO STREAM (TARJETA DESTACADA CON CONTADOR REGRESIVO)
+            2. PRÓXIMO STREAM (TARJETA DESTACADA EN CRISTAL OSCURO)
            ============================================================ */}
         <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-5xl mx-auto">
             <RevealOnScroll>
-              <div className="stream-featured-card rounded-sm overflow-visible relative">
-                {/* Filete superior de cuero lacre y latón */}
+              <div className="stream-glass-featured rounded-2xl overflow-visible relative">
+                {/* Filete superior de estudio en latón y lacre */}
                 <div
                   aria-hidden="true"
-                  className="h-1 w-full bg-gradient-to-r from-primary via-gold to-oxblood"
+                  className="h-[2px] w-full rounded-t-2xl bg-gradient-to-r from-transparent via-gold to-oxblood/80"
                 />
 
                 <div className="p-6 sm:p-8 md:p-10 lg:p-12">
@@ -500,11 +508,11 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                       {/* Información del próximo episodio */}
                       <div className="lg:col-span-7">
-                        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.14em] text-gold mb-3">
+                        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.08em] text-gold mb-3">
                           <Radio className="w-4 h-4 shrink-0" />
                           <span>Próximo Stream</span>
-                          <span aria-hidden="true" className="text-gold/50">·</span>
-                          <span className="text-stone-300 normal-case tracking-normal font-sans font-semibold">
+                          <span aria-hidden="true" className="text-gold/45">·</span>
+                          <span className="text-stone-300 font-sans font-medium">
                             En vivo por YouTube
                           </span>
                         </div>
@@ -521,7 +529,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                             <Clock className="w-4 h-4 shrink-0" />
                             <span>{proximoStream.fechaVisible}</span>
                           </span>
-                          <span aria-hidden="true" className="text-gold/50">·</span>
+                          <span aria-hidden="true" className="text-gold/45">·</span>
                           <span>{proximoStream.horaVisible}</span>
                         </div>
 
@@ -535,7 +543,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                             href={proximoStream.linkRecordatorioYoutube}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group shine-effect min-h-[50px] px-6 py-3 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm font-extrabold tracking-wide rounded-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+                            className="group shine-effect min-h-[50px] px-6 py-3 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm font-extrabold tracking-wide rounded-xl inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
                           >
                             <Bell className="w-4 h-4 shrink-0" />
                             <span>Activar recordatorio</span>
@@ -547,7 +555,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                               aria-expanded={isCalendarMenuOpen}
                               aria-haspopup="menu"
                               onClick={() => setIsCalendarMenuOpen((open) => !open)}
-                              className="w-full sm:w-auto min-h-[50px] px-5 py-3 border border-gold/50 hover:border-gold bg-void/55 hover:bg-gold/10 text-stone-100 font-display text-sm font-bold tracking-wide rounded-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                              className="w-full sm:w-auto min-h-[50px] px-5 py-3 border border-gold/40 hover:border-gold bg-void/45 hover:bg-gold/10 text-stone-100 font-display text-sm font-bold tracking-wide rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                             >
                               <CalendarPlus className="w-4 h-4 text-gold shrink-0" />
                               <span>Agregar al calendario</span>
@@ -556,7 +564,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                             {isCalendarMenuOpen && (
                               <div
                                 role="menu"
-                                className="stream-leather-card absolute left-0 sm:left-auto sm:right-0 mt-2 w-full sm:w-64 rounded-sm p-1.5 z-30"
+                                className="stream-glass-card absolute left-0 sm:left-auto sm:right-0 mt-2 w-full sm:w-64 rounded-xl p-1.5 z-30"
                               >
                                 <a
                                   role="menuitem"
@@ -564,7 +572,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={() => setIsCalendarMenuOpen(false)}
-                                  className="min-h-[44px] px-3.5 py-2.5 text-sm font-sans font-semibold text-stone-100 hover:bg-gold/15 hover:text-gold rounded-sm flex items-center justify-between gap-2 transition-colors"
+                                  className="min-h-[44px] px-3.5 py-2.5 text-sm font-sans font-semibold text-stone-100 hover:bg-gold/15 hover:text-gold rounded-lg flex items-center justify-between gap-2 transition-colors"
                                 >
                                   <span>Google Calendar</span>
                                   <ExternalLink className="w-4 h-4 text-gold shrink-0" />
@@ -573,7 +581,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                                   role="menuitem"
                                   type="button"
                                   onClick={handleDownloadIcs}
-                                  className="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm font-sans font-semibold text-stone-100 hover:bg-gold/15 hover:text-gold rounded-sm flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                                  className="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm font-sans font-semibold text-stone-100 hover:bg-gold/15 hover:text-gold rounded-lg flex items-center justify-between gap-2 transition-colors cursor-pointer"
                                 >
                                   <span>Apple / Outlook (.ics)</span>
                                   <Download className="w-4 h-4 text-gold shrink-0" />
@@ -596,7 +604,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
 
                       {/* Contador regresivo en cifras tabulares */}
                       <div className="lg:col-span-5">
-                        <p className="text-xs font-display font-bold uppercase tracking-[0.16em] text-stone-400 mb-3 text-left lg:text-center">
+                        <p className="text-xs font-display font-semibold tracking-[0.12em] text-stone-400 mb-3 text-left lg:text-center">
                           Faltan para el inicio
                         </p>
 
@@ -612,12 +620,12 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                           ].map((unit) => (
                             <div
                               key={unit.etiqueta}
-                              className="stream-countdown-tile rounded-sm py-3.5 sm:py-4 px-2 text-center"
+                              className="stream-countdown-tile rounded-xl py-3.5 sm:py-4 px-2 text-center"
                             >
                               <span className="block font-criolloDisplay text-3xl sm:text-4xl md:text-[42px] font-bold leading-none text-gold tabular-nums">
                                 {unit.valor}
                               </span>
-                              <span className="block mt-1.5 text-[11px] sm:text-xs font-display font-semibold uppercase tracking-wider text-stone-300">
+                              <span className="block mt-1.5 text-[11px] sm:text-xs font-display font-semibold tracking-wider text-stone-300">
                                 {unit.etiqueta}
                               </span>
                             </div>
@@ -632,7 +640,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                   ) : (
                     /* Estado automático cuando ya pasó la fecha o no hay nuevo stream cargado */
                     <div className="py-4 sm:py-6 text-center max-w-2xl mx-auto">
-                      <p className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.16em] text-gold mb-3">
+                      <p className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-3">
                         <Radio className="w-4 h-4 shrink-0" />
                         <span>Próximo Stream</span>
                       </p>
@@ -650,7 +658,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                           href={proximoStream.linkRecordatorioYoutube}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shine-effect min-h-[50px] px-7 py-3 bg-gold hover:brightness-105 text-void font-display text-sm font-extrabold tracking-wide rounded-sm inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
+                          className="shine-effect min-h-[50px] px-7 py-3 bg-gold hover:brightness-105 text-void font-display text-sm font-extrabold tracking-wide rounded-xl inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap"
                         >
                           <Bell className="w-4 h-4 shrink-0" />
                           <span>Activar recordatorio en YouTube</span>
@@ -665,76 +673,107 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
         </section>
 
         {/* ============================================================
-            3. INTEGRANTES (GRILLA DE 4 TARJETAS)
+            3. INTEGRANTES — FOTO GRUPAL PROTAGONISTA + 4 FICHAS MODERNAS
            ============================================================ */}
         <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 border-t border-gold/15">
           <div className="max-w-6xl mx-auto">
             <RevealOnScroll>
-              <div className="mb-9 sm:mb-12">
-                <p className="flex items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.16em] text-gold mb-2.5">
-                  <Users className="w-4 h-4 shrink-0" />
-                  <span>Quiénes hacemos el stream</span>
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+                <div>
+                  <p className="flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-2.5">
+                    <Users className="w-4 h-4 shrink-0" />
+                    <span>Quiénes hacemos el stream</span>
+                  </p>
+                  <h2
+                    className="font-criolloDisplay font-bold uppercase text-[clamp(34px,7vw,54px)] leading-[0.96] text-stone-100"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    El{' '}
+                    <span className="font-criolloSerif italic font-semibold normal-case text-gold">
+                      Equipo
+                    </span>
+                  </h2>
+                </div>
+
+                <p className="font-sans text-sm sm:text-base text-stone-400 max-w-md">
+                  Cuatro voces alrededor de una misma mesa para mantener viva la conversación criolla.
                 </p>
-                <h2
-                  className="font-criolloDisplay font-bold uppercase text-[clamp(34px,7vw,54px)] leading-[0.96] text-stone-100"
-                  style={{ textWrap: 'balance' }}
-                >
-                  Los{' '}
-                  <span className="font-criolloSerif italic font-semibold normal-case text-gold">
-                    Integrantes
-                  </span>
-                </h2>
               </div>
             </RevealOnScroll>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-              {integrantes.map((member, idx) => {
-                const hasValidPhoto = Boolean(member.fotoUrl.trim()) && !failedPhotos[member.id];
-                return (
-                  <RevealOnScroll key={member.id} delay={idx * 70}>
-                    <article className="stream-leather-card stream-card-hover rounded-sm overflow-hidden h-full flex flex-col">
-                      {/* Retrato con proporción editorial 4:5 */}
-                      <div className="relative aspect-[4/4.3] w-full bg-void/70 border-b border-gold/20 overflow-hidden flex items-center justify-center">
-                        {hasValidPhoto ? (
-                          <img
-                            src={member.fotoUrl}
-                            alt={`${member.nombre} — ${member.rol}`}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            onError={() => handlePhotoError(member.id)}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : (
-                          /* Respaldo artesanal en cuero y latón mientras no se cargue foto */
-                          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-primary/20 via-void/80 to-void">
-                            <div className="w-20 h-20 rounded-full border border-gold/45 bg-card-depth/90 flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] mb-3">
-                              <span className="font-criolloDisplay text-3xl font-bold text-gold tracking-wider">
-                                {member.iniciales}
-                              </span>
-                            </div>
-                            <PampaOrnament className="w-4 h-4 text-gold/55" />
-                          </div>
-                        )}
-                      </div>
+            {/* Foto grupal panorámica con lema reforzado */}
+            <RevealOnScroll>
+              <figure className="stream-photo-frame rounded-2xl overflow-hidden relative mb-6 sm:mb-8">
+                <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10] w-full overflow-hidden">
+                  {hasValidGroupPhoto ? (
+                    <img
+                      src={equipo.fotoGrupalUrl}
+                      alt={equipo.fotoGrupalAlt}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => setGroupPhotoFailed(true)}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#231914] via-[#15100D] to-[#0E0B09]">
+                      <PampaOrnament className="w-8 h-8 text-gold/70 mb-4" />
+                      <p className="font-criolloDisplay text-2xl sm:text-3xl uppercase tracking-wide stream-on-photo-title">
+                        Esgrima Criolla Stream
+                      </p>
+                    </div>
+                  )}
 
-                      {/* Nombre, rol y frase corta */}
-                      <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                        <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-stone-100 leading-tight">
-                          {member.nombre}
-                        </h3>
-                        <p className="text-xs sm:text-sm font-display font-semibold text-gold mt-1">
-                          {member.rol}
-                        </p>
-                        <div className="h-px bg-gold/20 my-3.5" aria-hidden="true" />
-                        <p className="font-criolloSerif italic text-sm sm:text-[15px] text-stone-300 leading-relaxed">
-                          “{member.frase}”
-                        </p>
-                      </div>
-                    </article>
-                  </RevealOnScroll>
-                );
-              })}
+                  {/* Velo inferior medido para legibilidad WCAG AA sobre cualquier zona clara de la foto */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/90 via-black/35 to-black/10"
+                  />
+
+                  {/* Pie editorial sobre la foto grupal reforzando la frase insignia */}
+                  <figcaption className="absolute inset-x-0 bottom-0 p-5 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-end justify-between gap-3">
+                    <div className="max-w-2xl">
+                      <p className="font-criolloSerif italic text-xl sm:text-2xl md:text-3xl font-semibold leading-snug stream-on-photo-accent">
+                        “{lema}”
+                      </p>
+                      <p className="font-sans text-xs sm:text-sm font-medium mt-2 stream-on-photo-meta">
+                        {equipo.epigrafeFoto}
+                      </p>
+                    </div>
+                    <div className="hidden md:flex items-center gap-2 text-xs font-display font-semibold tracking-[0.12em] stream-on-photo-meta shrink-0">
+                      <PampaOrnament className="w-4 h-4 stream-on-photo-accent" />
+                      <span>Mesa de Transmisión</span>
+                    </div>
+                  </figcaption>
+                </div>
+              </figure>
+            </RevealOnScroll>
+
+            {/* 4 fichas editoriales limpias en cristal oscuro (sin foto duplicada) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {equipo.integrantes.map((member, idx) => (
+                <RevealOnScroll key={member.id} delay={idx * 65}>
+                  <article className="stream-glass-card stream-card-hover rounded-2xl p-5 sm:p-6 h-full flex flex-col">
+                    <div className="flex items-baseline justify-between gap-3 mb-3">
+                      <span className="font-display text-xs font-semibold tracking-[0.14em] text-gold/80 tabular-nums">
+                        {padTwo(idx + 1)}
+                      </span>
+                      <span className="h-px flex-1 bg-gold/20" aria-hidden="true" />
+                    </div>
+
+                    <h3 className="font-criolloDisplay text-2xl font-bold uppercase tracking-wide text-stone-100 leading-tight">
+                      {member.nombre}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-display font-semibold text-gold mt-1">
+                      {member.rol}
+                    </p>
+
+                    <p className="font-criolloSerif italic text-sm sm:text-[15px] text-stone-300 leading-relaxed mt-4 pt-4 border-t border-gold/15">
+                      “{member.frase}”
+                    </p>
+                  </article>
+                </RevealOnScroll>
+              ))}
             </div>
           </div>
         </section>
@@ -747,7 +786,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
             <RevealOnScroll>
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 sm:mb-12">
                 <div>
-                  <p className="flex items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.16em] text-gold mb-2.5">
+                  <p className="flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-2.5">
                     <YoutubeIcon className="w-4 h-4 shrink-0" />
                     <span>Archivo y episodios</span>
                   </p>
@@ -766,7 +805,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                   href={hero.linkCanalYoutube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="self-start md:self-auto min-h-[48px] px-5 py-2.5 border border-gold/45 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-sm inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                  className="self-start md:self-auto min-h-[48px] px-5 py-2.5 border border-gold/40 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-xl inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <span>Ver todos los streams</span>
                   <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -778,9 +817,9 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
               {videos.map((video, idx) => {
                 const videoId = extractYouTubeId(video.youtubeUrl);
                 return (
-                  <RevealOnScroll key={video.id} delay={idx * 80}>
-                    <article className="stream-leather-card stream-card-hover rounded-sm overflow-hidden h-full flex flex-col">
-                      <div className="relative aspect-video w-full bg-black border-b border-gold/20 overflow-hidden">
+                  <RevealOnScroll key={video.id} delay={idx * 75}>
+                    <article className="stream-glass-card stream-card-hover rounded-2xl overflow-hidden h-full flex flex-col">
+                      <div className="relative aspect-video w-full bg-black border-b border-gold/15 overflow-hidden">
                         {videoId ? (
                           <iframe
                             src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
@@ -792,7 +831,6 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                             className="w-full h-full border-0"
                           />
                         ) : (
-                          /* Respaldo limpio enlazado al canal mientras se pega el link del episodio */
                           <a
                             href={hero.linkCanalYoutube}
                             target="_blank"
@@ -814,7 +852,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                               <div className="w-14 h-14 rounded-full bg-gold/95 text-void flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.6)] group-hover:scale-105 transition-transform mb-2.5">
                                 <Play className="w-6 h-6 fill-current ml-0.5" />
                               </div>
-                              <span className="text-xs font-display font-bold uppercase tracking-[0.14em] text-stone-100">
+                              <span className="text-xs font-display font-bold tracking-[0.1em] stream-on-photo-title">
                                 Ver episodio en YouTube
                               </span>
                             </div>
@@ -822,7 +860,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                         )}
                       </div>
 
-                      <div className="p-5 flex-1 flex flex-col">
+                      <div className="p-5 sm:p-6 flex-1 flex flex-col">
                         <h3 className="font-criolloDisplay text-xl sm:text-2xl font-bold uppercase tracking-wide text-stone-100 leading-snug">
                           {video.titulo}
                         </h3>
@@ -842,7 +880,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                 href={hero.linkCanalYoutube}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group w-full sm:w-auto min-h-[52px] px-7 py-3.5 border border-gold/50 hover:border-gold bg-card-depth/70 hover:bg-gold hover:text-void text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-sm inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap"
+                className="group w-full sm:w-auto min-h-[52px] px-7 py-3.5 border border-gold/45 hover:border-gold stream-glass-card hover:bg-gold hover:text-void text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-xl inline-flex items-center justify-center gap-2.5 transition-colors whitespace-nowrap"
               >
                 <YoutubeIcon className="w-5 h-5 text-gold group-hover:text-void shrink-0 transition-colors" />
                 <span>Ver todos los streams</span>
@@ -858,10 +896,13 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
         <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 border-t border-gold/15">
           <div className="max-w-4xl mx-auto">
             <RevealOnScroll>
-              <div className="stream-featured-card rounded-sm p-7 sm:p-10 md:p-12 text-center relative overflow-hidden">
-                <div className="guardapampa-divider w-full max-w-md mx-auto opacity-35 mb-7" aria-hidden="true" />
+              <div className="stream-glass-featured rounded-2xl p-7 sm:p-10 md:p-12 text-center relative overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="h-px w-full max-w-sm mx-auto bg-gradient-to-r from-transparent via-gold/55 to-transparent mb-7"
+                />
 
-                <p className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.16em] text-gold mb-3">
+                <p className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-3">
                   <PampaOrnament className="w-4 h-4 shrink-0" />
                   <span>Comunidad y Clases</span>
                 </p>
@@ -882,7 +923,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                     href={cierre.linkInscripcion}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group shine-effect min-h-[54px] px-7 py-3.5 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm sm:text-base font-extrabold tracking-wide rounded-sm inline-flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(212,170,106,0.3)] transition-all whitespace-nowrap"
+                    className="group shine-effect min-h-[54px] px-7 py-3.5 bg-gold hover:brightness-105 active:scale-[0.99] text-void font-display text-sm sm:text-base font-extrabold tracking-wide rounded-xl inline-flex items-center justify-center gap-2.5 shadow-[0_14px_34px_rgba(212,170,106,0.3)] transition-all whitespace-nowrap"
                   >
                     <MessageCircle className="w-5 h-5 shrink-0" />
                     <span>{cierre.textoBotonInscripcion}</span>
@@ -892,7 +933,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                     href={cierre.linkYoutube}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[54px] px-6 py-3.5 border border-gold/45 hover:border-gold bg-void/60 hover:bg-gold/10 text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    className="min-h-[54px] px-6 py-3.5 border border-gold/40 hover:border-gold bg-void/45 hover:bg-gold/10 text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                   >
                     <YoutubeIcon className="w-5 h-5 text-gold shrink-0" />
                     <span>YouTube</span>
@@ -902,7 +943,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                     href={cierre.linkInstagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[54px] px-6 py-3.5 border border-gold/45 hover:border-gold bg-void/60 hover:bg-gold/10 text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                    className="min-h-[54px] px-6 py-3.5 border border-gold/40 hover:border-gold bg-void/45 hover:bg-gold/10 text-stone-100 font-display text-sm sm:text-base font-bold tracking-wide rounded-xl inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
                   >
                     <InstagramIcon className="w-5 h-5 text-gold shrink-0" />
                     <span>Instagram</span>

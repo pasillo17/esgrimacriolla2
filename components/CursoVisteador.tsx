@@ -46,6 +46,10 @@ export const COURSE_CONFIG = {
   ahorroKitArs: '$42.000',
   linkMercadoPagoKit: 'https://mpago.li/1VGp7qY',
 
+  // Libro Digital de Esgrima Criolla (Mercado Pago)
+  precioLibroArs: '$11.712',
+  linkLibroDigital: 'https://mpago.la/1yo8XMv',
+
   cuotasTexto: 'o hasta en 2 cuotas con Mercado Pago',
 
   // Precio y WhatsApp — Exterior (Jorge pasa su PayPal y habilita el acceso)
@@ -1391,13 +1395,13 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       <BookOpen className="w-5 h-5 text-[#E2B665] shrink-0 mt-0.5" strokeWidth={1.9} />
                       <div className="min-w-0">
                         <p className="text-xs font-bold tracking-wide text-[#E8C582]">
-                          Exclusivo de esta opción · Edición agotada
+                          Bonus incluido sin cargo · Valor {COURSE_CONFIG.precioLibroArs} ARS
                         </p>
                         <p className="font-criolloSerif italic text-lg font-semibold text-[#FFFFFF] leading-snug mt-0.5">
                           Libro Digital «Esgrima Criolla y otras yerbas...»
                         </p>
                         <p className="cv-reading-text cv-dark-muted text-sm text-[#C7CCD8] leading-snug mt-0.5">
-                          Ya no se consigue en ningún lado — incluido únicamente con el curso completo.
+                          Incluido de regalo con el curso completo (también disponible por separado abajo).
                         </p>
                       </div>
                     </div>
@@ -1490,6 +1494,57 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     <ArrowRight className="w-5 h-5 text-[#F5D69B] shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.5} />
                   </a>
                 </div>
+              </div>
+            </div>
+
+            {/* Opción Libro Digital de Esgrima Criolla ($11.000 ARS) */}
+            <div
+              data-cv-reveal=""
+              className="cv-surface-dark-gold cv-card-polish mt-6 clip-facon p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+            >
+              <div className="flex items-start gap-4">
+                <div className="hidden sm:flex w-14 h-14 bg-[#20170A] border border-[#E2B665]/55 items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_0_rgba(245,214,155,0.2)]">
+                  <BookOpen className="w-7 h-7 text-[#E2B665]" strokeWidth={1.9} />
+                </div>
+                <div>
+                  <p className="text-xs font-bold tracking-wide text-[#E8C582] flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 sm:hidden shrink-0" />
+                    <span>Opción Lectura · Formato digital</span>
+                  </p>
+                  <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-[#FFFFFF] mt-1 leading-tight">
+                    Libro Digital de Esgrima Criolla
+                  </h3>
+                  <p className="font-criolloSerif italic text-base text-[#F5D69B] mt-0.5">
+                    «Esgrima Criolla y otras yerbas...» — Maestro Jorge Prina
+                  </p>
+                  <p className="cv-reading-text text-sm sm:text-base text-[#D7DBE4] mt-1.5 max-w-xl">
+                    Historia, fundamentos, códigos criollos y técnica escrita de nuestra disciplina para leer desde tu celular, tablet o computadora.
+                  </p>
+                </div>
+              </div>
+
+              <div className="sm:text-right shrink-0 space-y-2.5 sm:min-w-[275px]">
+                <div className="flex items-baseline sm:justify-end gap-2">
+                  <p className="font-criolloDisplay text-4xl sm:text-[42px] font-bold text-[#F0C778] leading-none tabular-nums">
+                    {COURSE_CONFIG.precioLibroArs}
+                  </p>
+                  <span className="cv-dark-muted text-sm font-bold text-[#C7CCD8]">ARS</span>
+                </div>
+                <a
+                  href={COURSE_CONFIG.linkLibroDigital}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackPurchaseClick('Click MP Libro Digital', 'Libro Digital de Esgrima Criolla', 11712, 'ARS')
+                  }
+                  className="cv-cta group shine-effect clip-facon w-full min-h-[52px] px-5 py-3.5 bg-gradient-to-r from-[#241A0B] via-[#342610] to-[#241A0B] hover:from-[#CFA052] hover:via-[#F2CA7E] hover:to-[#CFA052] text-[#F5D69B] hover:text-[#000000] border border-[#E2B665] font-sans text-sm font-extrabold tracking-wide flex items-center justify-between gap-3 transition-all"
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <BookOpen className="w-4 h-4 shrink-0" />
+                    <span>Quiero el libro digital</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+                </a>
               </div>
             </div>
 

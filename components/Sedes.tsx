@@ -1,9 +1,11 @@
 import React from 'react';
 import { ShieldCheck, MessageCircle } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import OpcionesDistancia from './OpcionesDistancia';
 
 interface SedesProps {
   onBack: () => void;
+  onOpenVisteador?: () => void;
 }
 
 const LOCATIONS = [
@@ -91,7 +93,7 @@ const buildSedeWhatsapp = (name: string, city: string) => {
   return `https://api.whatsapp.com/send?phone=5492216246179&text=${encodeURIComponent(text)}`;
 };
 
-const Sedes: React.FC<SedesProps> = ({ onBack }) => {
+const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador }) => {
   return (
     <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 pb-24 overflow-x-hidden relative">
       <div className="fixed inset-0 pointer-events-none z-50 vignette-overlay opacity-60 hidden md:block"></div>
@@ -210,6 +212,17 @@ const Sedes: React.FC<SedesProps> = ({ onBack }) => {
             </RevealOnScroll>
           ))}
         </div>
+
+        <OpcionesDistancia
+          variant="embedded"
+          onOpenVisteador={() => {
+            if (onOpenVisteador) {
+              onOpenVisteador();
+            } else {
+              onBack();
+            }
+          }}
+        />
       </div>
     </div>
   );

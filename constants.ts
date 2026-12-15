@@ -8,12 +8,6 @@ export const FEATURES: Feature[] = [
     icon: 'school'
   },
   {
-    id: 'recreacion',
-    title: 'Recreación Histórica',
-    description: 'Nos vestimos de gauchos y recreamos momentos históricos en exhibiciones y actos públicos. Revivimos el pasado con rigor, honor y respeto por nuestros ancestros.',
-    icon: 'history_edu'
-  },
-  {
     id: 'investigacion',
     title: 'Investigación y Difusión',
     description: 'Investigamos la historia y publicamos en distintos medios. Rescatamos documentos, crónicas y tradiciones olvidadas para asegurar que la esgrima criolla perdure.',

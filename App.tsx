@@ -12,6 +12,7 @@ import Sedes from './components/Sedes';
 import AcademiaOnline from './components/AcademiaOnline';
 import CursoVisteador, { PaymentApprovedModal } from './components/CursoVisteador';
 import EsgrimaStream from './components/EsgrimaStream';
+import OpcionesDistancia from './components/OpcionesDistancia';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
 import { FEATURES } from './constants';
@@ -311,7 +312,7 @@ const App: React.FC = () => {
                     </div>
                   </RevealOnScroll>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
                     {FEATURES.map((feature, idx) => (
                       <RevealOnScroll key={feature.id} delay={idx * 120} direction={idx % 2 === 0 ? 'left' : 'right'}>
                         <FeatureCard feature={feature} />
@@ -494,92 +495,13 @@ const App: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Franja inferior de accesos rápidos a otras sedes y modalidad online */}
-                    <div className="mt-8 pt-6 border-t border-gold/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <p className="font-sans text-sm sm:text-base text-stone-200">
-                        ¿Vivís en otra ciudad o preferís aprender desde casa?
-                      </p>
-                      <div className="flex flex-wrap items-center gap-5">
-                        <button
-                          type="button"
-                          onClick={() => navigateToView('sedes')}
-                          className="font-display text-sm font-semibold text-gold hover:text-stone-100 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <span>Ver las 8 sedes del país</span>
-                          <span className="material-icons-outlined text-base">east</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => navigateToView('curso-visteador')}
-                          className="font-display text-sm font-semibold text-[#78B7E8] hover:text-stone-100 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <span>Curso Online De Cero a Visteador</span>
-                          <span className="material-icons-outlined text-base">east</span>
-                        </button>
-                      </div>
-                    </div>
+                    {/* Fin split Sede Central */}
                   </RevealOnScroll>
                 </div>
               </section>
 
-              {/* ACADEMIA ONLINE & TIENDA OFICIAL */}
-              <section id="novedades" className="py-16 md:py-28 bg-void border-t border-gold/15 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 max-w-4xl mx-auto">
-                    {/* Academia Online Card */}
-                    <RevealOnScroll delay={0} direction="left">
-                      <div
-                        onClick={() => navigateToView('academia-online')}
-                        className="bg-card-depth border border-gold/25 p-7 sm:p-10 relative overflow-hidden group rounded-md mx-auto w-full max-w-lg md:max-w-none cursor-pointer hover:border-gold/55 transition-all h-full flex flex-col shadow-2xl"
-                      >
-                        <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                          <span className="material-icons-outlined text-7xl md:text-8xl text-gold">menu_book</span>
-                        </div>
-                        <p className="text-xs text-gold tracking-wide font-semibold mb-3 text-center md:text-left">
-                          Certificación Oficial Univ. de Catamarca
-                        </p>
-                        <h3 className="font-display text-2xl md:text-3xl text-stone-100 mb-3 tracking-tight text-center md:text-left group-hover:text-gold transition-colors leading-tight font-bold">
-                          Aprendé de Manera Online
-                        </h3>
-                        <p className="text-stone-200 mb-7 font-sans text-sm sm:text-base leading-relaxed max-w-sm mx-auto md:mx-0 text-center md:text-left flex-grow">
-                          Curso De Cero a Visteador, Clases Personalizadas a distancia, Curso de Monitor (64 módulos) y formación en Cultura Gaucha.
-                        </p>
-                        <div className="flex justify-center md:justify-start pt-4 border-t border-gold/15">
-                          <span className="inline-flex items-center text-gold font-display text-sm tracking-wide group-hover:text-white transition-all group-hover:gap-3 gap-2 font-semibold">
-                            Ver programas online <span className="material-icons-outlined text-base">east</span>
-                          </span>
-                        </div>
-                      </div>
-                    </RevealOnScroll>
-
-                    {/* Tienda Card */}
-                    <RevealOnScroll delay={150} direction="right">
-                      <div
-                        onClick={() => navigateToView('merch')}
-                        className="bg-card-depth border border-gold/25 p-7 sm:p-10 relative overflow-hidden group rounded-md mx-auto w-full max-w-lg md:max-w-none cursor-pointer hover:border-gold/55 transition-all h-full flex flex-col shadow-2xl"
-                      >
-                        <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                          <span className="material-icons-outlined text-7xl md:text-8xl text-gold">shopping_bag</span>
-                        </div>
-                        <p className="text-xs text-gold tracking-wide font-semibold mb-3 text-center md:text-left">
-                          $32.000 ARS · Talles S al XL
-                        </p>
-                        <h3 className="font-display text-2xl md:text-3xl text-stone-100 mb-3 tracking-tight text-center md:text-left group-hover:text-gold transition-colors leading-tight font-bold">
-                          Conseguí Tu Remera
-                        </h3>
-                        <p className="text-stone-200 mb-7 font-sans text-sm sm:text-base leading-relaxed max-w-sm mx-auto md:mx-0 text-center md:text-left flex-grow">
-                          Remera oficial "Juan Moreira" en algodón 100% peinado premium. Elegí tu talle y comprá directo con Envío y Compra Protegida por Mercado Libre.
-                        </p>
-                        <div className="flex justify-center md:justify-start pt-4 border-t border-gold/15">
-                          <span className="inline-flex items-center text-gold font-display text-sm tracking-wide group-hover:text-white transition-all group-hover:gap-3 gap-2 font-semibold">
-                            Elegir talle y comprar <span className="material-icons-outlined text-base">east</span>
-                          </span>
-                        </div>
-                      </div>
-                    </RevealOnScroll>
-                  </div>
-                </div>
-              </section>
+              {/* ¿NO ESTÁS CERCA DE NINGUNA SEDE? — LIBRO DIGITAL, CURSO ONLINE Y CLASES PERSONALIZADAS */}
+              <OpcionesDistancia onOpenVisteador={() => navigateToView('curso-visteador')} />
 
               {/* Preguntas Frecuentes */}
               <FaqSection />
@@ -637,7 +559,10 @@ const App: React.FC = () => {
         ) : currentView === 'merch' ? (
           <Merch onBack={() => navigateToView('home')} />
         ) : currentView === 'sedes' ? (
-          <Sedes onBack={() => navigateToView('home')} />
+          <Sedes
+            onBack={() => navigateToView('home')}
+            onOpenVisteador={() => navigateToView('curso-visteador')}
+          />
         ) : currentView === 'academia-online' ? (
           <AcademiaOnline
             onBack={() => navigateToView('home')}

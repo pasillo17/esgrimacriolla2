@@ -22,7 +22,7 @@ type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'c
 
 const getBasePath = (pathname: string) =>
   pathname
-    .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
+    .replace(/\/(?:esgrima-criolla-stream|de-cero-a-visteador|libro-digital)(?:\/index\.html)?\/?$/i, '')
     .replace(/\/index\.html$/i, '')
     .replace(/\/+$/, '');
 
@@ -33,10 +33,12 @@ const getInitialUrlParams = () => {
   const params = new URLSearchParams(window.location.search);
   const seccion = (params.get('seccion') || '').toLowerCase();
   const isStreamPath = /\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i.test(window.location.pathname);
+  const isCursoPath = /\/de-cero-a-visteador(?:\/index\.html)?\/?$/i.test(window.location.pathname);
+  const isLibroPath = /\/libro-digital(?:\/index\.html)?\/?$/i.test(window.location.pathname);
   return {
     isPagoAprobado: params.get('pago') === 'aprobado',
-    isCursoVisteador: params.get('curso') === 'de-cero-a-visteador',
-    isLibro: params.get('libro') === 'esgrima-criolla' || seccion === 'libro-digital',
+    isCursoVisteador: isCursoPath || params.get('curso') === 'de-cero-a-visteador',
+    isLibro: isLibroPath || params.get('libro') === 'esgrima-criolla' || seccion === 'libro-digital',
     isStream:
       isStreamPath ||
       seccion === 'stream' ||
@@ -129,26 +131,17 @@ const App: React.FC = () => {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       const basePath = getBasePath(url.pathname);
+      url.searchParams.delete('curso');
+      url.searchParams.delete('seccion');
+      url.searchParams.delete('libro');
       if (view === 'curso-visteador') {
-        url.pathname = basePath || '/';
-        url.searchParams.set('curso', 'de-cero-a-visteador');
-        url.searchParams.delete('seccion');
-        url.searchParams.delete('libro');
+        url.pathname = `${basePath}/de-cero-a-visteador`;
       } else if (view === 'libro-digital') {
-        url.pathname = basePath || '/';
-        url.searchParams.set('libro', 'esgrima-criolla');
-        url.searchParams.delete('curso');
-        url.searchParams.delete('seccion');
+        url.pathname = `${basePath}/libro-digital`;
       } else if (view === 'stream') {
         url.pathname = `${basePath}/esgrima-criolla-stream`;
-        url.searchParams.delete('curso');
-        url.searchParams.delete('seccion');
-        url.searchParams.delete('libro');
       } else {
         url.pathname = basePath || '/';
-        url.searchParams.delete('curso');
-        url.searchParams.delete('seccion');
-        url.searchParams.delete('libro');
       }
       const nextUrl = `${url.pathname}${url.search}${url.hash}`;
       window.history.replaceState({}, '', nextUrl);
@@ -156,10 +149,20 @@ const App: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (typeof window !== 'undefined' && initialUrl.isStream) {
-      const url = new URL(window.location.href);
-      const basePath = getBasePath(url.pathname);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const basePath = getBasePath(url.pathname);
+    if (initialUrl.isStream) {
       url.pathname = `${basePath}/esgrima-criolla-stream`;
+      url.searchParams.delete('seccion');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } else if (initialUrl.isCursoVisteador || initialUrl.isPagoAprobado) {
+      url.pathname = `${basePath}/de-cero-a-visteador`;
+      url.searchParams.delete('curso');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } else if (initialUrl.isLibro) {
+      url.pathname = `${basePath}/libro-digital`;
+      url.searchParams.delete('libro');
       url.searchParams.delete('seccion');
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     }

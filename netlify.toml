@@ -14,6 +14,26 @@
   status = 200
 
 [[redirects]]
+  from = "/de-cero-a-visteador"
+  to = "/de-cero-a-visteador/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/de-cero-a-visteador/"
+  to = "/de-cero-a-visteador/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/libro-digital"
+  to = "/libro-digital/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/libro-digital/"
+  to = "/libro-digital/index.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

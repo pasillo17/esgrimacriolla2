@@ -1,10 +1,11 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, MessageCircle, PlayCircle, Video } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, MessageCircle, PlayCircle, Video } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import { COURSE_CONFIG } from './CursoVisteador';
 
 interface OpcionesDistanciaProps {
   onOpenVisteador: () => void;
+  onOpenLibro: () => void;
   variant?: 'section' | 'embedded';
 }
 
@@ -16,6 +17,7 @@ const WHATSAPP_PERSONALIZADAS_URL =
 
 const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
   onOpenVisteador,
+  onOpenLibro,
   variant = 'section',
 }) => {
   const content = (
@@ -72,15 +74,14 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
                 </span>
               </div>
 
-              <a
-                href={COURSE_CONFIG.linkLibroDigital}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[48px] px-5 py-3 border border-gold/50 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={onOpenLibro}
+                className="w-full min-h-[48px] px-5 py-3 border border-gold/50 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Conseguir libro digital</span>
-                <ArrowUpRight className="w-4 h-4 shrink-0" />
-              </a>
+                <span>Conocer el libro digital</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
             </div>
           </article>
         </RevealOnScroll>

@@ -6,6 +6,7 @@ import OpcionesDistancia from './OpcionesDistancia';
 interface SedesProps {
   onBack: () => void;
   onOpenVisteador?: () => void;
+  onOpenLibro?: () => void;
 }
 
 const LOCATIONS = [
@@ -93,7 +94,7 @@ const buildSedeWhatsapp = (name: string, city: string) => {
   return `https://api.whatsapp.com/send?phone=5492216246179&text=${encodeURIComponent(text)}`;
 };
 
-const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador }) => {
+const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) => {
   return (
     <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 pb-24 overflow-x-hidden relative">
       <div className="fixed inset-0 pointer-events-none z-50 vignette-overlay opacity-60 hidden md:block"></div>
@@ -218,6 +219,13 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador }) => {
           onOpenVisteador={() => {
             if (onOpenVisteador) {
               onOpenVisteador();
+            } else {
+              onBack();
+            }
+          }}
+          onOpenLibro={() => {
+            if (onOpenLibro) {
+              onOpenLibro();
             } else {
               onBack();
             }

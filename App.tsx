@@ -13,11 +13,12 @@ import AcademiaOnline from './components/AcademiaOnline';
 import CursoVisteador, { PaymentApprovedModal } from './components/CursoVisteador';
 import EsgrimaStream from './components/EsgrimaStream';
 import OpcionesDistancia from './components/OpcionesDistancia';
+import LibroDigital from './components/LibroDigital';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
 import { FEATURES } from './constants';
 
-type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream';
+type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream' | 'libro-digital';
 
 const getBasePath = (pathname: string) =>
   pathname
@@ -27,7 +28,7 @@ const getBasePath = (pathname: string) =>
 
 const getInitialUrlParams = () => {
   if (typeof window === 'undefined') {
-    return { isPagoAprobado: false, isCursoVisteador: false, isStream: false };
+    return { isPagoAprobado: false, isCursoVisteador: false, isStream: false, isLibro: false };
   }
   const params = new URLSearchParams(window.location.search);
   const seccion = (params.get('seccion') || '').toLowerCase();
@@ -35,6 +36,7 @@ const getInitialUrlParams = () => {
   return {
     isPagoAprobado: params.get('pago') === 'aprobado',
     isCursoVisteador: params.get('curso') === 'de-cero-a-visteador',
+    isLibro: params.get('libro') === 'esgrima-criolla' || seccion === 'libro-digital',
     isStream:
       isStreamPath ||
       seccion === 'stream' ||
@@ -105,14 +107,16 @@ const CustomCursor: React.FC = () => {
 const App: React.FC = () => {
   const initialUrl = getInitialUrlParams();
   const [isLoadingApp, setIsLoadingApp] = useState(
-    !(initialUrl.isPagoAprobado || initialUrl.isCursoVisteador || initialUrl.isStream)
+    !(initialUrl.isPagoAprobado || initialUrl.isCursoVisteador || initialUrl.isStream || initialUrl.isLibro)
   );
   const [currentView, setCurrentView] = useState<AppView>(
     initialUrl.isPagoAprobado || initialUrl.isCursoVisteador
       ? 'curso-visteador'
-      : initialUrl.isStream
-        ? 'stream'
-        : 'home'
+      : initialUrl.isLibro
+        ? 'libro-digital'
+        : initialUrl.isStream
+          ? 'stream'
+          : 'home'
   );
   const [isPaymentApprovedOpen, setIsPaymentApprovedOpen] = useState(initialUrl.isPagoAprobado);
   const [selectedBlogPostId, setSelectedBlogPostId] = useState<string | null>(null);
@@ -129,14 +133,22 @@ const App: React.FC = () => {
         url.pathname = basePath || '/';
         url.searchParams.set('curso', 'de-cero-a-visteador');
         url.searchParams.delete('seccion');
+        url.searchParams.delete('libro');
+      } else if (view === 'libro-digital') {
+        url.pathname = basePath || '/';
+        url.searchParams.set('libro', 'esgrima-criolla');
+        url.searchParams.delete('curso');
+        url.searchParams.delete('seccion');
       } else if (view === 'stream') {
         url.pathname = `${basePath}/esgrima-criolla-stream`;
         url.searchParams.delete('curso');
         url.searchParams.delete('seccion');
+        url.searchParams.delete('libro');
       } else {
         url.pathname = basePath || '/';
         url.searchParams.delete('curso');
         url.searchParams.delete('seccion');
+        url.searchParams.delete('libro');
       }
       const nextUrl = `${url.pathname}${url.search}${url.hash}`;
       window.history.replaceState({}, '', nextUrl);
@@ -277,7 +289,7 @@ const App: React.FC = () => {
 
       {currentView !== 'curso-visteador' && (
         <Header
-          currentView={currentView}
+          currentView={currentView === 'libro-digital' ? 'home' : currentView}
           onNavigate={(view) => {
             if (view === 'novedades') {
               setSelectedBlogPostId(null);
@@ -501,7 +513,10 @@ const App: React.FC = () => {
               </section>
 
               {/* ¿NO ESTÁS CERCA DE NINGUNA SEDE? — LIBRO DIGITAL, CURSO ONLINE Y CLASES PERSONALIZADAS */}
-              <OpcionesDistancia onOpenVisteador={() => navigateToView('curso-visteador')} />
+              <OpcionesDistancia
+                onOpenVisteador={() => navigateToView('curso-visteador')}
+                onOpenLibro={() => navigateToView('libro-digital')}
+              />
 
               {/* Preguntas Frecuentes */}
               <FaqSection />
@@ -562,6 +577,7 @@ const App: React.FC = () => {
           <Sedes
             onBack={() => navigateToView('home')}
             onOpenVisteador={() => navigateToView('curso-visteador')}
+            onOpenLibro={() => navigateToView('libro-digital')}
           />
         ) : currentView === 'academia-online' ? (
           <AcademiaOnline
@@ -570,6 +586,11 @@ const App: React.FC = () => {
           />
         ) : currentView === 'curso-visteador' ? (
           <CursoVisteador onBack={() => navigateToView('home')} />
+        ) : currentView === 'libro-digital' ? (
+          <LibroDigital
+            onBack={() => navigateToView('home')}
+            onOpenVisteador={() => navigateToView('curso-visteador')}
+          />
         ) : currentView === 'stream' ? (
           <EsgrimaStream onBack={() => navigateToView('home')} />
         ) : (

@@ -20,12 +20,11 @@ import {
   ShieldCheck,
   Smartphone,
   Swords,
-  User,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import { COURSE_CONFIG } from './CursoVisteador';
 import BookLeadsAdminModal from './BookLeadsAdminModal';
-import { submitBookLead, validateLeadInput } from '../services/bookLeadsService';
+import { submitBookLead, validateLeadEmail } from '../services/bookLeadsService';
 
 interface LibroDigitalProps {
   onBack: () => void;
@@ -111,12 +110,7 @@ export const BOOKS_CONFIG = {
   },
 };
 
-const UNLOCK_STORAGE_KEY = 'aec_baston_bonafont_unlocked_v1';
-
-interface UnlockedReader {
-  name: string;
-  email: string;
-}
+const LEGACY_UNLOCK_STORAGE_KEY = 'aec_baston_bonafont_unlocked_v1';
 
 type BonafontEditionKey = 'mobile' | 'desktop';
 
@@ -170,32 +164,14 @@ const BASTON_HIGHLIGHTS = [
   'Compartido como contenido extra gratuito para preservar su memoria y difundirlo lo más posible.',
 ];
 
-function readUnlockedReader(): UnlockedReader | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(UNLOCK_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<UnlockedReader>;
-    if (typeof parsed.name === 'string' && typeof parsed.email === 'string') {
-      return { name: parsed.name, email: parsed.email };
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) => {
   const [esgrimaCoverSrc, setEsgrimaCoverSrc] = useState(BOOKS_CONFIG.esgrimaCriolla.coverPrimary);
   const [esgrimaCoverFailed, setEsgrimaCoverFailed] = useState(false);
 
-  const [readerName, setReaderName] = useState('');
   const [readerEmail, setReaderEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [unlockedReader, setUnlockedReader] = useState<UnlockedReader | null>(() =>
-    readUnlockedReader()
-  );
+  const [unlockedEmail, setUnlockedEmail] = useState<string | null>(null);
   const [preferredEdition, setPreferredEdition] = useState<BonafontEditionKey>(() =>
     detectPreferredEdition()
   );
@@ -206,6 +182,11 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   useEffect(() => {
+    try {
+      window.localStorage.removeItem(LEGACY_UNLOCK_STORAGE_KEY);
+    } catch {
+      // Ignore storage access restrictions
+    }
     const prevTitle = document.title;
     document.title =
       'Libros de Esgrima Criolla · Descargá Gratis «Bastón Bonafont» | Academia Buenas y Santas';
@@ -237,7 +218,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     e.preventDefault();
     setFormError(null);
 
-    const validationError = validateLeadInput(readerName, readerEmail);
+    const validationError = validateLeadEmail(readerEmail);
     if (validationError) {
       setFormError(validationError);
       return;
@@ -246,17 +227,10 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     setIsSubmitting(true);
     try {
       const saved = await submitBookLead({
-        name: readerName,
         email: readerEmail,
         source: 'catalogo-libros',
       });
-      const reader: UnlockedReader = { name: saved.name, email: saved.email };
-      setUnlockedReader(reader);
-      try {
-        window.localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(reader));
-      } catch {
-        // Ignore storage quota issues
-      }
+      setUnlockedEmail(saved.email);
       const targetEditionKey = detectPreferredEdition();
       setPreferredEdition(targetEditionKey);
       const targetEdition = BOOKS_CONFIG.bastonBonafont.editions[targetEditionKey];
@@ -779,62 +753,37 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
 
                   {/* Formulario o Estado Desbloqueado */}
                   <div className="mt-7 rounded-md bg-[#0E0B08]/90 border border-[#E2B665]/35 p-5 sm:p-6 shadow-xl">
-                    {!unlockedReader ? (
+                    {!unlockedEmail ? (
                       <form onSubmit={handleLeadSubmit} noValidate className="space-y-4">
                         <div>
                           <p className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
-                            Dejanos tu nombre y correo para descargarlo al instante
+                            Dejanos tu correo electrónico para desbloquearlo al instante
                           </p>
                           <p className="text-xs font-sans text-[#B8AFA3] mt-0.5">
                             Sin costo ni vueltas: lo desbloqueás en segundos y nos ayudás a que esta comunidad siga creciendo.
                           </p>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label
-                              htmlFor="lead-name"
-                              className="block text-xs font-display font-semibold text-[#D6C5A8] mb-1.5"
-                            >
-                              Tu nombre
-                            </label>
-                            <div className="relative">
-                              <User className="w-4 h-4 text-[#9B8D7A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                              <input
-                                id="lead-name"
-                                type="text"
-                                autoComplete="name"
-                                required
-                                maxLength={100}
-                                value={readerName}
-                                onChange={(e) => setReaderName(e.target.value)}
-                                placeholder="Ej: Martín Fierro"
-                                className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-md bg-[#18130E] border border-[#E2B665]/30 focus:border-[#F2CA7E] text-sm font-sans text-[#FFFFFF] placeholder:text-[#7E7467] outline-none transition-colors"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="lead-email"
-                              className="block text-xs font-display font-semibold text-[#D6C5A8] mb-1.5"
-                            >
-                              Tu correo electrónico
-                            </label>
-                            <div className="relative">
-                              <Mail className="w-4 h-4 text-[#9B8D7A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                              <input
-                                id="lead-email"
-                                type="email"
-                                autoComplete="email"
-                                required
-                                maxLength={160}
-                                value={readerEmail}
-                                onChange={(e) => setReaderEmail(e.target.value)}
-                                placeholder="tu@correo.com"
-                                className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-md bg-[#18130E] border border-[#E2B665]/30 focus:border-[#F2CA7E] text-sm font-sans text-[#FFFFFF] placeholder:text-[#7E7467] outline-none transition-colors"
-                              />
-                            </div>
+                        <div>
+                          <label
+                            htmlFor="lead-email"
+                            className="block text-xs font-display font-semibold text-[#D6C5A8] mb-1.5"
+                          >
+                            Tu correo electrónico
+                          </label>
+                          <div className="relative">
+                            <Mail className="w-4 h-4 text-[#9B8D7A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              id="lead-email"
+                              type="email"
+                              autoComplete="email"
+                              required
+                              maxLength={160}
+                              value={readerEmail}
+                              onChange={(e) => setReaderEmail(e.target.value)}
+                              placeholder="tu@correo.com"
+                              className="w-full min-h-[48px] pl-9 pr-3 py-2.5 rounded-md bg-[#18130E] border border-[#E2B665]/30 focus:border-[#F2CA7E] text-sm font-sans text-[#FFFFFF] placeholder:text-[#7E7467] outline-none transition-colors"
+                            />
                           </div>
                         </div>
 
@@ -872,13 +821,11 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                           <div>
                             <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
                               {autoDownloadedEdition
-                                ? `¡Listo, ${unlockedReader.name}! Comenzó la descarga de la ${BOOKS_CONFIG.bastonBonafont.editions[autoDownloadedEdition].label}`
-                                : `¡Gracias, ${unlockedReader.name}! Ya tenés el libro desbloqueado`}
+                                ? `¡Listo! Comenzó la descarga de la ${BOOKS_CONFIG.bastonBonafont.editions[autoDownloadedEdition].label}`
+                                : '¡Listo! Ya tenés el libro desbloqueado'}
                             </p>
                             <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
-                              {autoDownloadedEdition
-                                ? 'Si el archivo no se bajó automáticamente, o si preferís la otra versión, podés descargarla o leerla desde acá.'
-                                : `Registramos tu correo (${unlockedReader.email}). Elegí la edición que prefieras para descargarla o leerla en el navegador.`}
+                              {`Registramos tu correo (${unlockedEmail}). Si el archivo no se bajó automáticamente, o si preferís la otra versión, podés descargarla o leerla desde acá.`}
                             </p>
                           </div>
                         </div>

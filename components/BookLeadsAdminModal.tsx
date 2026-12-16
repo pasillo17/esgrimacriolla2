@@ -275,7 +275,7 @@ const BookLeadsAdminModal: React.FC<BookLeadsAdminModalProps> = ({ isOpen, onClo
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Buscar por nombre o correo..."
+                    placeholder="Buscar por correo o nombre..."
                     className="w-full min-h-[44px] pl-9 pr-3 py-2 bg-[#1A140F] border border-[#D4AA6A]/25 focus:border-[#D4AA6A] rounded-md text-sm font-sans text-[#FFFFFF] placeholder:text-[#8E8477] outline-none"
                   />
                 </div>
@@ -327,8 +327,8 @@ const BookLeadsAdminModal: React.FC<BookLeadsAdminModalProps> = ({ isOpen, onClo
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-[#D4AA6A]/20 bg-[#1D1711] text-[11px] font-display uppercase tracking-wider text-[#C7B494]">
-                          <th className="py-3 px-4">Nombre</th>
                           <th className="py-3 px-4">Correo electrónico</th>
+                          <th className="py-3 px-4 hidden md:table-cell">Nombre</th>
                           <th className="py-3 px-4 hidden sm:table-cell">Fecha</th>
                           <th className="py-3 px-4 text-right">Acción</th>
                         </tr>
@@ -336,10 +336,12 @@ const BookLeadsAdminModal: React.FC<BookLeadsAdminModalProps> = ({ isOpen, onClo
                       <tbody className="divide-y divide-[#D4AA6A]/10 text-sm font-sans">
                         {filteredLeads.map((lead) => (
                           <tr key={lead.id} className="hover:bg-[#D4AA6A]/5 transition-colors">
-                            <td className="py-3 px-4 font-medium text-[#FFFFFF] whitespace-nowrap">
-                              {lead.name}
+                            <td className="py-3 px-4 font-medium text-[#FFFFFF] break-all">
+                              {lead.email}
                             </td>
-                            <td className="py-3 px-4 text-[#E2D9CB] break-all">{lead.email}</td>
+                            <td className="py-3 px-4 text-[#C8C0B4] whitespace-nowrap hidden md:table-cell">
+                              {lead.name || '—'}
+                            </td>
                             <td className="py-3 px-4 text-xs text-[#A89E91] whitespace-nowrap hidden sm:table-cell tabular-nums">
                               {formatLeadDate(lead.createdAt)}
                             </td>
@@ -366,7 +368,7 @@ const BookLeadsAdminModal: React.FC<BookLeadsAdminModalProps> = ({ isOpen, onClo
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(lead.id)}
-                                  aria-label={`Eliminar registro de ${lead.name}`}
+                                  aria-label={`Eliminar registro de ${lead.email}`}
                                   className="p-1.5 text-[#9E9486] hover:text-red-300 transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-4 h-4" />

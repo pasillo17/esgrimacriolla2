@@ -2,13 +2,13 @@
   "entities": {
     "BookLead": {
       "title": "BookLead",
-      "description": "Registro de visitante que deja su nombre y correo electrónico para descargar el libro gratuito Bastón Bonafont.",
+      "description": "Registro de visitante que deja su correo electrónico para descargar el libro gratuito Bastón Bonafont.",
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Nombre del lector interesado",
-          "minLength": 2,
+          "description": "Nombre opcional del lector interesado",
+          "minLength": 0,
           "maxLength": 100
         },
         "email": {
@@ -36,7 +36,7 @@
           "description": "Marca temporal del servidor (serverTimestamp)"
         }
       },
-      "required": ["name", "email", "bookId", "source", "createdAt"]
+      "required": ["email", "bookId", "source", "createdAt"]
     }
   },
   "firestore": {

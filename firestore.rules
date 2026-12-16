@@ -40,11 +40,9 @@ service cloud.firestore {
     }
 
     function isValidBookLead(data) {
-      return data.keys().hasAll(['name', 'email', 'bookId', 'source', 'createdAt']) &&
+      return data.keys().hasAll(['email', 'bookId', 'source', 'createdAt']) &&
         data.keys().hasOnly(['name', 'email', 'bookId', 'source', 'createdAt']) &&
-        data.name is string &&
-        data.name.size() >= 2 &&
-        data.name.size() <= 100 &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 100)) &&
         isValidEmail(data.email) &&
         data.bookId is string &&
         data.bookId.size() <= 40 &&

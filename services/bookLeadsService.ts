@@ -25,23 +25,15 @@ export interface BookLeadRecord {
 }
 
 export interface SubmitBookLeadInput {
-  name: string;
   email: string;
+  name?: string;
   source?: string;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateLeadInput(name: string, email: string): string | null {
-  const cleanName = name.trim();
+export function validateLeadEmail(email: string): string | null {
   const cleanEmail = email.trim().toLowerCase();
-
-  if (cleanName.length < 2) {
-    return 'Ingresá tu nombre (al menos 2 caracteres).';
-  }
-  if (cleanName.length > 100) {
-    return 'El nombre es demasiado largo (máximo 100 caracteres).';
-  }
   if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length < 5 || cleanEmail.length > 160) {
     return 'Ingresá un correo electrónico válido (por ejemplo: nombre@correo.com).';
   }
@@ -50,29 +42,31 @@ export function validateLeadInput(name: string, email: string): string | null {
 
 export async function submitBookLead(input: SubmitBookLeadInput): Promise<{
   id: string;
-  name: string;
   email: string;
 }> {
-  const cleanName = input.name.trim();
   const cleanEmail = input.email.trim().toLowerCase();
+  const cleanName = (input.name || '').trim().slice(0, 100);
   const cleanSource = (input.source || 'catalogo-libros').trim().slice(0, 60);
 
-  const validationError = validateLeadInput(cleanName, cleanEmail);
+  const validationError = validateLeadEmail(cleanEmail);
   if (validationError) {
     throw new Error(validationError);
   }
 
+  const payload: Record<string, unknown> = {
+    email: cleanEmail,
+    bookId: BASTON_BOOK_ID,
+    source: cleanSource,
+    createdAt: serverTimestamp(),
+  };
+  if (cleanName) {
+    payload.name = cleanName;
+  }
+
   try {
-    const docRef = await addDoc(collection(db, BOOK_LEADS_COLLECTION), {
-      name: cleanName,
-      email: cleanEmail,
-      bookId: BASTON_BOOK_ID,
-      source: cleanSource,
-      createdAt: serverTimestamp(),
-    });
+    const docRef = await addDoc(collection(db, BOOK_LEADS_COLLECTION), payload);
     return {
       id: docRef.id,
-      name: cleanName,
       email: cleanEmail,
     };
   } catch (error) {
@@ -157,10 +151,10 @@ export function formatLeadDate(date: Date | null): string {
 }
 
 export function exportBookLeadsToCsv(leads: BookLeadRecord[]): void {
-  const headers = ['Nombre', 'Email', 'Libro', 'Origen', 'Fecha'];
+  const headers = ['Email', 'Nombre', 'Libro', 'Origen', 'Fecha'];
   const rows = leads.map((lead) => [
-    escapeCsvCell(lead.name),
     escapeCsvCell(lead.email),
+    escapeCsvCell(lead.name || ''),
     escapeCsvCell('Bastón Bonafont (Gratis)'),
     escapeCsvCell(lead.source),
     escapeCsvCell(lead.createdAt ? lead.createdAt.toISOString() : ''),

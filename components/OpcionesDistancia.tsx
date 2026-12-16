@@ -41,26 +41,26 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
       </RevealOnScroll>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        {/* 01. Libro Digital (Primero y con precio visible) */}
+        {/* 01. Libros Digitales (Primero, destacando el regalo gratis de Bastón Bonafont y precio visible) */}
         <RevealOnScroll delay={0}>
-          <article className="bg-card-depth border border-gold/30 hover:border-gold/60 rounded-md p-6 sm:p-7 h-full flex flex-col justify-between shadow-2xl transition-colors">
+          <article className="bg-card-depth border border-gold/35 hover:border-gold/65 rounded-md p-6 sm:p-7 h-full flex flex-col justify-between shadow-2xl transition-colors">
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
                 <span className="text-xs font-display font-semibold text-gold tracking-wide tabular-nums">
-                  01 · Formato digital
+                  01 · Biblioteca · 1 libro gratis
                 </span>
                 <BookOpen className="w-5 h-5 text-gold shrink-0" />
               </div>
 
               <h3 className="font-display text-2xl font-bold text-stone-100 leading-snug">
-                Libro Digital
+                Libros Digitales
               </h3>
               <p className="font-criolloSerif italic text-sm sm:text-base text-gold mt-1">
-                «Esgrima Criolla y otras yerbas...»
+                Esgrima Criolla · Duelos Criollos · Bastón Bonafont (Gratis)
               </p>
 
               <p className="font-sans text-sm sm:text-[15px] text-stone-300 leading-relaxed mt-3.5">
-                Historia, fundamentos, códigos criollos y técnica escrita por el Maestro Jorge Prina para leer desde tu celular, tablet o computadora.
+                Conocé las obras oficiales del Maestro Jorge Prina y descargá gratis el libro de <span className="text-stone-100 font-semibold">Bastón Bonafont</span> para que este sistema nunca se pierda.
               </p>
             </div>
 
@@ -70,7 +70,7 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
                   {COURSE_CONFIG.precioLibroArs}
                 </span>
                 <span className="text-xs font-display font-semibold text-stone-400">
-                  ARS · Pago único
+                  ARS · y Bastón Bonafont GRATIS
                 </span>
               </div>
 
@@ -79,7 +79,7 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
                 onClick={onOpenLibro}
                 className="w-full min-h-[48px] px-5 py-3 border border-gold/50 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Conocer el libro digital</span>
+                <span>Ver catálogo de libros</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             </div>

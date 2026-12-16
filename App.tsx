@@ -22,7 +22,7 @@ type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'c
 
 const getBasePath = (pathname: string) =>
   pathname
-    .replace(/\/(?:esgrima-criolla-stream|de-cero-a-visteador|libro-digital)(?:\/index\.html)?\/?$/i, '')
+    .replace(/\/(?:esgrima-criolla-stream|de-cero-a-visteador|libro-digital|libros)(?:\/index\.html)?\/?$/i, '')
     .replace(/\/index\.html$/i, '')
     .replace(/\/+$/, '');
 
@@ -34,11 +34,16 @@ const getInitialUrlParams = () => {
   const seccion = (params.get('seccion') || '').toLowerCase();
   const isStreamPath = /\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i.test(window.location.pathname);
   const isCursoPath = /\/de-cero-a-visteador(?:\/index\.html)?\/?$/i.test(window.location.pathname);
-  const isLibroPath = /\/libro-digital(?:\/index\.html)?\/?$/i.test(window.location.pathname);
+  const isLibroPath = /\/(?:libro-digital|libros)(?:\/index\.html)?\/?$/i.test(window.location.pathname);
   return {
     isPagoAprobado: params.get('pago') === 'aprobado',
     isCursoVisteador: isCursoPath || params.get('curso') === 'de-cero-a-visteador',
-    isLibro: isLibroPath || params.get('libro') === 'esgrima-criolla' || seccion === 'libro-digital',
+    isLibro:
+      isLibroPath ||
+      params.get('libro') === 'esgrima-criolla' ||
+      params.get('libro') === 'baston-bonafont' ||
+      seccion === 'libro-digital' ||
+      seccion === 'libros',
     isStream:
       isStreamPath ||
       seccion === 'stream' ||

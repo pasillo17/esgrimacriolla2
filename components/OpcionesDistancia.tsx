@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Check, MessageCircle, PlayCircle, Video } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
-import { COURSE_CONFIG } from './CursoVisteador';
 
 interface OpcionesDistanciaProps {
   onOpenVisteador: () => void;
@@ -56,23 +55,18 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
                 Libros Digitales
               </h3>
               <p className="font-criolloSerif italic text-sm sm:text-base text-gold mt-1">
-                Esgrima Criolla · Duelos Criollos · Bastón Bonafont (Gratis)
+                Obras de Jorge Prina + Contenido extra gratis
               </p>
 
               <p className="font-sans text-sm sm:text-[15px] text-stone-300 leading-relaxed mt-3.5">
-                Conocé las obras oficiales del Maestro Jorge Prina y descargá gratis el libro de <span className="text-stone-100 font-semibold">Bastón Bonafont</span> para que este sistema nunca se pierda.
+                Conocé «Esgrima Criolla» y «Duelos Criollos» del Maestro Jorge Prina, y llevate aparte como contenido extra gratuito el libro histórico de <span className="text-stone-100 font-semibold">Bastón Bonafont</span>.
               </p>
             </div>
 
             <div className="mt-6 pt-5 border-t border-gold/15">
-              <div className="flex items-baseline gap-2 mb-4">
-                <span className="font-criolloDisplay text-3xl sm:text-4xl font-bold text-gold leading-none tabular-nums">
-                  {COURSE_CONFIG.precioLibroArs}
-                </span>
-                <span className="text-xs font-display font-semibold text-stone-400">
-                  ARS · y Bastón Bonafont GRATIS
-                </span>
-              </div>
+              <p className="text-xs font-display font-semibold text-stone-400 mb-4">
+                Ediciones digitales · Incluye 1 libro gratis
+              </p>
 
               <button
                 type="button"

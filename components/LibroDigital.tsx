@@ -15,6 +15,7 @@ import {
   Lock,
   Mail,
   MessageCircle,
+  Monitor,
   Share2,
   ShieldCheck,
   Smartphone,
@@ -46,11 +47,31 @@ export const BOOKS_CONFIG = {
     id: 'baston-bonafont',
     title: 'Bastón Bonafont',
     subtitle: 'El método histórico argentino de defensa con bastón en la calle',
-    author: 'Arturo Bonafont · Rescate histórico del Maestro Jorge Prina',
-    edition: 'Edición Digital de Regalo · Academia de Esgrima Criolla',
-    downloadUrl: '',
-    coverUrl: '',
-    whatsappFallbackBase: 'https://api.whatsapp.com/send?phone=5492216246179&text=',
+    author: 'Arturo Bonafont',
+    edition: 'Contenido Extra Gratuito · Difusión Histórica',
+    downloadUrl:
+      '/assets/aistudio/Nuevos_modos_de_defenderse_en_la_calle_con_un_bast_n_-_ARTURO_BONAFONT.docx_bbea79e6.pdf',
+    downloadFileName: 'Baston-Bonafont-Edicion-PC.pdf',
+    editions: {
+      mobile: {
+        id: 'mobile' as const,
+        label: 'Edición Celular',
+        shortDetail: '177 págs. · Formato vertical para teléfono',
+        downloadUrl:
+          '/assets/aistudio/Bonafont_-_Baston_-_Edicion_celular__2027__d0f29464.pdf',
+        downloadFileName: 'Baston-Bonafont-Edicion-Celular.pdf',
+      },
+      desktop: {
+        id: 'desktop' as const,
+        label: 'Edición PC / Impresión',
+        shortDetail: '105 págs. · Formato clásico A4',
+        downloadUrl:
+          '/assets/aistudio/Nuevos_modos_de_defenderse_en_la_calle_con_un_bast_n_-_ARTURO_BONAFONT.docx_bbea79e6.pdf',
+        downloadFileName: 'Baston-Bonafont-Edicion-PC.pdf',
+      },
+    },
+    coverUrl:
+      'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_e6808542bfa0aab5.jpeg?raw=true',
   },
   esgrimaCriolla: {
     id: 'esgrima-criolla',
@@ -62,9 +83,9 @@ export const BOOKS_CONFIG = {
     priceArs: COURSE_CONFIG.precioLibroArs,
     paymentUrl: COURSE_CONFIG.linkLibroDigital,
     coverPrimary:
-      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLIuFvWJ_-MEktmxSmR31ULZO4I9T_XdSSrxzv5YzWB0LX-seeboSdYA2KTo5ruIgfFB4TXnxNnExYaJoxBc5rq9SUFIAO6sdR2_RUgBGFgdqWougcoSVtKYf3kTi9Lrd2rpTgs_S_kayf/s1600/Esgrima+criolla+-+tapa+SOLnnnA3.png',
+      'https://github.com/pasillo17/galeriaPasillo/blob/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png?raw=true',
     coverFallback:
-      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgE1lwcpKkJcesVQaJBvXoqEBkgqkVK0Y6wwCAyUzG70YswPnztqpUHLR1OgiebQid1sE4-uHri_hC_izMK9VQpAL5q6k3j80WwjT9WXHQnqWfyx1_hVEj6Re-huquwCwohDBQIQWYw8q7V/s1600/Tapa+en+perspectiva+I.jpg',
+      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLIuFvWJ_-MEktmxSmR31ULZO4I9T_XdSSrxzv5YzWB0LX-seeboSdYA2KTo5ruIgfFB4TXnxNnExYaJoxBc5rq9SUFIAO6sdR2_RUgBGFgdqWougcoSVtKYf3kTi9Lrd2rpTgs_S_kayf/s1600/Esgrima+criolla+-+tapa+SOLnnnA3.png',
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
       encodeURIComponent(
@@ -78,13 +99,14 @@ export const BOOKS_CONFIG = {
     author: 'Maestro Jorge Emilio Prina',
     publisher: 'Ediciones Hespérides',
     isbn: '978-987-1844-90-6',
-    priceArs: '',
+    priceArs: '$9.127',
     paymentUrl: '',
-    coverUrl: '',
+    coverUrl:
+      'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_59c7db76f3d72c6b.jpeg?raw=true',
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
       encodeURIComponent(
-        '¡Buenas y Santas! Quiero adquirir el libro «Duelos Criollos» del Maestro Jorge Prina. ¿Me pasás el precio y el link de pago?'
+        '¡Buenas y Santas! Quiero adquirir el Libro Digital «Duelos Criollos» ($9.127 ARS) del Maestro Jorge Prina. ¿Me pasás el link de pago?'
       ),
   },
 };
@@ -94,6 +116,15 @@ const UNLOCK_STORAGE_KEY = 'aec_baston_bonafont_unlocked_v1';
 interface UnlockedReader {
   name: string;
   email: string;
+}
+
+type BonafontEditionKey = 'mobile' | 'desktop';
+
+function detectPreferredEdition(): BonafontEditionKey {
+  if (typeof window === 'undefined') return 'desktop';
+  const isSmallViewport = window.matchMedia('(max-width: 768px)').matches;
+  const isPhoneUa = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(window.navigator.userAgent);
+  return isSmallViewport || isPhoneUa ? 'mobile' : 'desktop';
 }
 
 const ESGRIMA_TOPICS = [
@@ -134,9 +165,9 @@ const DUELOS_HIGHLIGHTS = [
 ];
 
 const BASTON_HIGHLIGHTS = [
-  'Creado en el Buenos Aires de principios del siglo XX por Arturo Bonafont como defensa urbana.',
+  'Obra histórica de Arturo Bonafont, creada en el Buenos Aires de principios del siglo XX como método de defensa urbana.',
   'Empuñadura invertida, desplazamientos cortos y respuestas veloces en espacios abiertos o cerrados.',
-  'Rescatado del olvido por el Maestro Jorge Prina a través del linaje del bastonero Ismael Bizarri.',
+  'Compartido como contenido extra gratuito para preservar su memoria y difundirlo lo más posible.',
 ];
 
 function readUnlockedReader(): UnlockedReader | null {
@@ -165,6 +196,11 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
   const [unlockedReader, setUnlockedReader] = useState<UnlockedReader | null>(() =>
     readUnlockedReader()
   );
+  const [preferredEdition, setPreferredEdition] = useState<BonafontEditionKey>(() =>
+    detectPreferredEdition()
+  );
+  const [autoDownloadedEdition, setAutoDownloadedEdition] =
+    useState<BonafontEditionKey | null>(null);
 
   const [shareCopied, setShareCopied] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -184,6 +220,17 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     } else {
       setEsgrimaCoverFailed(true);
     }
+  };
+
+  const triggerPdfDownload = (url: string, fileName: string) => {
+    if (typeof document === 'undefined' || !url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleLeadSubmit = async (e: React.FormEvent) => {
@@ -209,6 +256,13 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
         window.localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify(reader));
       } catch {
         // Ignore storage quota issues
+      }
+      const targetEditionKey = detectPreferredEdition();
+      setPreferredEdition(targetEditionKey);
+      const targetEdition = BOOKS_CONFIG.bastonBonafont.editions[targetEditionKey];
+      if (targetEdition.downloadUrl) {
+        triggerPdfDownload(targetEdition.downloadUrl, targetEdition.downloadFileName);
+        setAutoDownloadedEdition(targetEditionKey);
       }
     } catch (err) {
       console.error(err);
@@ -248,14 +302,10 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     }
   };
 
-  const bastonDownloadUrl = BOOKS_CONFIG.bastonBonafont.downloadUrl.trim();
-  const bastonWhatsappUrl =
-    BOOKS_CONFIG.bastonBonafont.whatsappFallbackBase +
-    encodeURIComponent(
-      unlockedReader
-        ? `¡Buenas y Santas! Soy ${unlockedReader.name} (${unlockedReader.email}). Ya me registré en la web para recibir el libro gratuito de Bastón Bonafont.`
-        : '¡Buenas y Santas! Me registré en la web para recibir el libro gratuito de Bastón Bonafont.'
-    );
+  const orderedBonafontEditions =
+    preferredEdition === 'mobile'
+      ? [BOOKS_CONFIG.bastonBonafont.editions.mobile, BOOKS_CONFIG.bastonBonafont.editions.desktop]
+      : [BOOKS_CONFIG.bastonBonafont.editions.desktop, BOOKS_CONFIG.bastonBonafont.editions.mobile];
 
   const duelosHasDirectPayment = Boolean(BOOKS_CONFIG.duelosCriollos.paymentUrl.trim());
   const duelosActionUrl = duelosHasDirectPayment
@@ -458,7 +508,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-center scale-[1.06]"
                         />
                       ) : (
                         <div className="w-full h-full p-6 flex flex-col justify-between relative">
@@ -503,7 +553,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                 {/* Descripción + Botón de compra */}
                 <div className="lg:col-span-8">
                   <p className="text-xs font-display font-semibold uppercase tracking-[0.16em] text-gold mb-2">
-                    02 · Narrativa Histórica y Tradición · Obra Paga
+                    02 · Libro Digital · Narrativa Histórica y Tradición
                   </p>
                   <h2 className="font-criolloDisplay font-bold uppercase text-3xl sm:text-4xl lg:text-[42px] leading-[0.98] text-stone-100">
                     Duelos{' '}
@@ -513,7 +563,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                   </h2>
 
                   <p className="mt-4 font-sans text-sm sm:text-base text-stone-200 leading-relaxed">
-                    Una obra atrapante donde el Maestro Jorge Prina reúne historias reales, relatos de campaña y crónicas de arrabal sobre los duelos criollos en nuestra tierra. Un viaje literario e histórico por los códigos de honor, el coraje y las costumbres que forjaron la identidad rioplatense.
+                    Una obra atrapante en formato digital donde el Maestro Jorge Prina reúne historias reales, relatos de campaña y crónicas de arrabal sobre los duelos criollos en nuestra tierra. Un viaje literario e histórico por los códigos de honor, el coraje y las costumbres que forjaron la identidad rioplatense.
                   </p>
 
                   <ul className="mt-5 space-y-2.5 font-sans text-sm text-stone-200">
@@ -528,7 +578,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                   <div className="mt-6 pt-5 border-t border-gold/20 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
                     <div>
                       <p className="text-[11px] font-display font-semibold uppercase tracking-[0.14em] text-gold">
-                        Edición Oficial · {BOOKS_CONFIG.duelosCriollos.publisher}
+                        Edición Digital Completa · ISBN {BOOKS_CONFIG.duelosCriollos.isbn}
                       </p>
                       {BOOKS_CONFIG.duelosCriollos.priceArs ? (
                         <div className="mt-1 flex items-baseline gap-2">
@@ -557,8 +607,8 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                         <BookOpen className="w-4 h-4 shrink-0" />
                         <span>
                           {duelosHasDirectPayment
-                            ? 'Comprar Duelos Criollos'
-                            : 'Adquirir Duelos Criollos'}
+                            ? 'Comprar libro digital'
+                            : 'Adquirir libro digital'}
                         </span>
                         <ArrowUpRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </a>
@@ -583,101 +633,121 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
         </section>
 
         {/* ============================================================
-            2. REGALO DE DIFUSIÓN CULTURAL: «BASTÓN BONAFONT» (GRATIS)
-               Superficie oscura explícita para máximo contraste en modo claro y oscuro
+            2. CONTENIDO EXTRA INDEPENDIENTE: «BASTÓN BONAFONT» (ARTURO BONAFONT)
+               Claramente separado de las obras del Maestro Jorge Prina
            ============================================================ */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-24">
-          <RevealOnScroll>
-            <div className="relative rounded-lg overflow-hidden border border-[#E2B665]/45 bg-gradient-to-br from-[#14100C] via-[#1B140E] to-[#0E0B08] shadow-[0_28px_72px_rgba(0,0,0,0.65)]">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8D6935] via-[#F2CA7E] to-[#8D6935]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(226,182,101,0.14)_0%,transparent_70%)] pointer-events-none"
-              />
+        <section className="mt-16 md:mt-24 pt-16 md:pt-20 border-t border-gold/20 bg-card-depth/35 pb-4">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealOnScroll>
+              <div className="max-w-3xl mb-8 md:mb-10">
+                <div className="guardapampa-divider w-40 opacity-40 mb-5" aria-hidden="true" />
+                <p className="text-xs sm:text-sm font-display font-semibold uppercase tracking-[0.16em] text-gold mb-2">
+                  Contenido Extra · Material Histórico Gratuito
+                </p>
+                <h2
+                  className="font-display text-3xl sm:text-4xl font-bold text-stone-100 tracking-tight leading-tight"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Un clásico aparte para{' '}
+                  <span className="text-gold">preservar y difundir</span>
+                </h2>
+                <p className="mt-2.5 font-sans text-stone-300 text-sm sm:text-base leading-relaxed">
+                  Además de las obras del Maestro Jorge Prina, sumamos este material histórico de <span className="text-stone-100 font-semibold">Arturo Bonafont</span> como contenido extra libre y gratuito.
+                </p>
+              </div>
+            </RevealOnScroll>
 
-              <div className="relative z-10 p-6 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                {/* Tapa editorial de Bastón Bonafont */}
-                <div className="lg:col-span-5 flex justify-center">
-                  <div className="relative w-full max-w-[300px] sm:max-w-[330px]">
-                    <div
-                      aria-hidden="true"
-                      className="absolute -inset-4 rounded-xl bg-[radial-gradient(circle_at_center,rgba(226,182,101,0.22)_0%,transparent_68%)] blur-2xl pointer-events-none"
-                    />
-                    <div className="relative rounded-md p-3 bg-[#0D0A07] border border-[#E2B665]/40 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
-                      <div className="relative aspect-[3/4.2] w-full rounded-sm overflow-hidden bg-gradient-to-b from-[#1E1710] via-[#140F0A] to-[#0B0806] border border-[#E2B665]/30">
-                        {BOOKS_CONFIG.bastonBonafont.coverUrl ? (
-                          <img
-                            src={BOOKS_CONFIG.bastonBonafont.coverUrl}
-                            alt="Tapa del libro Bastón Bonafont"
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full p-6 flex flex-col justify-between relative">
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-3 border border-[#E2B665]/35 pointer-events-none"
+            <RevealOnScroll>
+              <div className="relative rounded-lg overflow-hidden border border-[#E2B665]/45 bg-gradient-to-br from-[#14100C] via-[#1B140E] to-[#0E0B08] shadow-[0_28px_72px_rgba(0,0,0,0.65)]">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8D6935] via-[#F2CA7E] to-[#8D6935]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(226,182,101,0.14)_0%,transparent_70%)] pointer-events-none"
+                />
+
+                <div className="relative z-10 p-6 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  {/* Tapa editorial de Bastón Bonafont */}
+                  <div className="lg:col-span-5 flex justify-center">
+                    <div className="relative w-full max-w-[300px] sm:max-w-[330px]">
+                      <div
+                        aria-hidden="true"
+                        className="absolute -inset-4 rounded-xl bg-[radial-gradient(circle_at_center,rgba(226,182,101,0.22)_0%,transparent_68%)] blur-2xl pointer-events-none"
+                      />
+                      <div className="relative rounded-md p-3 bg-[#0D0A07] border border-[#E2B665]/40 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
+                        <div className="relative aspect-[3/4.2] w-full rounded-sm overflow-hidden bg-gradient-to-b from-[#1E1710] via-[#140F0A] to-[#0B0806] border border-[#E2B665]/30">
+                          {BOOKS_CONFIG.bastonBonafont.coverUrl ? (
+                            <img
+                              src={BOOKS_CONFIG.bastonBonafont.coverUrl}
+                              alt="Tapa del libro Bastón Bonafont de Arturo Bonafont"
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
                             />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-4 border border-[#E2B665]/15 pointer-events-none"
-                            />
+                          ) : (
+                            <div className="w-full h-full p-6 flex flex-col justify-between relative">
+                              <div
+                                aria-hidden="true"
+                                className="absolute inset-3 border border-[#E2B665]/35 pointer-events-none"
+                              />
+                              <div
+                                aria-hidden="true"
+                                className="absolute inset-4 border border-[#E2B665]/15 pointer-events-none"
+                              />
 
-                            <div className="relative z-10 text-center pt-3">
-                              <p className="text-[10px] font-display font-bold uppercase tracking-[0.26em] text-[#E2B665]">
-                                Buenos Aires · Siglo XX
-                              </p>
-                              <div className="mt-2 mx-auto w-14 h-[1px] bg-[#E2B665]/50" />
+                              <div className="relative z-10 text-center pt-3">
+                                <p className="text-[10px] font-display font-bold uppercase tracking-[0.26em] text-[#E2B665]">
+                                  Buenos Aires · Siglo XX
+                                </p>
+                                <div className="mt-2 mx-auto w-14 h-[1px] bg-[#E2B665]/50" />
+                              </div>
+
+                              <div className="relative z-10 text-center px-2">
+                                <p className="text-[11px] font-criolloSerif italic text-[#D5C9B8] mb-2">
+                                  Edición Histórica de Difusión Gratuita
+                                </p>
+                                <h3 className="font-criolloDisplay text-4xl sm:text-[42px] font-bold uppercase tracking-wide text-[#FFFFFF] leading-[0.94]">
+                                  Bastón
+                                  <span className="block text-[#F2CA7E] mt-1">Bonafont</span>
+                                </h3>
+                                <div className="mt-4 mx-auto w-10 h-[2px] bg-[#E2B665]" />
+                                <p className="mt-3 text-xs font-sans text-[#CFC5B6] leading-relaxed">
+                                  Método para defenderse con el bastón en la calle
+                                </p>
+                              </div>
+
+                              <div className="relative z-10 text-center pb-2">
+                                <p className="text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-[#F2CA7E]">
+                                  Arturo Bonafont
+                                </p>
+                                <p className="text-[10px] font-criolloSerif italic text-[#C7B494] mt-0.5">
+                                  Patrimonio Marcial Argentino
+                                </p>
+                              </div>
                             </div>
+                          )}
+                        </div>
 
-                            <div className="relative z-10 text-center px-2">
-                              <p className="text-[11px] font-criolloSerif italic text-[#D5C9B8] mb-2">
-                                Edición Digital de Difusión Gratuita
-                              </p>
-                              <h3 className="font-criolloDisplay text-4xl sm:text-[42px] font-bold uppercase tracking-wide text-[#FFFFFF] leading-[0.94]">
-                                Bastón
-                                <span className="block text-[#F2CA7E] mt-1">Bonafont</span>
-                              </h3>
-                              <div className="mt-4 mx-auto w-10 h-[2px] bg-[#E2B665]" />
-                              <p className="mt-3 text-xs font-sans text-[#CFC5B6] leading-relaxed">
-                                Método para defenderse con el bastón en la calle
-                              </p>
-                            </div>
-
-                            <div className="relative z-10 text-center pb-2">
-                              <p className="text-[10px] font-display uppercase tracking-[0.18em] text-[#B8A890]">
-                                Arturo Bonafont
-                              </p>
-                              <p className="text-[10px] font-criolloSerif italic text-[#E2B665] mt-0.5">
-                                Rescate histórico · Maestro Jorge Prina
-                              </p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-3 pt-2.5 border-t border-[#E2B665]/20 flex items-center justify-between text-[11px] font-display text-[#C7B494]">
-                        <span className="inline-flex items-center gap-1.5 text-[#F2CA7E] font-bold">
-                          <Gift className="w-3.5 h-3.5 shrink-0" />
-                          <span>100% Gratuito</span>
-                        </span>
-                        <span>Para leer y difundir</span>
+                        <div className="mt-3 pt-2.5 border-t border-[#E2B665]/20 flex items-center justify-between text-[11px] font-display text-[#C7B494]">
+                          <span className="inline-flex items-center gap-1.5 text-[#F2CA7E] font-bold">
+                            <Gift className="w-3.5 h-3.5 shrink-0" />
+                            <span>100% Gratuito</span>
+                          </span>
+                          <span>Autor: Arturo Bonafont</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Mensaje emotivo de preservación + Formulario de captura */}
-                <div className="lg:col-span-7">
-                  <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-[#F2CA7E] mb-3">
-                    <Gift className="w-4 h-4 shrink-0" />
-                    <span>03 · Regalo de la Academia · Patrimonio para Compartir</span>
-                  </p>
+                  {/* Mensaje emotivo de preservación + Formulario de captura */}
+                  <div className="lg:col-span-7">
+                    <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-[#F2CA7E] mb-3">
+                      <Gift className="w-4 h-4 shrink-0" />
+                      <span>Contenido Extra · Obra de Arturo Bonafont (Gratis)</span>
+                    </p>
 
                   <h2
                     className="font-criolloDisplay font-bold uppercase text-[clamp(32px,7vw,54px)] leading-[0.95] text-[#FFFFFF]"
@@ -801,49 +871,95 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                           <CheckCircle2 className="w-6 h-6 text-[#F2CA7E] shrink-0 mt-0.5" />
                           <div>
                             <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
-                              ¡Gracias, {unlockedReader.name}! Ya tenés acceso al libro de Bastón Bonafont
+                              {autoDownloadedEdition
+                                ? `¡Listo, ${unlockedReader.name}! Comenzó la descarga de la ${BOOKS_CONFIG.bastonBonafont.editions[autoDownloadedEdition].label}`
+                                : `¡Gracias, ${unlockedReader.name}! Ya tenés el libro desbloqueado`}
                             </p>
                             <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
-                              Registramos tu correo ({unlockedReader.email}). Si te gusta, compartilo para que este arte siga vivo.
+                              {autoDownloadedEdition
+                                ? 'Si el archivo no se bajó automáticamente, o si preferís la otra versión, podés descargarla o leerla desde acá.'
+                                : `Registramos tu correo (${unlockedReader.email}). Elegí la edición que prefieras para descargarla o leerla en el navegador.`}
                             </p>
                           </div>
                         </div>
 
-                        {bastonDownloadUrl ? (
-                          <a
-                            href={bastonDownloadUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="shine-effect w-full min-h-[52px] px-6 py-3.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-sm sm:text-base font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(226,182,101,0.3)]"
-                          >
-                            <Download className="w-5 h-5 shrink-0" />
-                            <span>Descargar PDF «Bastón Bonafont»</span>
-                            <ArrowUpRight className="w-4 h-4 shrink-0" />
-                          </a>
-                        ) : (
-                          <div className="space-y-3">
-                            <a
-                              href={bastonWhatsappUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="shine-effect w-full min-h-[52px] px-6 py-3.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-sm sm:text-base font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(226,182,101,0.3)]"
-                            >
-                              <MessageCircle className="w-5 h-5 shrink-0" />
-                              <span>Recibir el PDF de Bastón Bonafont ahora</span>
-                              <ArrowUpRight className="w-4 h-4 shrink-0" />
-                            </a>
-                            <p className="text-[11px] font-sans text-[#B8AFA3]">
-                              Tocá el botón para recibir el archivo directamente en tu teléfono mientras terminamos de subir el enlace de descarga directa.
-                            </p>
-                          </div>
-                        )}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {orderedBonafontEditions.map((edition) => {
+                            const isRecommended = edition.id === preferredEdition;
+                            const wasAutoDownloaded = autoDownloadedEdition === edition.id;
+                            const EditionIcon = edition.id === 'mobile' ? Smartphone : Monitor;
+
+                            return (
+                              <div
+                                key={edition.id}
+                                className={`rounded-md p-4 flex flex-col justify-between gap-3.5 border ${
+                                  isRecommended
+                                    ? 'bg-[#1A140E] border-[#E2B665]/60'
+                                    : 'bg-[#120E0A] border-[#E2B665]/25'
+                                }`}
+                              >
+                                <div>
+                                  <p
+                                    className={`text-[10px] font-display font-bold uppercase tracking-[0.16em] mb-1.5 ${
+                                      isRecommended ? 'text-[#F2CA7E]' : 'text-[#A69C8E]'
+                                    }`}
+                                  >
+                                    {isRecommended
+                                      ? 'Sugerida para tu dispositivo'
+                                      : 'Otra edición disponible'}
+                                  </p>
+                                  <div className="flex items-center gap-2">
+                                    <EditionIcon className="w-4 h-4 text-[#F2CA7E] shrink-0" />
+                                    <h3 className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
+                                      {edition.label}
+                                    </h3>
+                                  </div>
+                                  <p className="text-xs font-sans text-[#B8AFA3] mt-1">
+                                    {edition.shortDetail}
+                                  </p>
+                                </div>
+
+                                <div className="flex flex-col gap-2">
+                                  <a
+                                    href={edition.downloadUrl}
+                                    download={edition.downloadFileName}
+                                    className={
+                                      isRecommended
+                                        ? 'shine-effect w-full min-h-[46px] px-4 py-2.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-xs sm:text-sm font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(226,182,101,0.24)] transition-all whitespace-nowrap'
+                                        : 'w-full min-h-[46px] px-4 py-2.5 border border-[#E2B665]/55 hover:border-[#F2CA7E] hover:bg-[#E2B665]/15 text-[#F5D69B] font-display text-xs sm:text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap'
+                                    }
+                                  >
+                                    <Download className="w-4 h-4 shrink-0" />
+                                    <span>
+                                      {wasAutoDownloaded
+                                        ? 'Descargar PDF nuevamente'
+                                        : 'Descargar PDF'}
+                                    </span>
+                                  </a>
+
+                                  <a
+                                    href={edition.downloadUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-full min-h-[40px] px-3 py-2 text-[#D6C5A8] hover:text-[#F2CA7E] hover:bg-[#E2B665]/10 font-display text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                                  >
+                                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Leer en el navegador</span>
+                                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                                  </a>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
-            </div>
-          </RevealOnScroll>
+              </div>
+            </RevealOnScroll>
+          </div>
         </section>
 
         {/* ============================================================

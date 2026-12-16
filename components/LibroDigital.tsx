@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -70,6 +70,8 @@ export const BOOKS_CONFIG = {
       },
     },
     coverUrl:
+      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Gemini_Generated_Image_e6808542bfa0aab5.jpeg',
+    coverFallback:
       'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_e6808542bfa0aab5.jpeg?raw=true',
   },
   esgrimaCriolla: {
@@ -82,7 +84,7 @@ export const BOOKS_CONFIG = {
     priceArs: COURSE_CONFIG.precioLibroArs,
     paymentUrl: COURSE_CONFIG.linkLibroDigital,
     coverPrimary:
-      'https://github.com/pasillo17/galeriaPasillo/blob/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png?raw=true',
+      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png',
     coverFallback:
       'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLIuFvWJ_-MEktmxSmR31ULZO4I9T_XdSSrxzv5YzWB0LX-seeboSdYA2KTo5ruIgfFB4TXnxNnExYaJoxBc5rq9SUFIAO6sdR2_RUgBGFgdqWougcoSVtKYf3kTi9Lrd2rpTgs_S_kayf/s1600/Esgrima+criolla+-+tapa+SOLnnnA3.png',
     whatsappUrl:
@@ -101,6 +103,8 @@ export const BOOKS_CONFIG = {
     priceArs: '$9.127',
     paymentUrl: '',
     coverUrl:
+      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Gemini_Generated_Image_59c7db76f3d72c6b.jpeg',
+    coverFallback:
       'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_59c7db76f3d72c6b.jpeg?raw=true',
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
@@ -109,6 +113,25 @@ export const BOOKS_CONFIG = {
       ),
   },
 };
+
+let bookCoversPreloaded = false;
+
+export function preloadBookCovers(): void {
+  if (typeof window === 'undefined' || bookCoversPreloaded) return;
+  bookCoversPreloaded = true;
+  const urls = [
+    BOOKS_CONFIG.esgrimaCriolla.coverPrimary,
+    BOOKS_CONFIG.duelosCriollos.coverUrl,
+    BOOKS_CONFIG.bastonBonafont.coverUrl,
+  ].filter(Boolean);
+
+  urls.forEach((url) => {
+    const img = new window.Image();
+    img.referrerPolicy = 'no-referrer';
+    img.decoding = 'async';
+    img.src = url;
+  });
+}
 
 const LEGACY_UNLOCK_STORAGE_KEY = 'aec_baston_bonafont_unlocked_v1';
 
@@ -164,10 +187,118 @@ const BASTON_HIGHLIGHTS = [
   'Compartido como contenido extra gratuito para preservar su memoria y difundirlo lo más posible.',
 ];
 
-const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) => {
-  const [esgrimaCoverSrc, setEsgrimaCoverSrc] = useState(BOOKS_CONFIG.esgrimaCriolla.coverPrimary);
-  const [esgrimaCoverFailed, setEsgrimaCoverFailed] = useState(false);
+interface BookCoverFrameProps {
+  src: string;
+  fallbackSrc?: string;
+  alt: string;
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2?: string;
+  author: string;
+  containerClassName: string;
+  imgClassName?: string;
+  priority?: boolean;
+}
 
+const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
+  src,
+  fallbackSrc,
+  alt,
+  eyebrow,
+  titleLine1,
+  titleLine2,
+  author,
+  containerClassName,
+  imgClassName = 'w-full h-full object-cover',
+  priority = false,
+}) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [currentSrc]);
+
+  const handleError = () => {
+    if (fallbackSrc && currentSrc !== fallbackSrc) {
+      setCurrentSrc(fallbackSrc);
+      setIsLoaded(false);
+    } else {
+      setHasFailed(true);
+    }
+  };
+
+  return (
+    <div className={`relative aspect-[3/4.2] w-full rounded-sm overflow-hidden ${containerClassName}`}>
+      {/* Tapa editorial animada mientras descarga (y respaldo elegante si falla) */}
+      <div
+        aria-hidden={isLoaded}
+        className={`absolute inset-0 p-5 flex flex-col justify-between transition-opacity duration-500 ease-out pointer-events-none ${
+          isLoaded ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-3 border border-[#E2B665]/30 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-4 border border-[#E2B665]/12 pointer-events-none"
+        />
+
+        {!hasFailed && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 -left-1/2 w-1/2 book-cover-shimmer pointer-events-none"
+          />
+        )}
+
+        <div className="relative z-10 text-center pt-3">
+          <p className="text-[10px] font-display font-bold uppercase tracking-[0.24em] text-[#E2B665]/90">
+            {eyebrow}
+          </p>
+          <div className="mt-2 mx-auto w-12 h-[1px] bg-[#E2B665]/45" />
+        </div>
+
+        <div className="relative z-10 text-center px-1">
+          <BookOpen className="w-6 h-6 text-[#E2B665]/80 mx-auto mb-3" />
+          <p className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#FFFFFF] leading-[0.96]">
+            {titleLine1}
+            {titleLine2 && <span className="block text-[#F2CA7E] mt-1">{titleLine2}</span>}
+          </p>
+        </div>
+
+        <div className="relative z-10 text-center pb-2">
+          <p className="text-[11px] font-criolloSerif italic text-[#D9C4A0]">{author}</p>
+        </div>
+      </div>
+
+      {!hasFailed && (
+        <img
+          ref={imgRef}
+          src={currentSrc}
+          alt={alt}
+          loading="eager"
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
+          referrerPolicy="no-referrer"
+          onLoad={() => setIsLoaded(true)}
+          onError={handleError}
+          className={`${imgClassName} transition-[opacity,filter] duration-500 ease-out ${
+            isLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-[6px]'
+          }`}
+        />
+      )}
+    </div>
+  );
+};
+
+const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) => {
   const [readerEmail, setReaderEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -182,6 +313,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   useEffect(() => {
+    preloadBookCovers();
     try {
       window.localStorage.removeItem(LEGACY_UNLOCK_STORAGE_KEY);
     } catch {
@@ -194,14 +326,6 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
       document.title = prevTitle;
     };
   }, []);
-
-  const handleEsgrimaCoverError = () => {
-    if (esgrimaCoverSrc === BOOKS_CONFIG.esgrimaCriolla.coverPrimary) {
-      setEsgrimaCoverSrc(BOOKS_CONFIG.esgrimaCriolla.coverFallback);
-    } else {
-      setEsgrimaCoverFailed(true);
-    }
-  };
 
   const triggerPdfDownload = (url: string, fileName: string) => {
     if (typeof document === 'undefined' || !url) return;
@@ -287,7 +411,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     : BOOKS_CONFIG.duelosCriollos.whatsappUrl;
 
   return (
-    <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 pb-20 overflow-x-hidden relative z-20">
+    <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 pb-20 overflow-x-hidden relative z-20 book-view-enter">
       <div className="fixed inset-0 pointer-events-none z-50 vignette-overlay opacity-60 hidden md:block" />
       <div className="fixed inset-0 pointer-events-none z-40 bg-grain opacity-5 mix-blend-overlay" />
 
@@ -352,29 +476,17 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
               {/* Tapa real */}
               <div className="lg:col-span-4 flex justify-center">
                 <div className="w-full max-w-[290px] bg-void/70 border border-gold/30 rounded-md p-3 shadow-xl">
-                  <div className="relative aspect-[3/4.2] w-full rounded-sm overflow-hidden bg-[#150F0A] border border-gold/20 flex items-center justify-center">
-                    {!esgrimaCoverFailed ? (
-                      <img
-                        src={esgrimaCoverSrc}
-                        alt="Tapa del libro Esgrima Criolla, Armas Gauchas y otras yerbas... de Jorge Prina"
-                        loading="eager"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={handleEsgrimaCoverError}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full p-6 flex flex-col items-center justify-center text-center bg-gradient-to-b from-[#2A1D13] via-[#1C130C] to-[#120C08]">
-                        <BookOpen className="w-9 h-9 text-gold mb-3" />
-                        <p className="font-criolloDisplay text-xl uppercase text-[#FFFFFF] leading-tight">
-                          Esgrima Criolla, Armas Gauchas y otras yerbas...
-                        </p>
-                        <p className="font-criolloSerif italic text-sm text-[#E2B665] mt-2">
-                          Maestro Jorge Prina
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                  <BookCoverFrame
+                    src={BOOKS_CONFIG.esgrimaCriolla.coverPrimary}
+                    fallbackSrc={BOOKS_CONFIG.esgrimaCriolla.coverFallback}
+                    alt="Tapa del libro Esgrima Criolla, Armas Gauchas y otras yerbas... de Jorge Prina"
+                    eyebrow={BOOKS_CONFIG.esgrimaCriolla.publisher}
+                    titleLine1="Esgrima Criolla"
+                    titleLine2="Armas Gauchas"
+                    author="Maestro Jorge Prina"
+                    containerClassName="bg-gradient-to-b from-[#2A1D13] via-[#1C130C] to-[#120C08] border border-gold/25"
+                    priority
+                  />
                   <div className="mt-3 pt-2.5 border-t border-gold/15 flex flex-wrap items-center justify-between gap-1 text-[11px] font-display text-stone-400">
                     <span>{BOOKS_CONFIG.esgrimaCriolla.publisher}</span>
                     <span aria-hidden="true" className="text-gold/50">·</span>
@@ -474,48 +586,17 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                 {/* Portada de Duelos Criollos */}
                 <div className="lg:col-span-4 flex justify-center">
                   <div className="w-full max-w-[290px] bg-void/70 border border-gold/30 rounded-md p-3 shadow-xl">
-                    <div className="relative aspect-[3/4.2] w-full rounded-sm overflow-hidden bg-gradient-to-b from-[#2A1312] via-[#1B0D0C] to-[#100807] border border-[#E2B665]/30">
-                      {BOOKS_CONFIG.duelosCriollos.coverUrl ? (
-                        <img
-                          src={BOOKS_CONFIG.duelosCriollos.coverUrl}
-                          alt="Tapa del libro Duelos Criollos de Jorge Prina"
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover object-center scale-[1.06]"
-                        />
-                      ) : (
-                        <div className="w-full h-full p-6 flex flex-col justify-between relative">
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-3 border border-[#E2B665]/35 pointer-events-none"
-                          />
-                          <div className="relative z-10 text-center pt-3">
-                            <p className="text-[10px] font-display font-bold uppercase tracking-[0.24em] text-[#E2B665]">
-                              Ediciones Hespérides
-                            </p>
-                            <div className="mt-2 mx-auto w-12 h-[1px] bg-[#E2B665]/50" />
-                          </div>
-
-                          <div className="relative z-10 text-center px-1">
-                            <Swords className="w-7 h-7 text-[#E2B665] mx-auto mb-3 opacity-85" />
-                            <h3 className="font-criolloDisplay text-4xl font-bold uppercase tracking-wide text-[#FFFFFF] leading-[0.94]">
-                              Duelos
-                              <span className="block text-[#F2CA7E] mt-1">Criollos</span>
-                            </h3>
-                            <p className="mt-3 text-xs font-criolloSerif italic text-[#D9CEC0]">
-                              Crónicas, leyendas y lances de honor
-                            </p>
-                          </div>
-
-                          <div className="relative z-10 text-center pb-2">
-                            <p className="text-[11px] font-display font-semibold uppercase tracking-[0.16em] text-[#E2B665]">
-                              Jorge Prina
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    <BookCoverFrame
+                      src={BOOKS_CONFIG.duelosCriollos.coverUrl}
+                      fallbackSrc={BOOKS_CONFIG.duelosCriollos.coverFallback}
+                      alt="Tapa del libro Duelos Criollos de Jorge Prina"
+                      eyebrow={BOOKS_CONFIG.duelosCriollos.publisher}
+                      titleLine1="Duelos"
+                      titleLine2="Criollos"
+                      author="Maestro Jorge Prina"
+                      containerClassName="bg-gradient-to-b from-[#2A1312] via-[#1B0D0C] to-[#100807] border border-[#E2B665]/30"
+                      imgClassName="w-full h-full object-cover object-center scale-[1.06]"
+                    />
 
                     <div className="mt-3 pt-2.5 border-t border-gold/15 flex items-center justify-between text-[11px] font-display text-stone-400">
                       <span>{BOOKS_CONFIG.duelosCriollos.publisher}</span>
@@ -651,59 +732,16 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                         className="absolute -inset-4 rounded-xl bg-[radial-gradient(circle_at_center,rgba(226,182,101,0.22)_0%,transparent_68%)] blur-2xl pointer-events-none"
                       />
                       <div className="relative rounded-md p-3 bg-[#0D0A07] border border-[#E2B665]/40 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
-                        <div className="relative aspect-[3/4.2] w-full rounded-sm overflow-hidden bg-gradient-to-b from-[#1E1710] via-[#140F0A] to-[#0B0806] border border-[#E2B665]/30">
-                          {BOOKS_CONFIG.bastonBonafont.coverUrl ? (
-                            <img
-                              src={BOOKS_CONFIG.bastonBonafont.coverUrl}
-                              alt="Tapa del libro Bastón Bonafont de Arturo Bonafont"
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full p-6 flex flex-col justify-between relative">
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-3 border border-[#E2B665]/35 pointer-events-none"
-                              />
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-4 border border-[#E2B665]/15 pointer-events-none"
-                              />
-
-                              <div className="relative z-10 text-center pt-3">
-                                <p className="text-[10px] font-display font-bold uppercase tracking-[0.26em] text-[#E2B665]">
-                                  Buenos Aires · Siglo XX
-                                </p>
-                                <div className="mt-2 mx-auto w-14 h-[1px] bg-[#E2B665]/50" />
-                              </div>
-
-                              <div className="relative z-10 text-center px-2">
-                                <p className="text-[11px] font-criolloSerif italic text-[#D5C9B8] mb-2">
-                                  Edición Histórica de Difusión Gratuita
-                                </p>
-                                <h3 className="font-criolloDisplay text-4xl sm:text-[42px] font-bold uppercase tracking-wide text-[#FFFFFF] leading-[0.94]">
-                                  Bastón
-                                  <span className="block text-[#F2CA7E] mt-1">Bonafont</span>
-                                </h3>
-                                <div className="mt-4 mx-auto w-10 h-[2px] bg-[#E2B665]" />
-                                <p className="mt-3 text-xs font-sans text-[#CFC5B6] leading-relaxed">
-                                  Método para defenderse con el bastón en la calle
-                                </p>
-                              </div>
-
-                              <div className="relative z-10 text-center pb-2">
-                                <p className="text-[11px] font-display font-semibold uppercase tracking-[0.18em] text-[#F2CA7E]">
-                                  Arturo Bonafont
-                                </p>
-                                <p className="text-[10px] font-criolloSerif italic text-[#C7B494] mt-0.5">
-                                  Patrimonio Marcial Argentino
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
+                        <BookCoverFrame
+                          src={BOOKS_CONFIG.bastonBonafont.coverUrl}
+                          fallbackSrc={BOOKS_CONFIG.bastonBonafont.coverFallback}
+                          alt="Tapa del libro Bastón Bonafont de Arturo Bonafont"
+                          eyebrow="Buenos Aires · Siglo XX"
+                          titleLine1="Bastón"
+                          titleLine2="Bonafont"
+                          author="Arturo Bonafont"
+                          containerClassName="bg-gradient-to-b from-[#1E1710] via-[#140F0A] to-[#0B0806] border border-[#E2B665]/30"
+                        />
 
                         <div className="mt-3 pt-2.5 border-t border-[#E2B665]/20 flex items-center justify-between text-[11px] font-display text-[#C7B494]">
                           <span className="inline-flex items-center gap-1.5 text-[#F2CA7E] font-bold">

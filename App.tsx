@@ -13,7 +13,7 @@ import AcademiaOnline from './components/AcademiaOnline';
 import CursoVisteador, { PaymentApprovedModal } from './components/CursoVisteador';
 import EsgrimaStream from './components/EsgrimaStream';
 import OpcionesDistancia from './components/OpcionesDistancia';
-import LibroDigital from './components/LibroDigital';
+import LibroDigital, { preloadBookCovers } from './components/LibroDigital';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
 import { FEATURES } from './constants';
@@ -202,6 +202,21 @@ const App: React.FC = () => {
       window.removeEventListener('scroll', handleScroll);
       if (loadTimer) clearTimeout(loadTimer);
     };
+  }, [isLoadingApp]);
+
+  React.useEffect(() => {
+    if (isLoadingApp) return;
+    if (typeof window === 'undefined') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(() => preloadBookCovers(), { timeout: 2000 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(() => preloadBookCovers(), 900);
+    return () => window.clearTimeout(timer);
   }, [isLoadingApp]);
 
   const scrollToTop = () => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Check, MessageCircle, PlayCircle, Video } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import { preloadBookCovers } from './LibroDigital';
 
 interface OpcionesDistanciaProps {
   onOpenVisteador: () => void;
@@ -71,6 +72,9 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
               <button
                 type="button"
                 onClick={onOpenLibro}
+                onMouseEnter={preloadBookCovers}
+                onFocus={preloadBookCovers}
+                onTouchStart={preloadBookCovers}
                 className="w-full min-h-[48px] px-5 py-3 border border-gold/50 hover:bg-gold hover:text-void text-gold font-display text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Ver catálogo de libros</span>

@@ -57,6 +57,7 @@
 
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
     <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
@@ -1012,9 +1013,42 @@
             outline: 2px solid rgb(var(--color-gold));
             outline-offset: 2px;
         }
+        @keyframes book-cover-shimmer {
+            0% {
+                transform: translateX(-120%) skewX(-16deg);
+            }
+            100% {
+                transform: translateX(220%) skewX(-16deg);
+            }
+        }
+        .book-cover-shimmer {
+            background: linear-gradient(
+                105deg,
+                transparent 20%,
+                rgba(226, 182, 101, 0.14) 44%,
+                rgba(248, 229, 188, 0.28) 50%,
+                rgba(226, 182, 101, 0.14) 56%,
+                transparent 80%
+            );
+            animation: book-cover-shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            will-change: transform;
+        }
+        @keyframes book-view-enter {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .book-view-enter {
+            animation: book-view-enter 0.35s ease-out both;
+        }
         @media (prefers-reduced-motion: reduce) {
             .esgrima-stream-page .stream-enter,
-            .esgrima-stream-page .stream-hero-orb {
+            .esgrima-stream-page .stream-hero-orb,
+            .book-cover-shimmer,
+            .book-view-enter {
                 animation: none !important;
             }
         }

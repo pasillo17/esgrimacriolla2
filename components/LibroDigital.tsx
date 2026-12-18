@@ -1,29 +1,23 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   Check,
-  CheckCircle2,
   Compass,
   Download,
   Feather,
   Gift,
   History,
-  Mail,
   MessageCircle,
   Monitor,
   Share2,
-  ShieldCheck,
   Smartphone,
   Swords,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import { COURSE_CONFIG } from './CursoVisteador';
-import BookLeadsAdminModal from './BookLeadsAdminModal';
-import { submitBookLead, validateLeadEmail } from '../services/bookLeadsService';
 
 interface LibroDigitalProps {
   onBack: () => void;
@@ -131,8 +125,6 @@ export function preloadBookCovers(): void {
     img.src = url;
   });
 }
-
-const LEGACY_UNLOCK_STORAGE_KEY = 'aec_baston_bonafont_unlocked_v1';
 
 type BonafontEditionKey = 'mobile' | 'desktop';
 
@@ -300,86 +292,14 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
 };
 
 const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) => {
-  const [readerEmail, setReaderEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [unlockedEmail, setUnlockedEmail] = useState<string | null>(null);
-  const [preferredEdition, setPreferredEdition] = useState<BonafontEditionKey>(() =>
+  const [preferredEdition] = useState<BonafontEditionKey>(() =>
     detectPreferredEdition()
   );
-  const [autoDownloadedEdition, setAutoDownloadedEdition] =
-    useState<BonafontEditionKey | null>(null);
-
   const [shareCopied, setShareCopied] = useState(false);
-  const [isAdminOpen, setIsAdminOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return new URLSearchParams(window.location.search).get('admin') === 'leads';
-  });
 
   useEffect(() => {
     preloadBookCovers();
-    try {
-      window.localStorage.removeItem(LEGACY_UNLOCK_STORAGE_KEY);
-    } catch {
-      // Ignore storage access restrictions
-    }
   }, []);
-
-  const handleCloseAdmin = () => {
-    setIsAdminOpen(false);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has('admin')) {
-        url.searchParams.delete('admin');
-        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-      }
-    }
-  };
-
-  const triggerPdfDownload = (url: string, fileName: string) => {
-    if (typeof document === 'undefined' || !url) return;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleLeadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-
-    const validationError = validateLeadEmail(readerEmail);
-    if (validationError) {
-      setFormError(validationError);
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const saved = await submitBookLead({
-        email: readerEmail,
-        source: 'catalogo-libros',
-      });
-      setUnlockedEmail(saved.email);
-      const targetEditionKey = detectPreferredEdition();
-      setPreferredEdition(targetEditionKey);
-      const targetEdition = BOOKS_CONFIG.bastonBonafont.editions[targetEditionKey];
-      if (targetEdition.downloadUrl) {
-        triggerPdfDownload(targetEdition.downloadUrl, targetEdition.downloadFileName);
-        setAutoDownloadedEdition(targetEditionKey);
-      }
-    } catch (err) {
-      console.error(err);
-      setFormError(
-        'No pudimos registrar tu correo en este momento. Verificá tu conexión e intentá nuevamente.'
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleSharePage = async () => {
     if (typeof window === 'undefined') return;
@@ -798,156 +718,83 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                     ))}
                   </ul>
 
-                  {/* Formulario o Estado Desbloqueado */}
+                  {/* Descarga directa y gratuita (sin formularios ni recolección de datos) */}
                   <div className="mt-7 rounded-md bg-[#0E0B08]/90 border border-[#E2B665]/35 p-5 sm:p-6 shadow-xl">
-                    {!unlockedEmail ? (
-                      <form onSubmit={handleLeadSubmit} noValidate className="space-y-4">
-                        <div>
-                          <p className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
-                            Dejanos tu correo electrónico para desbloquearlo al instante
-                          </p>
-                          <p className="text-xs font-sans text-[#B8AFA3] mt-0.5">
-                            Sin costo ni vueltas: lo desbloqueás en segundos y nos ayudás a que esta comunidad siga creciendo.
-                          </p>
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="lead-email"
-                            className="block text-xs font-display font-semibold text-[#D6C5A8] mb-1.5"
-                          >
-                            Tu correo electrónico
-                          </label>
-                          <div className="relative">
-                            <Mail className="w-4 h-4 text-[#9B8D7A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input
-                              id="lead-email"
-                              type="email"
-                              autoComplete="email"
-                              required
-                              maxLength={160}
-                              value={readerEmail}
-                              onChange={(e) => setReaderEmail(e.target.value)}
-                              placeholder="tu@correo.com"
-                              className="w-full min-h-[48px] pl-9 pr-3 py-2.5 rounded-md bg-[#18130E] border border-[#E2B665]/30 focus:border-[#F2CA7E] text-sm font-sans text-[#FFFFFF] placeholder:text-[#7E7467] outline-none transition-colors"
-                            />
-                          </div>
-                        </div>
-
-                        {formError && (
-                          <div className="p-3 rounded-md bg-red-950/65 border border-red-400/40 text-xs font-sans text-red-200 flex items-center gap-2">
-                            <AlertCircle className="w-4 h-4 shrink-0 text-red-300" />
-                            <span>{formError}</span>
-                          </div>
-                        )}
-
-                        <button
-                          type="submit"
-                          disabled={isSubmitting}
-                          className="group shine-effect w-full min-h-[52px] px-6 py-3.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 disabled:opacity-60 text-[#110D09] font-display text-sm sm:text-base font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2.5 shadow-[0_12px_32px_rgba(226,182,101,0.3)] transition-all cursor-pointer"
-                        >
-                          <Download className="w-5 h-5 shrink-0" />
-                          <span>
-                            {isSubmitting
-                              ? 'Desbloqueando tu libro...'
-                              : 'Desbloquear libro gratuito ahora'}
-                          </span>
-                        </button>
-
-                        <p className="text-[11px] font-sans text-[#A69C8E] flex items-center gap-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#E2B665] shrink-0" />
-                          <span>
-                            Tus datos quedan resguardados en la Academia. Cero spam, solo cultura y novedades criollas.
-                          </span>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
+                          Descarga directa y libre — elegí tu formato
                         </p>
-                      </form>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="flex items-start gap-3">
-                          <CheckCircle2 className="w-6 h-6 text-[#F2CA7E] shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
-                              {autoDownloadedEdition
-                                ? `¡Listo! Comenzó la descarga de la ${BOOKS_CONFIG.bastonBonafont.editions[autoDownloadedEdition].label}`
-                                : '¡Listo! Ya tenés el libro desbloqueado'}
-                            </p>
-                            <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
-                              {`Registramos tu correo (${unlockedEmail}). Si el archivo no se bajó automáticamente, o si preferís la otra versión, podés descargarla o leerla desde acá.`}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {orderedBonafontEditions.map((edition) => {
-                            const isRecommended = edition.id === preferredEdition;
-                            const wasAutoDownloaded = autoDownloadedEdition === edition.id;
-                            const EditionIcon = edition.id === 'mobile' ? Smartphone : Monitor;
-
-                            return (
-                              <div
-                                key={edition.id}
-                                className={`rounded-md p-4 flex flex-col justify-between gap-3.5 border ${
-                                  isRecommended
-                                    ? 'bg-[#1A140E] border-[#E2B665]/60'
-                                    : 'bg-[#120E0A] border-[#E2B665]/25'
-                                }`}
-                              >
-                                <div>
-                                  <p
-                                    className={`text-[10px] font-display font-bold uppercase tracking-[0.16em] mb-1.5 ${
-                                      isRecommended ? 'text-[#F2CA7E]' : 'text-[#A69C8E]'
-                                    }`}
-                                  >
-                                    {isRecommended
-                                      ? 'Sugerida para tu dispositivo'
-                                      : 'Otra edición disponible'}
-                                  </p>
-                                  <div className="flex items-center gap-2">
-                                    <EditionIcon className="w-4 h-4 text-[#F2CA7E] shrink-0" />
-                                    <h3 className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
-                                      {edition.label}
-                                    </h3>
-                                  </div>
-                                  <p className="text-xs font-sans text-[#B8AFA3] mt-1">
-                                    {edition.shortDetail}
-                                  </p>
-                                </div>
-
-                                <div className="flex flex-col gap-2">
-                                  <a
-                                    href={edition.downloadUrl}
-                                    download={edition.downloadFileName}
-                                    className={
-                                      isRecommended
-                                        ? 'shine-effect w-full min-h-[46px] px-4 py-2.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-xs sm:text-sm font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(226,182,101,0.24)] transition-all whitespace-nowrap'
-                                        : 'w-full min-h-[46px] px-4 py-2.5 border border-[#E2B665]/55 hover:border-[#F2CA7E] hover:bg-[#E2B665]/15 text-[#F5D69B] font-display text-xs sm:text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap'
-                                    }
-                                  >
-                                    <Download className="w-4 h-4 shrink-0" />
-                                    <span>
-                                      {wasAutoDownloaded
-                                        ? 'Descargar PDF nuevamente'
-                                        : 'Descargar PDF'}
-                                    </span>
-                                  </a>
-
-                                  <a
-                                    href={edition.downloadUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="w-full min-h-[40px] px-3 py-2 text-[#D6C5A8] hover:text-[#F2CA7E] hover:bg-[#E2B665]/10 font-display text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                                  >
-                                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                                    <span>Leer en el navegador</span>
-                                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                                  </a>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
+                          Disponible en descarga directa en PDF, sin registros ni formularios. Elegí la edición adaptada a tu dispositivo.
+                        </p>
                       </div>
-                    )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {orderedBonafontEditions.map((edition) => {
+                          const isRecommended = edition.id === preferredEdition;
+                          const EditionIcon = edition.id === 'mobile' ? Smartphone : Monitor;
+
+                          return (
+                            <div
+                              key={edition.id}
+                              className={`rounded-md p-4 flex flex-col justify-between gap-3.5 border ${
+                                isRecommended
+                                  ? 'bg-[#1A140E] border-[#E2B665]/60'
+                                  : 'bg-[#120E0A] border-[#E2B665]/25'
+                              }`}
+                            >
+                              <div>
+                                <p
+                                  className={`text-[11px] font-display font-bold uppercase tracking-[0.14em] mb-1.5 ${
+                                    isRecommended ? 'text-[#F2CA7E]' : 'text-[#A69C8E]'
+                                  }`}
+                                >
+                                  {isRecommended
+                                    ? 'Sugerida para tu dispositivo'
+                                    : 'Otra edición disponible'}
+                                </p>
+                                <div className="flex items-center gap-2">
+                                  <EditionIcon className="w-4 h-4 text-[#F2CA7E] shrink-0" />
+                                  <h3 className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
+                                    {edition.label}
+                                  </h3>
+                                </div>
+                                <p className="text-xs font-sans text-[#B8AFA3] mt-1">
+                                  {edition.shortDetail}
+                                </p>
+                              </div>
+
+                              <div className="flex flex-col gap-2">
+                                <a
+                                  href={edition.downloadUrl}
+                                  download={edition.downloadFileName}
+                                  className={
+                                    isRecommended
+                                      ? 'shine-effect w-full min-h-[46px] px-4 py-2.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-xs sm:text-sm font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(226,182,101,0.24)] transition-all whitespace-nowrap'
+                                      : 'w-full min-h-[46px] px-4 py-2.5 border border-[#E2B665]/55 hover:border-[#F2CA7E] hover:bg-[#E2B665]/15 text-[#F5D69B] font-display text-xs sm:text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap'
+                                  }
+                                >
+                                  <Download className="w-4 h-4 shrink-0" />
+                                  <span>Descargar PDF gratis</span>
+                                </a>
+
+                                <a
+                                  href={edition.downloadUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="w-full min-h-[40px] px-3 py-2 text-[#D6C5A8] hover:text-[#F2CA7E] hover:bg-[#E2B665]/10 font-display text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                                >
+                                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Leer en el navegador</span>
+                                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                                </a>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -988,15 +835,13 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
             </div>
           </RevealOnScroll>
 
-          {/* Pie institucional limpio (acceso admin solo vía ?admin=leads) */}
+          {/* Pie institucional limpio */}
           <div className="mt-14 pt-6 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3 text-xs font-sans text-stone-300">
             <span>Biblioteca Digital Oficial · Academia de Esgrima Criolla</span>
             <span>Ediciones Hespérides · Difusión Histórica</span>
           </div>
         </section>
       </main>
-
-      <BookLeadsAdminModal isOpen={isAdminOpen} onClose={handleCloseAdmin} />
     </div>
   );
 };

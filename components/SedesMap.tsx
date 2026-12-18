@@ -1,15 +1,7 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  APIProvider,
-  Map as GoogleMap,
-  AdvancedMarker,
-  Pin,
-  InfoWindow,
-  useAdvancedMarkerRef,
-  useMap,
-  useMapsLibrary,
-} from '@vis.gl/react-google-maps';
-import { Compass, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { RefreshCw } from 'lucide-react';
 import { SedeInfo, SedeMapFilter, buildSedeWhatsapp } from '../data/sedesData';
 
 interface SedesMapProps {
@@ -17,167 +9,132 @@ interface SedesMapProps {
   activeZone: SedeMapFilter;
   onZoneChange: (zone: SedeMapFilter) => void;
   selectedSedeId: string | null;
-  onSelectSede: (id: string | null) => void;
+  onSelectSede: (sedeId: string | null) => void;
   focusRequestTick: number;
 }
 
-const DEFAULT_ARGENTINA_CENTER = { lat: -37.2, lng: -64.5 };
+const createSealMarkerIcon = (isCentral: boolean, isSelected: boolean): L.DivIcon => {
+  const outerSize = isCentral ? 54 : 46;
+  const circleSize = isCentral ? 48 : 42;
+  const logoSize = isCentral ? 34 : 28;
+  const bgColor = isSelected ? '#E6C27A' : isCentral ? '#DEB463' : '#D4AA6A';
+  const borderWidth = isCentral ? 3 : 2.5;
+  const ringShadow = isSelected
+    ? '0 0 0 3px #1C130D, 0 0 0 5px #E6C27A, 0 6px 16px rgba(0,0,0,0.62)'
+    : isCentral
+      ? '0 0 0 3px #D4AA6A, 0 6px 16px rgba(0,0,0,0.58)'
+      : '0 4px 12px rgba(0,0,0,0.48)';
 
-interface MapCameraControllerProps {
-  sedes: SedeInfo[];
-  activeZone: SedeMapFilter;
-  selectedSedeId: string | null;
-  focusRequestTick: number;
-}
-
-const MapCameraController: React.FC<MapCameraControllerProps> = ({
-  sedes,
-  activeZone,
-  selectedSedeId,
-  focusRequestTick,
-}) => {
-  const map = useMap();
-  const coreLib = useMapsLibrary('core');
-  const sedesRef = useRef(sedes);
-  sedesRef.current = sedes;
-
-  // Fit bounds whenever the user selects a region tab (Todas / AMBA y La Plata / Bariloche)
-  useEffect(() => {
-    if (!map || !coreLib || selectedSedeId) return;
-
-    const visibleSedes =
-      activeZone === 'all'
-        ? sedesRef.current
-        : sedesRef.current.filter((item) => item.zone === activeZone);
-
-    if (visibleSedes.length === 0) return;
-
-    const bounds = new coreLib.LatLngBounds();
-    visibleSedes.forEach((sede) => {
-      bounds.extend(sede.coords);
-    });
-
-    map.fitBounds(bounds, { top: 64, right: 44, bottom: 56, left: 44 });
-
-    const maxZoomForZone = activeZone === 'bariloche' ? 14 : activeZone === 'amba' ? 12 : 6;
-    const listener = map.addListener('idle', () => {
-      const currentZoom = map.getZoom();
-      if (typeof currentZoom === 'number' && currentZoom > maxZoomForZone) {
-        map.setZoom(maxZoomForZone);
-      }
-      listener.remove();
-    });
-
-    return () => {
-      listener.remove();
-    };
-  }, [map, coreLib, activeZone, selectedSedeId]);
-
-  // Smoothly pan & zoom to a specific sede whenever selected from pin or card
-  useEffect(() => {
-    if (!map || !selectedSedeId) return;
-    const target = sedesRef.current.find((item) => item.id === selectedSedeId);
-    if (!target) return;
-
-    map.panTo(target.coords);
-    const currentZoom = map.getZoom() ?? 5;
-    if (currentZoom < 14) {
-      map.setZoom(15);
-    }
-  }, [map, selectedSedeId, focusRequestTick]);
-
-  return null;
+  return L.divIcon({
+    className: 'sedes-seal-marker',
+    html: `
+      <div style="width:${outerSize}px;height:${outerSize}px;display:flex;align-items:center;justify-content:center;">
+        <div style="width:${circleSize}px;height:${circleSize}px;border-radius:9999px;background:${bgColor};border:${borderWidth}px solid #1C130D;box-shadow:${ringShadow};display:flex;align-items:center;justify-content:center;transform:${isSelected ? 'scale(1.06)' : 'scale(1)'};transition:transform 150ms ease;">
+          <img src="/logo.png" alt="" width="${logoSize}" height="${logoSize}" style="width:${logoSize}px;height:${logoSize}px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(28,19,13,0.35));" />
+        </div>
+      </div>
+    `,
+    iconSize: [outerSize, outerSize],
+    iconAnchor: [Math.round(outerSize / 2), Math.round(outerSize / 2)],
+    popupAnchor: [0, -(Math.round(outerSize / 2) + 4)],
+  });
 };
 
-interface SedeMarkerItemProps {
-  sede: SedeInfo;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
-  onClose: () => void;
-}
+const isSafeExternalUrl = (url: string): boolean => {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
 
-const SedeMarkerItem: React.FC<SedeMarkerItemProps> = ({
-  sede,
-  isSelected,
-  onSelect,
-  onClose,
-}) => {
-  const [markerRef, marker] = useAdvancedMarkerRef();
+const buildSedePopupElement = (sede: SedeInfo): HTMLDivElement => {
+  const container = document.createElement('div');
+  container.style.minWidth = '210px';
+  container.style.maxWidth = '252px';
+  container.style.fontFamily = "'Plus Jakarta Sans', system-ui, sans-serif";
+  container.style.color = '#1C130D';
 
-  const pinBackground = isSelected
-    ? '#D4AA6A'
-    : sede.isCentral
-      ? '#B7843D'
-      : '#2C1E14';
-  const pinBorder = isSelected ? '#1C130D' : '#D4AA6A';
-  const pinGlyph = isSelected || sede.isCentral ? '#1C130D' : '#D4AA6A';
+  const kicker = document.createElement('p');
+  kicker.textContent = sede.isCentral ? `Sede Central · ${sede.city}` : sede.city;
+  kicker.style.margin = '0 0 2px';
+  kicker.style.fontSize = '11px';
+  kicker.style.fontWeight = '700';
+  kicker.style.textTransform = 'uppercase';
+  kicker.style.letterSpacing = '0.08em';
+  kicker.style.color = '#7A4E22';
+  container.appendChild(kicker);
 
-  return (
-    <>
-      <AdvancedMarker
-        ref={markerRef}
-        position={sede.coords}
-        title={`${sede.name} — ${sede.city}`}
-        zIndex={isSelected ? 30 : sede.isCentral ? 20 : 10}
-        onClick={() => onSelect(sede.id)}
-      >
-        <Pin
-          background={pinBackground}
-          borderColor={pinBorder}
-          glyphColor={pinGlyph}
-          scale={isSelected ? 1.28 : sede.isCentral ? 1.15 : 1.05}
-        />
-      </AdvancedMarker>
+  const title = document.createElement('h3');
+  title.textContent = sede.name;
+  title.style.margin = '0 0 6px';
+  title.style.fontSize = '15px';
+  title.style.fontWeight = '800';
+  title.style.lineHeight = '1.2';
+  title.style.color = '#140E0A';
+  container.appendChild(title);
 
-      {isSelected && marker && (
-        <InfoWindow
-          anchor={marker}
-          maxWidth={300}
-          onCloseClick={onClose}
-        >
-          <div className="p-1.5 text-[#1C130D] font-sans">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#8B5A2B] mb-0.5">
-              {sede.isCentral ? 'Sede Principal · ' : ''}
-              {sede.city}
-            </p>
-            <h4 className="font-display text-base font-bold text-[#1C130D] leading-snug mb-1.5">
-              {sede.name}
-            </h4>
-            <p className="text-xs text-[#3F2E21] leading-snug mb-1">
-              <strong>Lugar:</strong> {sede.address}
-            </p>
-            <p className="text-xs text-[#3F2E21] leading-snug mb-1">
-              <strong>Horarios:</strong> {sede.shortSchedule}
-            </p>
-            <p className="text-xs text-[#5C4430] leading-snug mb-3">
-              {sede.instructor}
-            </p>
+  const address = document.createElement('p');
+  address.textContent = sede.address;
+  address.style.margin = '0 0 4px';
+  address.style.fontSize = '12.5px';
+  address.style.lineHeight = '1.35';
+  address.style.color = '#2C1E14';
+  container.appendChild(address);
 
-            <div className="flex flex-col gap-1.5">
-              <a
-                href={buildSedeWhatsapp(sede.name, sede.city)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[36px] px-3 py-2 bg-[#1C130D] text-[#F4EDE2] hover:bg-[#3A271A] text-xs font-display font-bold rounded flex items-center justify-center gap-1.5 transition-colors no-underline"
-              >
-                <MessageCircle className="w-3.5 h-3.5 shrink-0 text-[#D4AA6A]" />
-                <span>Reservar por WhatsApp</span>
-              </a>
-              <a
-                href={sede.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[34px] px-3 py-1.5 border border-[#8B5A2B]/40 text-[#5A391B] hover:bg-[#F4EDE2] text-xs font-display font-semibold rounded flex items-center justify-center gap-1.5 transition-colors no-underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                <span>Cómo llegar en Google Maps</span>
-              </a>
-            </div>
-          </div>
-        </InfoWindow>
-      )}
-    </>
-  );
+  const schedule = document.createElement('p');
+  schedule.textContent = sede.schedule;
+  schedule.style.margin = '0 0 10px';
+  schedule.style.fontSize = '12px';
+  schedule.style.fontWeight = '600';
+  schedule.style.lineHeight = '1.35';
+  schedule.style.color = '#523B26';
+  container.appendChild(schedule);
+
+  const actions = document.createElement('div');
+  actions.style.display = 'flex';
+  actions.style.gap = '6px';
+  actions.style.flexWrap = 'wrap';
+
+  const waHref = buildSedeWhatsapp(sede.name, sede.city);
+  const waBtn = document.createElement('a');
+  waBtn.href = isSafeExternalUrl(waHref) ? waHref : '#';
+  waBtn.target = '_blank';
+  waBtn.rel = 'noopener noreferrer';
+  waBtn.textContent = 'WhatsApp';
+  waBtn.style.flex = '1 1 100px';
+  waBtn.style.textAlign = 'center';
+  waBtn.style.padding = '8px 10px';
+  waBtn.style.borderRadius = '5px';
+  waBtn.style.background = '#D4AA6A';
+  waBtn.style.border = '1px solid #1C130D';
+  waBtn.style.color = '#140E0A';
+  waBtn.style.fontSize = '12px';
+  waBtn.style.fontWeight = '800';
+  waBtn.style.textDecoration = 'none';
+  actions.appendChild(waBtn);
+
+  const mapsHref = isSafeExternalUrl(sede.mapUrl) ? sede.mapUrl : '#';
+  const mapsBtn = document.createElement('a');
+  mapsBtn.href = mapsHref;
+  mapsBtn.target = '_blank';
+  mapsBtn.rel = 'noopener noreferrer';
+  mapsBtn.textContent = 'Cómo llegar';
+  mapsBtn.style.flex = '1 1 100px';
+  mapsBtn.style.textAlign = 'center';
+  mapsBtn.style.padding = '8px 10px';
+  mapsBtn.style.borderRadius = '5px';
+  mapsBtn.style.background = '#1C130D';
+  mapsBtn.style.border = '1px solid #1C130D';
+  mapsBtn.style.color = '#FCF8F2';
+  mapsBtn.style.fontSize = '12px';
+  mapsBtn.style.fontWeight = '700';
+  mapsBtn.style.textDecoration = 'none';
+  actions.appendChild(mapsBtn);
+
+  container.appendChild(actions);
+  return container;
 };
 
 const SedesMap: React.FC<SedesMapProps> = ({
@@ -188,140 +145,264 @@ const SedesMap: React.FC<SedesMapProps> = ({
   onSelectSede,
   focusRequestTick,
 }) => {
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
-  const ambaCount = sedes.filter((s) => s.zone === 'amba').length;
-  const barilocheCount = sedes.filter((s) => s.zone === 'bariloche').length;
+  const mapElementRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const markerByIdRef = useRef<Map<string, L.Marker>>(new Map());
+  const tileErrorsCountRef = useRef(0);
 
-  const zoneOptions: { id: SedeMapFilter; label: string; count: number }[] = [
+  const [tilesFailed, setTilesFailed] = useState(false);
+
+  const ambaCount = useMemo(
+    () => sedes.filter((s) => s.zone === 'amba').length,
+    [sedes]
+  );
+  const barilocheCount = useMemo(
+    () => sedes.filter((s) => s.zone === 'bariloche').length,
+    [sedes]
+  );
+
+  const visibleSedes = useMemo(
+    () => (activeZone === 'all' ? sedes : sedes.filter((s) => s.zone === activeZone)),
+    [sedes, activeZone]
+  );
+
+  const unverifiedVisibleSedes = useMemo(
+    () => visibleSedes.filter((s) => !s.coordsVerified || !s.coords),
+    [visibleSedes]
+  );
+
+  // Inicializar Leaflet + OpenStreetMap (sin API key)
+  useEffect(() => {
+    const container = mapElementRef.current;
+    if (!container || mapInstanceRef.current) return;
+
+    const map = L.map(container, {
+      center: [-34.65, -58.35],
+      zoom: 10,
+      scrollWheelZoom: false,
+      zoomControl: true,
+      attributionControl: true,
+    });
+
+    const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+    });
+
+    tileLayer.on('tileerror', () => {
+      tileErrorsCountRef.current += 1;
+      if (tileErrorsCountRef.current >= 3) {
+        setTilesFailed(true);
+      }
+    });
+
+    tileLayer.on('tileload', () => {
+      tileErrorsCountRef.current = 0;
+      setTilesFailed(false);
+    });
+
+    tileLayer.addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+
+    mapInstanceRef.current = map;
+    tileLayerRef.current = tileLayer;
+    markersLayerRef.current = markersLayer;
+
+    const resizeTimer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 150);
+
+    return () => {
+      window.clearTimeout(resizeTimer);
+      map.remove();
+      mapInstanceRef.current = null;
+      tileLayerRef.current = null;
+      markersLayerRef.current = null;
+      markerByIdRef.current.clear();
+    };
+  }, []);
+
+  // Sincronizar marcadores y encuadre cuando cambia el filtro
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const markersLayer = markersLayerRef.current;
+    if (!map || !markersLayer) return;
+
+    markersLayer.clearLayers();
+    markerByIdRef.current.clear();
+
+    const boundsPoints: L.LatLngExpression[] = [];
+
+    visibleSedes.forEach((sede) => {
+      if (!sede.coordsVerified || !sede.coords) return;
+
+      const latLng: L.LatLngExpression = [sede.coords.lat, sede.coords.lng];
+      boundsPoints.push(latLng);
+
+      const marker = L.marker(latLng, {
+        icon: createSealMarkerIcon(Boolean(sede.isCentral), selectedSedeId === sede.id),
+        title: `${sede.name} (${sede.city})`,
+        alt: `${sede.name} — ${sede.address}`,
+        zIndexOffset: sede.isCentral ? 300 : 100,
+      });
+
+      marker.bindPopup(buildSedePopupElement(sede), {
+        maxWidth: 268,
+        closeButton: true,
+        autoPan: true,
+        autoPanPadding: [12, 12],
+        keepInView: true,
+      });
+
+      marker.on('click', () => {
+        onSelectSede(sede.id);
+      });
+
+      marker.addTo(markersLayer);
+      markerByIdRef.current.set(sede.id, marker);
+    });
+
+    if (boundsPoints.length === 1) {
+      map.setView(boundsPoints[0], 14, { animate: true });
+    } else if (boundsPoints.length > 1) {
+      const bounds = L.latLngBounds(boundsPoints);
+      const maxZoom = activeZone === 'bariloche' ? 14 : activeZone === 'amba' ? 12 : 6;
+      map.fitBounds(bounds, {
+        padding: [36, 36],
+        maxZoom,
+        animate: true,
+      });
+    }
+  }, [visibleSedes, activeZone]);
+
+  // Reflejar selección visual sin perder el encuadre actual
+  useEffect(() => {
+    visibleSedes.forEach((sede) => {
+      const marker = markerByIdRef.current.get(sede.id);
+      if (marker) {
+        marker.setIcon(
+          createSealMarkerIcon(Boolean(sede.isCentral), selectedSedeId === sede.id)
+        );
+      }
+    });
+  }, [selectedSedeId, visibleSedes]);
+
+  // Centrar y abrir popup al tocar "Ver en el mapa" en una tarjeta
+  useEffect(() => {
+    if (!focusRequestTick || !selectedSedeId) return;
+    const map = mapInstanceRef.current;
+    const targetSede = sedes.find((s) => s.id === selectedSedeId);
+    if (!map || !targetSede || !targetSede.coordsVerified || !targetSede.coords) return;
+
+    const marker = markerByIdRef.current.get(selectedSedeId);
+    map.setView([targetSede.coords.lat, targetSede.coords.lng], 15, { animate: true });
+    if (marker) {
+      marker.openPopup();
+    }
+  }, [focusRequestTick, selectedSedeId, sedes]);
+
+  const handleRetryTiles = () => {
+    tileErrorsCountRef.current = 0;
+    setTilesFailed(false);
+    if (tileLayerRef.current) {
+      tileLayerRef.current.redraw();
+    }
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.invalidateSize();
+    }
+  };
+
+  const filterButtons: { id: SedeMapFilter; label: string; count: number }[] = [
     { id: 'all', label: 'Todas', count: sedes.length },
     { id: 'amba', label: 'AMBA y La Plata', count: ambaCount },
     { id: 'bariloche', label: 'Bariloche', count: barilocheCount },
   ];
 
-  const handleZoneClick = (zone: SedeMapFilter) => {
-    onSelectSede(null);
-    onZoneChange(zone);
-  };
-
   return (
     <section
-      aria-label="Mapa interactivo de sedes"
-      className="mb-12 md:mb-16 bg-card-depth border border-gold/25 rounded-md shadow-2xl overflow-hidden"
+      aria-label="Sedes de Esgrima Criolla"
+      className="mb-8 md:mb-10 rounded-md border border-gold/30 bg-card-depth overflow-hidden shadow-xl"
     >
-      {/* Top Toolbar: Title + Region Quick Jump Controls */}
-      <div className="p-4 sm:p-5 md:px-6 border-b border-gold/15 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-gold/15 border border-gold/30 text-gold flex items-center justify-center shrink-0">
-            <Compass className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-[11px] font-display uppercase tracking-[0.16em] text-gold font-semibold">
-              Ubicación en tiempo real
-            </p>
-            <h3 className="font-display text-lg sm:text-xl font-bold text-stone-100 leading-tight">
-              Mapa interactivo de sedes
-            </h3>
-          </div>
-        </div>
+      {/* Barra de filtros sincronizada (sin recorte en 390px) */}
+      <div className="px-3.5 sm:px-6 py-3.5 border-b border-gold/20 bg-void/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <p className="font-display text-xs sm:text-sm font-semibold text-stone-200 tabular-nums">
+          Mostrando <span className="text-gold font-bold">{visibleSedes.length}</span> de{' '}
+          <span>{sedes.length}</span> sedes vigentes
+        </p>
 
         <div
-          role="group"
-          aria-label="Enfocar región en el mapa"
-          className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filtrar sedes por zona"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
         >
-          {zoneOptions.map((option) => {
-            const isActive = activeZone === option.id && !selectedSedeId;
+          {filterButtons.map((btn) => {
+            const isActive = activeZone === btn.id;
             return (
               <button
-                key={option.id}
+                key={btn.id}
                 type="button"
-                onClick={() => handleZoneClick(option.id)}
-                className={`min-h-[42px] px-3 sm:px-4 py-2 text-xs font-display font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  onZoneChange(btn.id);
+                  if (selectedSedeId) {
+                    const selected = sedes.find((s) => s.id === selectedSedeId);
+                    if (selected && btn.id !== 'all' && selected.zone !== btn.id) {
+                      onSelectSede(null);
+                    }
+                  }
+                }}
+                className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-md font-display text-xs sm:text-[13px] font-bold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                   isActive
-                    ? 'bg-gold text-void border-gold shadow-md'
-                    : 'bg-void/60 text-stone-200 border-gold/25 hover:border-gold/60 hover:text-gold'
+                    ? 'bg-gold text-void border border-gold'
+                    : 'bg-card-depth text-stone-200 border border-gold/30 hover:border-gold hover:text-gold'
                 }`}
               >
-                <span>{option.label}</span>
-                <span
-                  className={`tabular-nums text-[11px] ${
-                    isActive ? 'text-void/80' : 'text-gold/85'
-                  }`}
-                >
-                  ({option.count})
-                </span>
+                {btn.label} ({btn.count})
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Map Canvas */}
-      {apiKey ? (
-        <div className="relative w-full h-[400px] sm:h-[460px] lg:h-[500px] bg-void">
-          <APIProvider
-            apiKey={apiKey}
-            language="es"
-            region="AR"
-            libraries={['marker']}
+      {/* Aviso compacto de una línea si fallan los tiles (sin ocultar la lista) */}
+      {tilesFailed && (
+        <div
+          role="status"
+          className="px-3.5 sm:px-6 py-2 bg-void border-b border-gold/25 flex items-center justify-between gap-2 text-xs text-stone-200"
+        >
+          <span className="truncate">
+            No se cargó el fondo del mapa; la lista completa de sedes sigue disponible abajo.
+          </span>
+          <button
+            type="button"
+            onClick={handleRetryTiles}
+            className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-gold/40 text-gold hover:bg-gold/10 font-display font-semibold cursor-pointer"
           >
-            <GoogleMap
-              mapId="DEMO_MAP_ID"
-              internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
-              defaultCenter={DEFAULT_ARGENTINA_CENTER}
-              defaultZoom={5}
-              gestureHandling="cooperative"
-              mapTypeControl={false}
-              streetViewControl={false}
-              fullscreenControl={true}
-              className="w-full h-full"
-              onClick={() => onSelectSede(null)}
-            >
-              <MapCameraController
-                sedes={sedes}
-                activeZone={activeZone}
-                selectedSedeId={selectedSedeId}
-                focusRequestTick={focusRequestTick}
-              />
-
-              {sedes.map((sede) => (
-                <SedeMarkerItem
-                  key={sede.id}
-                  sede={sede}
-                  isSelected={selectedSedeId === sede.id}
-                  onSelect={(id) => onSelectSede(id)}
-                  onClose={() => onSelectSede(null)}
-                />
-              ))}
-            </GoogleMap>
-          </APIProvider>
-        </div>
-      ) : (
-        <div className="p-8 sm:p-10 text-center bg-void/70 border-t border-gold/10">
-          <MapPin className="w-8 h-8 text-gold mx-auto mb-3 opacity-80" />
-          <p className="font-display text-base font-bold text-stone-100 mb-1.5">
-            Mapa interactivo no disponible temporalmente
-          </p>
-          <p className="font-sans text-sm text-stone-300 max-w-md mx-auto">
-            Podés abrir la ubicación exacta de cada una de nuestras {sedes.length} sedes directamente en Google Maps desde las tarjetas de abajo.
-          </p>
+            <RefreshCw className="w-3 h-3" />
+            <span>Reintentar</span>
+          </button>
         </div>
       )}
 
-      {/* Subtle Bottom Hint Bar */}
-      <div className="px-4 sm:px-6 py-3 bg-void/50 border-t border-gold/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-stone-300 font-sans">
-        <p>
-          Tocá cualquier marcador dorado para ver dirección, horarios y reservar tu clase de prueba.
-        </p>
-        {selectedSedeId && (
-          <button
-            type="button"
-            onClick={() => onSelectSede(null)}
-            className="self-start sm:self-auto text-gold hover:text-stone-100 font-display font-semibold transition-colors cursor-pointer"
-          >
-            Ver panorama completo
-          </button>
-        )}
+      {unverifiedVisibleSedes.length > 0 && (
+        <div className="px-3.5 sm:px-6 py-2 bg-void/80 border-b border-gold/15 text-xs text-stone-300">
+          Coordenada pendiente de verificación:{' '}
+          {unverifiedVisibleSedes.map((s) => `${s.name} (${s.city})`).join(', ')}.
+        </div>
+      )}
+
+      {/* Contenedor Leaflet de altura contenida en mobile 390px y escritorio */}
+      <div className="relative w-full h-[300px] sm:h-[360px] md:h-[420px] bg-card-depth">
+        <div
+          ref={mapElementRef}
+          className="w-full h-full z-10"
+          aria-label="Mapa OpenStreetMap con las sedes de Esgrima Criolla"
+        />
       </div>
     </section>
   );

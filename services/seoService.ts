@@ -91,11 +91,15 @@ const SEDES_JSON_LD = SEDES_LIST.map((sede) => ({
     addressLocality: sede.city,
     addressCountry: 'AR',
   },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: sede.coords.lat,
-    longitude: sede.coords.lng,
-  },
+  ...(sede.coordsVerified && sede.coords
+    ? {
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: sede.coords.lat,
+          longitude: sede.coords.lng,
+        },
+      }
+    : {}),
   parentOrganization: {
     '@type': 'Organization',
     name: 'Academia de Esgrima Criolla — Buenas y Santas',
@@ -148,7 +152,7 @@ export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
   home: {
     title: 'Academia de Esgrima Criolla | Buenas y Santas — Arte Marcial Argentino',
     description:
-      'El arte marcial argentino. Facón y poncho. Empezá desde cero en nuestras 7 sedes presenciales de Argentina o de manera online con el Maestro Jorge Prina.',
+      'El arte marcial argentino. Facón y poncho. Empezá desde cero en nuestras 7 sedes presenciales en AMBA, La Plata y Bariloche, o de manera online con el Maestro Jorge Prina.',
     canonicalPath: '/',
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
@@ -211,7 +215,7 @@ export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
   'libro-digital': {
     title: 'Libros de Esgrima Criolla | Obras de Jorge Prina y Bastón Bonafont gratis',
     description:
-      'Descargá gratis Bastón Bonafont dejando tu correo y conocé los libros oficiales del Maestro Jorge Prina: Esgrima Criolla y Duelos Criollos.',
+      'Descargá gratis Bastón Bonafont en PDF y conocé los libros oficiales del Maestro Jorge Prina: Esgrima Criolla y Duelos Criollos.',
     canonicalPath: '/libros',
     ogImage:
       'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png',

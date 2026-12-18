@@ -14,10 +14,11 @@ export interface SedeInfo {
   instagramUrl: string;
   zone: SedeZone;
   isCentral?: boolean;
+  coordsVerified: boolean;
   coords: {
     lat: number;
     lng: number;
-  };
+  } | null;
 }
 
 export const OFFICIAL_INSTAGRAM_URL = 'https://www.instagram.com/esgrima_criolla/';
@@ -37,21 +38,25 @@ export const SEDES_LIST: SedeInfo[] = [
     instagramUrl: OFFICIAL_INSTAGRAM_URL,
     zone: 'amba',
     isCentral: true,
-    coords: { lat: -34.6083, lng: -58.3934 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim: 1851, Bartolomé Mitre, Balvanera, CABA
+    coords: { lat: -34.6079464, lng: -58.3928155 },
   },
   {
     id: 'la-plata',
     city: 'La Plata',
     name: 'Sede La Plata',
-    address: 'Sindicato Gráfico, La Plata',
+    address: 'Sindicato Gráfico, Calle 6 Nº 1174, La Plata',
     schedule: 'Jueves 19:00 - 20:30hs',
     shortSchedule: 'Jueves 19:00 - 20:30hs',
     instructor: 'Maestro Jorge Prina',
     image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Palacio_Municipal_de_La_Plata_20..JPG/1280px-Palacio_Municipal_de_La_Plata_20..JPG',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sindicato+Grafico,+La+Plata',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sindicato+Grafico+Platense,+Calle+6+1174,+La+Plata',
     instagramUrl: OFFICIAL_INSTAGRAM_URL,
     zone: 'amba',
-    coords: { lat: -34.9205, lng: -57.9536 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim: Sindicato Gráfico Platense, Calle 6 Nº 1174, La Plata
+    coords: { lat: -34.9171662, lng: -57.9440481 },
   },
   {
     id: 'zona-sur',
@@ -65,7 +70,9 @@ export const SEDES_LIST: SedeInfo[] = [
     mapUrl: 'https://maps.app.goo.gl/vQTk5ugv5eXhjrMt9',
     instagramUrl: 'https://www.instagram.com/agus_esgrimacriolla/',
     zone: 'amba',
-    coords: { lat: -34.7077, lng: -58.4069 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim y enlace oficial: Enrique Fernández 2066, Lanús Oeste
+    coords: { lat: -34.6910605, lng: -58.4072681 },
   },
   {
     id: 'belgrano',
@@ -76,10 +83,12 @@ export const SEDES_LIST: SedeInfo[] = [
     shortSchedule: 'Jueves 19:00 - 21:00hs',
     instructor: 'Inst. Eliseo Dulon',
     image: 'https://upload.wikimedia.org/wikipedia/commons/2/28/Plaza_Juan_Jos%C3%A9_Paso.jpg',
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Juan+Jose+Paso,+Moldes+1300',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Juan+Jose+Paso,+Moldes+1300,+CABA',
     instagramUrl: 'https://www.instagram.com/esgrima_criolla_belgrano/',
     zone: 'amba',
-    coords: { lat: -34.5682, lng: -58.4552 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim: Plaza Juan José Paso, Moldes 1300, CABA
+    coords: { lat: -34.5700882, lng: -58.4533538 },
   },
   {
     id: 'caballito',
@@ -93,7 +102,9 @@ export const SEDES_LIST: SedeInfo[] = [
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+Rivadavia,+CABA',
     instagramUrl: 'https://www.instagram.com/esgrimacriolla.caballito/',
     zone: 'amba',
-    coords: { lat: -34.6186, lng: -58.4338 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim: Parque Rivadavia, Caballito, CABA
+    coords: { lat: -34.6178371, lng: -58.4334818 },
   },
   {
     id: 'poncho-y-acero',
@@ -107,7 +118,9 @@ export const SEDES_LIST: SedeInfo[] = [
     mapUrl: 'https://maps.app.goo.gl/PFrZZNDaiDeYAAc19',
     instagramUrl: 'https://www.instagram.com/p_oncho1980/',
     zone: 'bariloche',
-    coords: { lat: -41.1355, lng: -71.3005 },
+    coordsVerified: true,
+    // Verificado vía OpenStreetMap Nominatim y enlace oficial: Gimnasio Pedro Estremador, Beschtedt 279, Bariloche
+    coords: { lat: -41.1348833, lng: -71.3029252 },
   },
   {
     id: 'la-marca',
@@ -121,7 +134,9 @@ export const SEDES_LIST: SedeInfo[] = [
     mapUrl: 'https://maps.app.goo.gl/wR2ccySjM5dXHowm7',
     instagramUrl: 'https://www.instagram.com/esgrimacriollabariloche/',
     zone: 'bariloche',
-    coords: { lat: -41.1382, lng: -71.3089 },
+    coordsVerified: true,
+    // Verificado vía enlace oficial del lugar: Salón Bailarás, Morales y Albarracín, Bariloche
+    coords: { lat: -41.1388555, lng: -71.3106422 },
   },
 ];
 

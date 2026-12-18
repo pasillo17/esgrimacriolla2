@@ -75,6 +75,7 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
         let closestSede: typeof SEDES_DATA[0] | null = null;
 
         SEDES_DATA.forEach((sede) => {
+          if (!sede.coords) return;
           const d = getDistance(latitude, longitude, sede.coords.lat, sede.coords.lng);
           if (d < minDistance) {
             minDistance = d;

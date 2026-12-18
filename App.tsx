@@ -4,7 +4,6 @@ import { ChevronLeft } from 'lucide-react';
 import Header, { HeaderView } from './components/Header';
 import Hero from './components/Hero';
 import FeatureCard from './components/FeatureCard';
-import AIHistorian from './components/AIHistorian';
 import RevealOnScroll from './components/RevealOnScroll';
 import ClasesGrid from './components/ClasesGrid';
 import Merch from './components/Merch';
@@ -164,15 +163,6 @@ const App: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
-
-  useEffect(() => {
-    const handleQuotaExceeded = () => setMapsQuotaExceeded(true);
-    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    return () => {
-      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    };
-  }, []);
 
   const syncUrl = useCallback(
     (
@@ -192,9 +182,6 @@ const App: React.FC = () => {
         if (view !== 'novedades') {
           url.searchParams.delete('categoria');
           url.searchParams.delete('q');
-        }
-        if (view !== 'libro-digital') {
-          url.searchParams.delete('admin');
         }
       }
 
@@ -304,23 +291,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-void text-stone-300 selection:bg-gold selection:text-void paper-texture overflow-x-hidden">
-      {mapsQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-[110] shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
-
       <DustParticles />
 
       {/* Scroll Progress Bar */}
@@ -342,8 +312,8 @@ const App: React.FC = () => {
             transition={{ duration: 0.18 }}
             onClick={scrollToTop}
             aria-label="Volver arriba"
-            className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-[60] w-11 h-11 md:w-12 md:h-12 rounded-full bg-gold text-void items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform cursor-pointer ${
-              currentView === 'curso-visteador' ? 'hidden lg:flex' : 'flex'
+            className={`fixed bottom-6 left-6 z-[60] w-12 h-12 rounded-full bg-gold text-void items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform cursor-pointer ${
+              currentView === 'curso-visteador' ? 'hidden lg:flex' : 'hidden md:flex'
             }`}
           >
             <ChevronLeft className="rotate-90" size={22} />
@@ -453,7 +423,7 @@ const App: React.FC = () => {
                           ¿Dónde <span className="text-gold">aprender?</span>
                         </h2>
                         <p className="font-sans text-stone-300 text-base md:text-lg mt-2 max-w-xl">
-                          Entrená en nuestra Sede Central en Buenos Aires, en cualquiera de nuestras {SEDES_LIST.length} sedes activas en Argentina o desde casa.
+                          Entrená en nuestra Sede Central en Congreso (CABA), en cualquiera de nuestras {SEDES_LIST.length} sedes vigentes en AMBA, La Plata y Bariloche, o desde casa.
                         </p>
                       </div>
 
@@ -708,8 +678,6 @@ const App: React.FC = () => {
           isOpen={isPaymentApprovedOpen}
           onClose={handleClosePaymentApproved}
         />
-
-        {currentView !== 'curso-visteador' && <AIHistorian />}
       </div>
     </div>
   );

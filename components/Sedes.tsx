@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import {
   ShieldCheck,
   MessageCircle,
@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import OpcionesDistancia from './OpcionesDistancia';
-import SedesMap from './SedesMap';
+
+const SedesMap = lazy(() => import('./SedesMap'));
 import {
   SEDES_LIST,
   SEDES_LAST_UPDATED,
@@ -38,7 +39,19 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
   const [focusRequestTick, setFocusRequestTick] = useState(0);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
+  const filteredSedes = useMemo(
+    () =>
+      activeZone === 'all'
+        ? SEDES_LIST
+        : SEDES_LIST.filter((sede) => sede.zone === activeZone),
+    [activeZone]
+  );
+
   const handleFocusOnMap = (sedeId: string) => {
+    const target = SEDES_LIST.find((s) => s.id === sedeId);
+    if (target && activeZone !== 'all' && activeZone !== target.zone) {
+      setActiveZone(target.zone);
+    }
     setSelectedSedeId(sedeId);
     setFocusRequestTick((prev) => prev + 1);
     if (mapContainerRef.current) {
@@ -54,7 +67,7 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
       <div className="fixed inset-0 pointer-events-none z-40 bg-grain opacity-5 mix-blend-overlay"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="flex flex-col items-center mb-10 md:mb-12 text-center mx-auto">
+        <div className="flex flex-col items-center mb-8 md:mb-10 text-center mx-auto">
           <button
             type="button"
             onClick={onBack}
@@ -69,7 +82,7 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
           </button>
 
           <p className="text-xs sm:text-sm text-gold uppercase tracking-[0.16em] font-semibold mb-2">
-            7 sedes activas en Argentina · Actualizado {SEDES_LAST_UPDATED}
+            7 sedes vigentes · 5 en AMBA y La Plata · 2 en Bariloche · Actualizado {SEDES_LAST_UPDATED}
           </p>
           <h1
             className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-stone-100 tracking-tight mb-4 text-center w-full"
@@ -78,35 +91,53 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
             Clases de Esgrima Criolla — Sedes y Horarios
           </h1>
           <p className="font-sans text-stone-300 text-base md:text-lg max-w-2xl leading-relaxed">
-            Elegí la sede más cercana en el mapa o en la lista de abajo y reservá tu primera clase directamente por WhatsApp.
+            Elegí tu zona y reservá tu primera clase directamente por WhatsApp.
           </p>
         </div>
 
-        {/* Interactive Google Maps Sedes Map */}
+        {/* Mapa Interactivo Leaflet + OpenStreetMap (sin API key, carga diferida) */}
         <div ref={mapContainerRef} className="scroll-mt-24">
-          <SedesMap
-            sedes={SEDES_LIST}
-            activeZone={activeZone}
-            onZoneChange={setActiveZone}
-            selectedSedeId={selectedSedeId}
-            onSelectSede={setSelectedSedeId}
-            focusRequestTick={focusRequestTick}
-          />
+          <Suspense
+            fallback={
+              <div className="mb-8 md:mb-10 rounded-md border border-gold/30 bg-card-depth overflow-hidden shadow-xl">
+                <div className="px-3.5 sm:px-6 py-3.5 border-b border-gold/20 bg-void/50">
+                  <p className="font-display text-xs sm:text-sm font-semibold text-stone-200">
+                    Cargando las 7 sedes vigentes...
+                  </p>
+                </div>
+                <div className="w-full h-[300px] sm:h-[360px] md:h-[420px] bg-card-depth animate-pulse" />
+              </div>
+            }
+          >
+            <SedesMap
+              sedes={SEDES_LIST}
+              activeZone={activeZone}
+              onZoneChange={setActiveZone}
+              selectedSedeId={selectedSedeId}
+              onSelectSede={setSelectedSedeId}
+              focusRequestTick={focusRequestTick}
+            />
+          </Suspense>
         </div>
 
-        {/* All 7 Active Sedes Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-14 md:mb-16">
-          {SEDES_LIST.map((sede, idx) => {
+        {/* Grilla de Sedes filtrada en simultáneo con el mapa */}
+        <div
+          id="sedes-lista"
+          className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 mb-14 md:mb-16"
+        >
+          {filteredSedes.map((sede, idx) => {
             const isHighlighted = selectedSedeId === sede.id;
             return (
-              <RevealOnScroll key={sede.id} delay={idx * 40}>
-                <article
-                  className={`group relative bg-card-depth border shadow-2xl transition-all duration-300 flex flex-col h-full rounded-md overflow-hidden ${
-                    isHighlighted
-                      ? 'border-gold shadow-[0_0_28px_rgba(212,170,106,0.22)]'
-                      : 'border-gold/15 hover:border-gold/40'
-                  }`}
-                >
+              <article
+                key={sede.id}
+                data-sede-id={sede.id}
+                data-sede-zone={sede.zone}
+                className={`group relative bg-card-depth border shadow-2xl transition-all duration-200 flex flex-col h-full rounded-md overflow-hidden ${
+                  isHighlighted
+                    ? 'border-gold shadow-[0_0_24px_rgba(212,170,106,0.24)]'
+                    : 'border-gold/20 hover:border-gold/45'
+                }`}
+              >
                   <div className="relative h-56 sm:h-64 overflow-hidden bg-card-depth">
                     <img
                       src={sede.image}
@@ -174,7 +205,8 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
                         <button
                           type="button"
                           onClick={() => handleFocusOnMap(sede.id)}
-                          className="w-full min-h-[44px] py-2.5 border border-gold/25 text-stone-200 font-display text-xs font-semibold hover:bg-gold/10 hover:border-gold/55 hover:text-gold transition-colors flex items-center justify-center gap-1.5 rounded-md cursor-pointer"
+                          disabled={!sede.coordsVerified || !sede.coords}
+                          className="w-full min-h-[44px] py-2.5 border border-gold/25 text-stone-200 font-display text-xs font-semibold hover:bg-gold/10 hover:border-gold/55 hover:text-gold disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 rounded-md cursor-pointer"
                         >
                           <MapPin className="w-3.5 h-3.5 shrink-0" />
                           Ver en el mapa
@@ -194,7 +226,6 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
                     </div>
                   </div>
                 </article>
-              </RevealOnScroll>
             );
           })}
         </div>

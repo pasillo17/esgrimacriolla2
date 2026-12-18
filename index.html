@@ -5,7 +5,7 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <title>Academia de Esgrima Criolla | Buenas y Santas — Arte Marcial Argentino</title>
-    <meta name="description" content="El arte marcial argentino. Facón y poncho. Empezá desde cero, presencial en 7 sedes de Argentina u online con el Maestro Jorge Prina." />
+    <meta name="description" content="El arte marcial argentino. Facón y poncho. Empezá desde cero, presencial en 7 sedes de AMBA, La Plata y Bariloche, u online con el Maestro Jorge Prina." />
     <link rel="canonical" href="https://esgrimacriolla.com/" />
     <meta name="theme-color" content="#16120E" />
 
@@ -25,7 +25,7 @@
     <meta property="og:site_name" content="Buenas y Santas - Esgrima Criolla" />
     <meta property="og:url" content="https://esgrimacriolla.com/" />
     <meta property="og:title" content="Academia de Esgrima Criolla | Buenas y Santas" />
-    <meta property="og:description" content="El arte marcial argentino. Facón y poncho. Empezá desde cero, presencial en 7 sedes de Argentina u online con el Maestro Jorge Prina." />
+    <meta property="og:description" content="El arte marcial argentino. Facón y poncho. Empezá desde cero, presencial en 7 sedes de AMBA, La Plata y Bariloche, u online con el Maestro Jorge Prina." />
     <meta property="og:image" content="https://esgrimacriolla.com/logo.png" />
 
     <!-- Twitter Card -->
@@ -1046,6 +1046,33 @@
         }
         .book-view-enter {
             animation: book-view-enter 0.35s ease-out both;
+        }
+        /* Leaflet Sedes Map polish */
+        .sedes-seal-marker {
+            background: transparent;
+            border: none;
+        }
+        .leaflet-popup-content-wrapper {
+            background: #FCF8F2;
+            color: #140E0A;
+            border: 1.5px solid #8B5A2B;
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+        .leaflet-popup-tip {
+            background: #FCF8F2;
+        }
+        .leaflet-popup-content {
+            margin: 12px 14px;
+        }
+        .leaflet-control-zoom a {
+            background-color: #1C130D !important;
+            color: #D4AA6A !important;
+            border-color: rgba(212, 170, 106, 0.35) !important;
+        }
+        .leaflet-control-zoom a:hover {
+            background-color: #2C1E14 !important;
+            color: #FCF8F2 !important;
         }
         /* Accesibilidad global: foco visible en teclado */
         :is(a, button, input, textarea, select, [tabindex]):focus-visible {

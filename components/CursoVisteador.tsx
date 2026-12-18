@@ -73,7 +73,7 @@ export const COURSE_CONFIG = {
   metricasConfianza: [
     { valor: '+1000', etiqueta: 'Alumnos formados' },
     { valor: '+12', etiqueta: 'Países entrenando' },
-    { valor: '8', etiqueta: 'Sedes en Argentina' },
+    { valor: '7', etiqueta: 'Sedes en Argentina' },
     { valor: '100%', etiqueta: 'Acceso de por vida' },
   ],
 
@@ -84,13 +84,13 @@ export const COURSE_CONFIG = {
   maestroFoto: 'https://i.imgur.com/pTL2uLq.png',
   maestroLineas: [
     'Maestro fundador de la Academia de Esgrima Criolla, con más de 20 años dedicados al rescate, la investigación y la enseñanza del combate gaucho.',
-    'Dirige 8 sedes presenciales en Argentina y forma alumnos e instructores que mantienen viva la esgrima criolla dentro y fuera del país.',
+    'Dirige 7 sedes presenciales en Argentina y forma alumnos e instructores que mantienen viva la esgrima criolla dentro y fuera del país.',
     'Impulsor de los Juegos Gauchos y referente histórico en la difusión del manejo real del facón, el poncho y las destrezas criollas.',
   ],
   maestroCredenciales: [
     'Academia de Esgrima Criolla',
     'Más de 20 años de trayectoria',
-    '8 Sedes en Argentina',
+    '7 Sedes en Argentina',
     'Juegos Gauchos',
     'Facón y Poncho',
   ],
@@ -611,7 +611,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 className="cv-hero-stagger cv-reading-text cv-dark-muted text-sm text-[#A1A7B5] mt-5 max-w-xl leading-relaxed"
                 style={{ animationDelay: '710ms' }}
               >
-                Por <strong className="text-[#F5F6F8] font-semibold">Maestro Jorge Prina</strong>, fundador de la Academia de Esgrima Criolla · Más de 20 años de trayectoria · 8 sedes en Argentina.
+                Por <strong className="text-[#F5F6F8] font-semibold">Maestro Jorge Prina</strong>, fundador de la Academia de Esgrima Criolla · Más de 20 años de trayectoria · 7 sedes en Argentina.
               </p>
             </div>
 

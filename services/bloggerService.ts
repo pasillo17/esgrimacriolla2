@@ -1,7 +1,9 @@
 export interface BlogPost {
   id: string;
+  slug: string;
   title: string;
   publishedDate: string;
+  publishedIso?: string;
   category: string;
   tags: string[];
   summary: string;
@@ -19,66 +21,96 @@ const FALLBACK_IMAGES = [
   'https://i.imgur.com/d8AbAg9.jpeg',
   'https://i.imgur.com/0xAYDbQ.jpeg',
   'https://i.imgur.com/02WkVzL.jpeg',
-  'https://i.imgur.com/lglJcJo.jpeg'
+  'https://i.imgur.com/lglJcJo.jpeg',
 ];
 
+export function slugifyTitle(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 72) || 'articulo';
+}
+
+function sanitizeAuthor(rawAuthor?: string): string {
+  const cleaned = (rawAuthor || '').trim();
+  if (
+    !cleaned ||
+    cleaned.toLowerCase() === 'unknown' ||
+    cleaned.toLowerCase() === 'desconocido' ||
+    cleaned.toLowerCase() === 'anonymous' ||
+    cleaned.toLowerCase() === 'anónimo' ||
+    cleaned.toLowerCase() === 'admin'
+  ) {
+    return 'Maestro Jorge Prina';
+  }
+  return cleaned;
+}
+
 /**
- * Fallback articles used only while the live feed is loading or if offline.
+ * Fallback articles used while the live feed is loading or if offline.
  */
 export const CURATED_BLOG_POSTS: BlogPost[] = [
   {
     id: 'facon-geometria-guardia-criolla',
+    slug: 'el-facon-prolongacion-mano-gaucho-geometria-guardia',
     title: 'El Facón: Prolongación de la Mano del Gaucho y Geometría de la Guardia',
-    publishedDate: 'ARCHIVO HISTÓRICO',
+    publishedDate: 'Archivo Histórico',
     category: 'Armas Gauchas',
     tags: ['Facón', 'Guardia Criolla', 'Oplotecología'],
     summary:
       'Estudio técnico e histórico sobre el facón rioplatense: tipología de hojas, gavilanes en "S" o en "U", empuñadura tradicional y equilibrio en el duelo criollo.',
     coverImage: 'https://i.imgur.com/s65N47d.jpeg',
-    readingTimeMinutes: 5,
-    originalUrl: 'https://esgrimacriolla.blogspot.com/?zx=ce8a900e74a110d',
-    author: 'Jorge Prina',
+    readingTimeMinutes: 3,
+    originalUrl: 'https://esgrimacriolla.blogspot.com/',
+    author: 'Maestro Jorge Prina',
     contentHtml: `
       <p>Para el hombre de nuestras llanuras entre los siglos XVIII y XIX, el facón jamás fue un simple objeto accesorio: era herramienta de trabajo cotidiano, cubierto en el fogón y, llegado el momento de defender la vida o el honor, la prolongación natural de su propio brazo.</p>
       <p>A diferencia de los cuchillos meramente utilitarios como el verijero, el facón de combate presenta una hoja de dimensiones generosas —habitualmente entre los treinta y cuarenta y cinco centímetros, y aún más en el temido caronero— acompañada por una guarda o gavilán en forma de "S" o de "U" cuya función marcial es decisiva: detener el deslizamiento del hierro adversario y permitir el control de la hoja contraria en el cruce.</p>
       <h3>La Empuñadura y el Filo hacia Arriba</h3>
       <p>En la escuela tradicional rioplatense, el facón se empuña con firmeza pero sin rigidez muerta, permitiendo el juego de muñeca para el hachazo, el revés y la estocada. El uso frecuente del filo orientado hacia arriba o en diagonal responde a la biomecánica del quite y a la necesidad de abrir la guardia del oponente desde abajo hacia arriba.</p>
-    `
+    `,
   },
   {
     id: 'arte-del-visteo-tizon-duelo-criollo',
+    slug: 'el-arte-del-visteo-tizon-entrenamiento-reflejos',
     title: 'El Arte del Visteo: Tizón, Compadreada y Entrenamiento de Reflejos en la Llanura',
-    publishedDate: 'ARCHIVO HISTÓRICO',
+    publishedDate: 'Archivo Histórico',
     category: 'Visteo y Técnica',
     tags: ['Visteo', 'Duelo Criollo', 'Entrenamiento'],
     summary:
       'La tradición del visteo con tizón tiznado, caña o dedo tiznado con hollín de pava como método autóctono de velocidad, vista y distancia.',
     coverImage: 'https://i.imgur.com/0xAYDbQ.jpeg',
-    readingTimeMinutes: 4,
-    originalUrl: 'https://esgrimacriolla.blogspot.com/?zx=ce8a900e74a110d',
-    author: 'Jorge Prina',
+    readingTimeMinutes: 2,
+    originalUrl: 'https://esgrimacriolla.blogspot.com/',
+    author: 'Maestro Jorge Prina',
     contentHtml: `
       <p>Vistear consistía en combatir de manera simulada empleando una vara, una caña, un hueso, el cabo del rebenque o incluso un palo quemado en el fogón —el célebre tizón— o el dedo pasado por el hollín de la pava o la grasa del asado. Cada toque certero dejaba una marca negra e inapelable sobre la ropa o el cuerpo del compañero.</p>
       <p>El visteo cumplía tres funciones esenciales en la cultura de campaña: era un juego de camaradería alrededor del fogón, un método de adiestramiento marcial sumamente exigente para educar el ojo y los desplazamientos, y en ocasiones una forma caballeresca de dirimir supremacías sin derramar sangre.</p>
-    `
+    `,
   },
   {
     id: 'el-poncho-escudo-textil-mano-izquierda',
+    slug: 'el-poncho-en-el-duelo-escudo-textil-mano-izquierda',
     title: 'El Poncho en el Duelo: Escudo Textil, Cortina de Engaño y Arma de Mano Izquierda',
-    publishedDate: 'ARCHIVO HISTÓRICO',
+    publishedDate: 'Archivo Histórico',
     category: 'Visteo y Técnica',
     tags: ['Poncho', 'Armas Dobles', 'Defensa'],
     summary:
       'El poncho arrollado al antebrazo izquierdo no solo ataja cortes y estocadas: funciona como cortina visual, plomada de golpeo y trampa para envolver el hierro contrario.',
     coverImage: 'https://i.imgur.com/tQQRD6x.jpeg',
-    readingTimeMinutes: 5,
-    originalUrl: 'https://esgrimacriolla.blogspot.com/?zx=ce8a900e74a110d',
-    author: 'Jorge Prina',
+    readingTimeMinutes: 2,
+    originalUrl: 'https://esgrimacriolla.blogspot.com/',
+    author: 'Maestro Jorge Prina',
     contentHtml: `
       <p>En la tradición hispanoamericana y muy especialmente en la llanura pampeana y el litoral, el combate con facón rara vez era un duelo de una sola mano. La mano izquierda, adelantada en la guardia clásica, empuñaba el poncho arrollado con una maestría que asombró a viajeros y cronistas extranjeros durante todo el siglo XIX.</p>
       <p>Al envolver el poncho de lana gruesa alrededor del antebrazo izquierdo dejando caer un faldón o fleco medido, el visteador obtenía un escudo flexible capaz de absorber hachazos y desviar estocadas.</p>
-    `
-  }
+    `,
+  },
 ];
 
 function inferCategory(labels: string[], title: string): string {
@@ -121,10 +153,11 @@ function inferCategory(labels: string[], title: string): string {
 function sanitizeBloggerHtml(rawHtml: string): {
   cleanHtml: string;
   plainSummary: string;
+  fullWordCount: number;
   firstImage: string | null;
 } {
   if (typeof window === 'undefined' || !rawHtml) {
-    return { cleanHtml: rawHtml, plainSummary: '', firstImage: null };
+    return { cleanHtml: rawHtml, plainSummary: '', fullWordCount: 0, firstImage: null };
   }
 
   const parser = new DOMParser();
@@ -147,8 +180,10 @@ function sanitizeBloggerHtml(rawHtml: string): {
     img.removeAttribute('width');
     img.removeAttribute('height');
     img.setAttribute('referrerpolicy', 'no-referrer');
+    img.setAttribute('loading', 'lazy');
+    img.setAttribute('decoding', 'async');
     img.className =
-      'my-6 mx-auto max-h-[480px] w-auto object-contain border border-gold/20 p-1.5 bg-void/80 shadow-xl rounded-sm';
+      'my-6 mx-auto max-h-[480px] w-auto object-contain border border-gold/20 p-1.5 bg-card-depth shadow-xl rounded-sm';
   });
 
   const allElements = doc.body.querySelectorAll('*');
@@ -166,23 +201,25 @@ function sanitizeBloggerHtml(rawHtml: string): {
   });
 
   const textContent = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+  const fullWordCount = textContent ? textContent.split(/\s+/).filter(Boolean).length : 0;
   const plainSummary =
     textContent.length > 210 ? `${textContent.slice(0, 207).trim()}...` : textContent;
 
   return {
     cleanHtml: doc.body.innerHTML,
     plainSummary,
-    firstImage
+    fullWordCount,
+    firstImage,
   };
 }
 
 function formatSpanishDate(isoString?: string): string {
-  if (!isoString) return 'ARCHIVO HISTÓRICO';
+  if (!isoString) return 'Archivo Histórico';
   const date = new Date(isoString);
-  if (isNaN(date.getTime())) return 'ARCHIVO HISTÓRICO';
+  if (isNaN(date.getTime())) return 'Archivo Histórico';
   const months = [
-    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
-    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+    'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+    'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
   ];
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
 }
@@ -240,7 +277,8 @@ function fetchBloggerBatch(startIndex: number, maxResults = 150): Promise<{
       cleanup();
 
       const entries = data?.feed?.entry || [];
-      const totalResults = parseInt(data?.feed?.openSearch$totalResults?.$t || '0', 10) || entries.length;
+      const totalResults =
+        parseInt(data?.feed?.openSearch$totalResults?.$t || '0', 10) || entries.length;
       resolve({ entries, totalResults });
     };
 
@@ -280,7 +318,6 @@ export async function fetchBloggerPosts(): Promise<{
     let allEntries: RawBloggerEntry[] = [...firstBatch.entries];
     const total = firstBatch.totalResults;
 
-    // If the blog has more than 150 posts, fetch the remaining pages automatically
     let nextStart = allEntries.length + 1;
     while (nextStart <= total && nextStart <= 450) {
       const nextBatch = await fetchBloggerBatch(nextStart, 150);
@@ -289,11 +326,17 @@ export async function fetchBloggerPosts(): Promise<{
       nextStart += nextBatch.entries.length;
     }
 
+    const usedSlugs: Record<string, number> = {};
+
     const livePosts: BlogPost[] = allEntries.map((entry, idx) => {
-      const rawTitle =
-        entry.title?.$t?.trim() || `Publicación N° ${idx + 1}`;
+      const rawTitle = entry.title?.$t?.trim() || `Publicación N° ${idx + 1}`;
       const rawHtml = entry.content?.$t || entry.summary?.$t || '';
-      const { cleanHtml, plainSummary, firstImage } = sanitizeBloggerHtml(rawHtml);
+      const { cleanHtml, plainSummary, fullWordCount, firstImage } = sanitizeBloggerHtml(rawHtml);
+
+      const baseSlug = slugifyTitle(rawTitle);
+      const count = usedSlugs[baseSlug] || 0;
+      usedSlugs[baseSlug] = count + 1;
+      const uniqueSlug = count === 0 ? baseSlug : `${baseSlug}-${count + 1}`;
 
       const labels = (entry.category || [])
         .map((c) => c.term || '')
@@ -301,7 +344,7 @@ export async function fetchBloggerPosts(): Promise<{
 
       const alternateLink =
         (entry.link || []).find((l) => l.rel === 'alternate')?.href ||
-        'https://esgrimacriolla.blogspot.com/?zx=ce8a900e74a110d';
+        'https://esgrimacriolla.blogspot.com/';
 
       const thumbUrl = entry.media$thumbnail?.url
         ? entry.media$thumbnail.url.replace(/\/s\d+(-c)?\//, '/s1200/')
@@ -310,27 +353,29 @@ export async function fetchBloggerPosts(): Promise<{
       const coverImage =
         firstImage || thumbUrl || FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
 
-      const wordCount = plainSummary.split(/\s+/).length * 3;
+      // Realistic full-text reading speed (~200 words/min)
       const readingTimeMinutes = Math.max(
-        2,
-        Math.min(15, Math.round(wordCount / 140) || 4)
+        1,
+        Math.min(20, Math.ceil(fullWordCount / 200) || 1)
       );
 
       return {
         id: entry.id?.$t || `blogger-post-${idx}`,
+        slug: uniqueSlug,
         title: rawTitle,
         publishedDate: formatSpanishDate(entry.published?.$t),
+        publishedIso: entry.published?.$t,
         category: inferCategory(labels, rawTitle),
         tags: labels.length > 0 ? labels : ['Esgrima Criolla'],
         summary:
           plainSummary ||
-          'Artículo publicado en el blog oficial de Esgrima Criolla.',
+          'Artículo publicado en el archivo oficial de Esgrima Criolla.',
         contentHtml: cleanHtml || `<p>${plainSummary}</p>`,
         coverImage,
         readingTimeMinutes,
         originalUrl: alternateLink,
-        author: entry.author?.[0]?.name?.$t || 'Jorge Prina',
-        isLiveFromBlogger: true
+        author: sanitizeAuthor(entry.author?.[0]?.name?.$t),
+        isLiveFromBlogger: true,
       };
     });
 

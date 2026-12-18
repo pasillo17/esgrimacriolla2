@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft } from 'lucide-react';
-import Header from './components/Header';
+import Header, { HeaderView } from './components/Header';
 import Hero from './components/Hero';
 import FeatureCard from './components/FeatureCard';
 import AIHistorian from './components/AIHistorian';
@@ -17,161 +17,247 @@ import LibroDigital, { preloadBookCovers } from './components/LibroDigital';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
 import { FEATURES } from './constants';
+import {
+  OFFICIAL_INSTAGRAM_URL,
+  SEDE_CENTRAL,
+  SEDES_LIST,
+  buildSedeWhatsapp,
+} from './data/sedesData';
+import { applyRouteSeo } from './services/seoService';
 
-type AppView = 'home' | 'merch' | 'sedes' | 'academia-online' | 'novedades' | 'curso-visteador' | 'stream' | 'libro-digital';
+type AppView = HeaderView;
+
+interface ParsedRoute {
+  view: AppView;
+  blogSlug: string | null;
+  isPagoAprobado: boolean;
+}
+
+const KNOWN_ROUTE_REGEX =
+  /\/(?:sedes|aprende-online|de-cero-a-visteador|esgrima-criolla-stream|biblioteca(?:\/[^/?#]+)?|tienda|libros|libro-digital)(?:\/index\.html)?\/?$/i;
 
 const getBasePath = (pathname: string) =>
   pathname
-    .replace(/\/(?:esgrima-criolla-stream|de-cero-a-visteador|libro-digital|libros)(?:\/index\.html)?\/?$/i, '')
+    .replace(KNOWN_ROUTE_REGEX, '')
     .replace(/\/index\.html$/i, '')
     .replace(/\/+$/, '');
 
-const getInitialUrlParams = () => {
+const VIEW_TO_PATH: Record<AppView, string> = {
+  home: '/',
+  sedes: '/sedes',
+  'academia-online': '/aprende-online',
+  'curso-visteador': '/de-cero-a-visteador',
+  stream: '/esgrima-criolla-stream',
+  novedades: '/biblioteca',
+  merch: '/tienda',
+  'libro-digital': '/libros',
+};
+
+const parseRouteFromLocation = (): ParsedRoute => {
   if (typeof window === 'undefined') {
-    return { isPagoAprobado: false, isCursoVisteador: false, isStream: false, isLibro: false };
+    return { view: 'home', blogSlug: null, isPagoAprobado: false };
   }
+
+  const pathname = window.location.pathname;
   const params = new URLSearchParams(window.location.search);
   const seccion = (params.get('seccion') || '').toLowerCase();
-  const isStreamPath = /\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i.test(window.location.pathname);
-  const isCursoPath = /\/de-cero-a-visteador(?:\/index\.html)?\/?$/i.test(window.location.pathname);
-  const isLibroPath = /\/(?:libro-digital|libros)(?:\/index\.html)?\/?$/i.test(window.location.pathname);
-  return {
-    isPagoAprobado: params.get('pago') === 'aprobado',
-    isCursoVisteador: isCursoPath || params.get('curso') === 'de-cero-a-visteador',
-    isLibro:
-      isLibroPath ||
-      params.get('libro') === 'esgrima-criolla' ||
-      params.get('libro') === 'baston-bonafont' ||
-      seccion === 'libro-digital' ||
-      seccion === 'libros',
-    isStream:
-      isStreamPath ||
-      seccion === 'stream' ||
-      seccion === 'esgrima-criolla-stream',
-  };
+  const isPagoAprobado = params.get('pago') === 'aprobado';
+
+  if (
+    isPagoAprobado ||
+    /\/de-cero-a-visteador(?:\/index\.html)?\/?$/i.test(pathname) ||
+    params.get('curso') === 'de-cero-a-visteador' ||
+    seccion === 'de-cero-a-visteador'
+  ) {
+    return { view: 'curso-visteador', blogSlug: null, isPagoAprobado };
+  }
+
+  if (
+    /\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i.test(pathname) ||
+    seccion === 'stream' ||
+    seccion === 'esgrima-criolla-stream'
+  ) {
+    return { view: 'stream', blogSlug: null, isPagoAprobado: false };
+  }
+
+  if (
+    /\/(?:libros|libro-digital)(?:\/index\.html)?\/?$/i.test(pathname) ||
+    params.get('libro') === 'esgrima-criolla' ||
+    params.get('libro') === 'baston-bonafont' ||
+    seccion === 'libro-digital' ||
+    seccion === 'libros'
+  ) {
+    return { view: 'libro-digital', blogSlug: null, isPagoAprobado: false };
+  }
+
+  if (/\/sedes(?:\/index\.html)?\/?$/i.test(pathname) || seccion === 'sedes') {
+    return { view: 'sedes', blogSlug: null, isPagoAprobado: false };
+  }
+
+  if (
+    /\/aprende-online(?:\/index\.html)?\/?$/i.test(pathname) ||
+    seccion === 'aprende-online'
+  ) {
+    return { view: 'academia-online', blogSlug: null, isPagoAprobado: false };
+  }
+
+  if (/\/tienda(?:\/index\.html)?\/?$/i.test(pathname) || seccion === 'tienda') {
+    return { view: 'merch', blogSlug: null, isPagoAprobado: false };
+  }
+
+  const blogSlugMatch = pathname.match(/\/biblioteca\/([^/?#]+?)(?:\/index\.html)?\/?$/i);
+  if (blogSlugMatch && blogSlugMatch[1] && blogSlugMatch[1].toLowerCase() !== 'index.html') {
+    return {
+      view: 'novedades',
+      blogSlug: decodeURIComponent(blogSlugMatch[1]),
+      isPagoAprobado: false,
+    };
+  }
+
+  if (
+    /\/biblioteca(?:\/index\.html)?\/?$/i.test(pathname) ||
+    seccion === 'biblioteca'
+  ) {
+    return {
+      view: 'novedades',
+      blogSlug: params.get('articulo') || null,
+      isPagoAprobado: false,
+    };
+  }
+
+  return { view: 'home', blogSlug: null, isPagoAprobado: false };
 };
 
 const DustParticles: React.FC = () => {
   return (
-    <div className="dust-container hidden md:block">
-      {[...Array(24)].map((_, i) => (
+    <div className="dust-container hidden md:block" aria-hidden="true">
+      {[...Array(18)].map((_, i) => (
         <div
           key={i}
           className="dust-particle"
-          style={{
-            left: `${Math.random() * 100}%`,
-            width: `${Math.random() * 3 + 1}px`,
-            height: `${Math.random() * 3 + 1}px`,
-            background: `rgba(212, 170, 106, ${Math.random() * 0.2 + 0.15})`,
-            '--duration': `${Math.random() * 15 + 10}s`,
-            '--drift': `${Math.random() * 100 - 50}px`,
-            animationDelay: `${Math.random() * 10}s`,
-          } as React.CSSProperties}
+          style={
+            {
+              left: `${(i * 37) % 100}%`,
+              width: `${(i % 3) + 1}px`,
+              height: `${(i % 3) + 1}px`,
+              background: `rgba(212, 170, 106, ${0.16 + (i % 4) * 0.04})`,
+              '--duration': `${12 + (i % 10)}s`,
+              '--drift': `${((i % 5) - 2) * 24}px`,
+              animationDelay: `${i % 8}s`,
+            } as React.CSSProperties
+          }
         />
       ))}
     </div>
   );
 };
 
-const CustomCursor: React.FC = () => {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-
-  React.useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-    };
-    const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.closest('button') || target.closest('a')) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
-      }
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseover', handleMouseOver);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseover', handleMouseOver);
-    };
-  }, []);
-
-  return (
-    <motion.div
-      className="fixed top-0 left-0 w-6 h-6 border border-gold/50 rounded-full pointer-events-none z-[9999] hidden md:block"
-      animate={{
-        x: position.x - 12,
-        y: position.y - 12,
-        scale: isHovering ? 1.5 : 1,
-        backgroundColor: isHovering ? 'rgba(212, 170, 106, 0.12)' : 'transparent',
-      }}
-      transition={{ type: 'spring', damping: 20, stiffness: 250, mass: 0.5 }}
-    />
-  );
-};
-
 const App: React.FC = () => {
-  const initialUrl = getInitialUrlParams();
-  const [isLoadingApp, setIsLoadingApp] = useState(
-    !(initialUrl.isPagoAprobado || initialUrl.isCursoVisteador || initialUrl.isStream || initialUrl.isLibro)
+  const initialRoute = parseRouteFromLocation();
+  const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
+  const [selectedBlogSlug, setSelectedBlogSlug] = useState<string | null>(
+    initialRoute.blogSlug
   );
-  const [currentView, setCurrentView] = useState<AppView>(
-    initialUrl.isPagoAprobado || initialUrl.isCursoVisteador
-      ? 'curso-visteador'
-      : initialUrl.isLibro
-        ? 'libro-digital'
-        : initialUrl.isStream
-          ? 'stream'
-          : 'home'
+  const [isPaymentApprovedOpen, setIsPaymentApprovedOpen] = useState(
+    initialRoute.isPagoAprobado
   );
-  const [isPaymentApprovedOpen, setIsPaymentApprovedOpen] = useState(initialUrl.isPagoAprobado);
-  const [selectedBlogPostId, setSelectedBlogPostId] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
-  const navigateToView = (view: AppView) => {
-    setCurrentView(view);
-    if (typeof window !== 'undefined') {
+  useEffect(() => {
+    const handleQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+    };
+  }, []);
+
+  const syncUrl = useCallback(
+    (
+      view: AppView,
+      options?: { slug?: string | null; replace?: boolean; preserveParams?: boolean }
+    ) => {
+      if (typeof window === 'undefined') return;
       const url = new URL(window.location.href);
       const basePath = getBasePath(url.pathname);
-      url.searchParams.delete('curso');
-      url.searchParams.delete('seccion');
-      url.searchParams.delete('libro');
-      if (view === 'curso-visteador') {
-        url.pathname = `${basePath}/de-cero-a-visteador`;
-      } else if (view === 'libro-digital') {
-        url.pathname = `${basePath}/libro-digital`;
-      } else if (view === 'stream') {
-        url.pathname = `${basePath}/esgrima-criolla-stream`;
-      } else {
-        url.pathname = basePath || '/';
-      }
-      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
-      window.history.replaceState({}, '', nextUrl);
-    }
-  };
 
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    const basePath = getBasePath(url.pathname);
-    if (initialUrl.isStream) {
-      url.pathname = `${basePath}/esgrima-criolla-stream`;
-      url.searchParams.delete('seccion');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    } else if (initialUrl.isCursoVisteador || initialUrl.isPagoAprobado) {
-      url.pathname = `${basePath}/de-cero-a-visteador`;
       url.searchParams.delete('curso');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    } else if (initialUrl.isLibro) {
-      url.pathname = `${basePath}/libro-digital`;
-      url.searchParams.delete('libro');
       url.searchParams.delete('seccion');
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    }
+      url.searchParams.delete('libro');
+      url.searchParams.delete('articulo');
+
+      if (!options?.preserveParams) {
+        if (view !== 'novedades') {
+          url.searchParams.delete('categoria');
+          url.searchParams.delete('q');
+        }
+        if (view !== 'libro-digital') {
+          url.searchParams.delete('admin');
+        }
+      }
+
+      const routeSegment = VIEW_TO_PATH[view];
+      const nextPath =
+        view === 'novedades' && options?.slug
+          ? `${basePath}/biblioteca/${encodeURIComponent(options.slug)}`
+          : routeSegment === '/'
+            ? basePath || '/'
+            : `${basePath}${routeSegment}`;
+
+      const nextUrl = `${nextPath}${url.search}${url.hash}`;
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl === currentFull) return;
+
+      if (options?.replace) {
+        window.history.replaceState({ view, slug: options.slug || null }, '', nextUrl);
+      } else {
+        window.history.pushState({ view, slug: options?.slug || null }, '', nextUrl);
+      }
+    },
+    []
+  );
+
+  const navigateToView = useCallback(
+    (view: AppView, slug: string | null = null) => {
+      setCurrentView(view);
+      setSelectedBlogSlug(view === 'novedades' ? slug : null);
+      syncUrl(view, { slug, replace: false });
+    },
+    [syncUrl]
+  );
+
+  // Normalize initial URL cleanly (e.g., /libro-digital or ?seccion=... → canonical path)
+  useEffect(() => {
+    syncUrl(initialRoute.view, {
+      slug: initialRoute.blogSlug,
+      replace: true,
+      preserveParams: true,
+    });
   }, []);
+
+  // Support browser Back / Forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = parseRouteFromLocation();
+      setCurrentView(next.view);
+      setSelectedBlogSlug(next.blogSlug);
+      setIsPaymentApprovedOpen(next.isPagoAprobado);
+      setIsMenuOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Apply dynamic per-route SEO metadata & JSON-LD
+  useEffect(() => {
+    if (currentView === 'novedades' && selectedBlogSlug) {
+      // Article-level SEO is handled inside BibliotecaBlog once post resolves
+      return;
+    }
+    applyRouteSeo(currentView);
+  }, [currentView, selectedBlogSlug]);
 
   const handleClosePaymentApproved = () => {
     setIsPaymentApprovedOpen(false);
@@ -183,29 +269,22 @@ const App: React.FC = () => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentView]);
 
-  React.useEffect(() => {
-    const loadTimer = isLoadingApp ? setTimeout(() => setIsLoadingApp(false), 1800) : null;
-
+  useEffect(() => {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
       setScrollProgress(progress);
       setShowScrollTop(window.scrollY > 500);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (loadTimer) clearTimeout(loadTimer);
-    };
-  }, [isLoadingApp]);
-
-  React.useEffect(() => {
-    if (isLoadingApp) return;
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -217,7 +296,7 @@ const App: React.FC = () => {
     }
     const timer = window.setTimeout(() => preloadBookCovers(), 900);
     return () => window.clearTimeout(timer);
-  }, [isLoadingApp]);
+  }, []);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -225,77 +304,45 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-void text-stone-300 selection:bg-gold selection:text-void paper-texture overflow-x-hidden">
-      <AnimatePresence>
-        {isLoadingApp && (
-          <motion.div
-            key="loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1 }}
-            className="fixed inset-0 z-[1000] bg-void flex flex-col items-center justify-center overflow-hidden"
-          >
-            <div className="relative z-10">
-              <motion.img
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{
-                  scale: 1,
-                  opacity: 1,
-                  filter: [
-                    'drop-shadow(0 0 10px rgba(212, 170, 106, 0.2))',
-                    'drop-shadow(0 0 30px rgba(212, 170, 106, 0.5))',
-                    'drop-shadow(0 0 10px rgba(212, 170, 106, 0.2))'
-                  ]
-                }}
-                transition={{ duration: 1.5 }}
-                src="https://i.imgur.com/cbCrHDB.png"
-                alt="Logo Loading"
-                referrerPolicy="no-referrer"
-                className="w-32 h-32 md:w-44 md:h-44"
-              />
-            </div>
+      {mapsQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-[110] shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
 
-            <div className="relative z-10 mt-10 flex flex-col items-center">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: 160 }}
-                transition={{ duration: 1.2, delay: 0.2 }}
-                className="h-[1px] bg-gradient-to-r from-transparent via-gold to-transparent"
-              />
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 0.7, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.8 }}
-                className="mt-4 font-display text-xs tracking-[0.5em] text-gold uppercase font-bold"
-              >
-                Esgrima Criolla
-              </motion.p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <CustomCursor />
       <DustParticles />
 
       {/* Scroll Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-[2px] z-[100] pointer-events-none">
-        <motion.div
-          className="h-full bg-gold shadow-[0_0_10px_rgba(212,170,106,0.8)]"
+        <div
+          className="h-full bg-gold shadow-[0_0_10px_rgba(212,170,106,0.8)] transition-[width] duration-75"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      {/* Scroll To Top Button (Non-colliding on mobile, hidden on course mobile where bottom CTA sits) */}
+      {/* Scroll To Top Button */}
       <AnimatePresence>
         {showScrollTop && (
           <motion.button
             type="button"
-            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+            initial={{ opacity: 0, scale: 0.7, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.5, y: 20 }}
+            exit={{ opacity: 0, scale: 0.7, y: 12 }}
+            transition={{ duration: 0.18 }}
             onClick={scrollToTop}
             aria-label="Volver arriba"
-            className={`fixed bottom-20 left-3 sm:bottom-6 sm:left-6 z-[60] w-11 h-11 md:w-12 md:h-12 rounded-full bg-gold text-void items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-transform shine-effect cursor-pointer ${
+            className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-[60] w-11 h-11 md:w-12 md:h-12 rounded-full bg-gold text-void items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform cursor-pointer ${
               currentView === 'curso-visteador' ? 'hidden lg:flex' : 'flex'
             }`}
           >
@@ -312,12 +359,9 @@ const App: React.FC = () => {
 
       {currentView !== 'curso-visteador' && (
         <Header
-          currentView={currentView === 'libro-digital' ? 'home' : currentView}
+          currentView={currentView}
           onNavigate={(view) => {
-            if (view === 'novedades') {
-              setSelectedBlogPostId(null);
-            }
-            navigateToView(view);
+            navigateToView(view, null);
             setIsMenuOpen(false);
           }}
           isMenuOpen={isMenuOpen}
@@ -325,7 +369,7 @@ const App: React.FC = () => {
         />
       )}
 
-      <div className={`transition-opacity duration-300 ${isMenuOpen ? 'opacity-10 pointer-events-none blur-sm' : 'opacity-100'}`}>
+      <div className={`transition-opacity duration-200 ${isMenuOpen ? 'opacity-10 pointer-events-none blur-sm' : 'opacity-100'}`}>
         {currentView === 'home' ? (
           <>
             <main className="relative z-20">
@@ -349,7 +393,7 @@ const App: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
                     {FEATURES.map((feature, idx) => (
-                      <RevealOnScroll key={feature.id} delay={idx * 120} direction={idx % 2 === 0 ? 'left' : 'right'}>
+                      <RevealOnScroll key={feature.id} delay={idx * 100} direction={idx % 2 === 0 ? 'left' : 'right'}>
                         <FeatureCard feature={feature} />
                       </RevealOnScroll>
                     ))}
@@ -396,21 +440,20 @@ const App: React.FC = () => {
                 </div>
               </section>
 
-              {/* DÓNDE APRENDER — NUEVA INTERFAZ EDITORIAL */}
+              {/* DÓNDE APRENDER — SINCRONIZADO CON LISTA CANÓNICA DE 7 SEDES */}
               <section id="donde-aprender" className="py-16 md:py-28 bg-gradient-to-b from-void to-card-depth relative overflow-hidden border-t border-gold/10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                  <RevealOnScroll delay={100} direction="up">
-                    {/* Cabecera asimétrica limpia */}
+                  <RevealOnScroll delay={80} direction="up">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-12">
                       <div>
                         <p className="text-xs sm:text-sm text-gold uppercase tracking-[0.16em] font-semibold mb-2">
-                          Entrenamiento Presencial y Online
+                          Entrenamiento Presencial ({SEDES_LIST.length} sedes) y Online
                         </p>
                         <h2 className="font-display text-3xl sm:text-5xl font-bold text-stone-100 tracking-tight">
                           ¿Dónde <span className="text-gold">aprender?</span>
                         </h2>
                         <p className="font-sans text-stone-300 text-base md:text-lg mt-2 max-w-xl">
-                          Entrená en nuestra Sede Central en Buenos Aires, en cualquiera de nuestras sedes del país o desde casa.
+                          Entrená en nuestra Sede Central en Buenos Aires, en cualquiera de nuestras {SEDES_LIST.length} sedes activas en Argentina o desde casa.
                         </p>
                       </div>
 
@@ -420,19 +463,21 @@ const App: React.FC = () => {
                         onClick={() => navigateToView('sedes')}
                         className="self-start md:self-auto min-h-[48px] px-6 py-3 border border-gold/45 text-gold hover:bg-gold hover:text-void font-display font-semibold text-sm rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
                       >
-                        <span>Ver todas las sedes</span>
-                        <span className="material-icons-outlined text-base">east</span>
+                        <span>Ver las {SEDES_LIST.length} sedes y mapa</span>
+                        <span className="material-icons-outlined text-base" aria-hidden="true">
+                          east
+                        </span>
                       </button>
                     </div>
 
-                    {/* Split arquitectónico: Video showcase + Panel Sede Central */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
                       {/* Columna Video */}
-                      <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] lg:min-h-[480px] rounded-lg overflow-hidden bg-black border border-gold/20 shadow-2xl pointer-events-none">
+                      <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] lg:min-h-[480px] rounded-lg overflow-hidden bg-card-depth border border-gold/20 shadow-2xl pointer-events-none">
                         <iframe
                           className="absolute inset-0 w-[140%] h-[140%] -left-[20%] -top-[20%] opacity-85"
                           src="https://www.youtube.com/embed/p_MVjDzK4v8?autoplay=1&mute=1&loop=1&playlist=p_MVjDzK4v8&controls=0&modestbranding=1&rel=0&playsinline=1&vq=hd1080&cc_load_policy=0&iv_load_policy=3&disablekb=1"
                           title="Esgrima Criolla Sede Central"
+                          loading="lazy"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
                         ></iframe>
@@ -441,14 +486,14 @@ const App: React.FC = () => {
                         <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
                           <div>
                             <p className="text-xs font-semibold text-gold uppercase tracking-wider mb-1">
-                              Sede Central · Congreso, CABA
+                              {SEDE_CENTRAL.name} · {SEDE_CENTRAL.city}
                             </p>
                             <p className="font-display text-xl sm:text-2xl font-bold text-stone-100">
-                              Montal Gym — Bartolomé Mitre 1851
+                              {SEDE_CENTRAL.address}
                             </p>
                           </div>
                           <span className="text-xs sm:text-sm font-sans text-stone-200 font-medium">
-                            Sábados de 10:00 a 13:00hs
+                            {SEDE_CENTRAL.shortSchedule}
                           </span>
                         </div>
                       </div>
@@ -462,25 +507,26 @@ const App: React.FC = () => {
                                 Buenos Aires
                               </p>
                               <h3 className="font-display text-2xl sm:text-3xl font-bold text-stone-100 tracking-tight">
-                                Sede Central
+                                {SEDE_CENTRAL.name}
                               </h3>
                               <p className="font-sans text-stone-300 text-sm mt-1">
-                                Montal Gym · Bartolomé Mitre 1851
+                                {SEDE_CENTRAL.address}
                               </p>
                             </div>
 
                             <a
-                              href="https://www.google.com/maps/search/?api=1&query=Mitre+1851,+CABA"
+                              href={SEDE_CENTRAL.mapUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="min-h-[40px] px-3 py-2 text-xs font-display font-semibold text-gold border border-gold/35 hover:bg-gold hover:text-void rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                             >
-                              <span className="material-icons-outlined text-sm">map</span>
+                              <span className="material-icons-outlined text-sm" aria-hidden="true">
+                                map
+                              </span>
                               <span>Mapa</span>
                             </a>
                           </div>
 
-                          {/* Horarios limpios sin cajas anidadas */}
                           <div className="divide-y divide-gold/15 my-2">
                             <div className="py-4">
                               <div className="flex items-center justify-between gap-2 mb-1">
@@ -518,19 +564,19 @@ const App: React.FC = () => {
 
                         <div className="pt-6">
                           <a
-                            href="https://api.whatsapp.com/send?phone=5492216246179&text=%C2%A1Buenas%20y%20Santas!%20Quiero%20reservar%20mi%20clase%20en%20Sede%20Central%20(Montal%20Gym)."
+                            href={buildSedeWhatsapp(SEDE_CENTRAL.name, SEDE_CENTRAL.city)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center gap-2.5 w-full min-h-[52px] px-6 py-3.5 bg-gold text-void hover:bg-stone-100 transition-colors font-display text-sm sm:text-base font-bold rounded-md shadow-[0_0_24px_rgba(212,170,106,0.28)]"
                           >
-                            <span className="material-icons-outlined text-lg">chat</span>
-                            <span>Reservar Clase</span>
+                            <span className="material-icons-outlined text-lg" aria-hidden="true">
+                              chat
+                            </span>
+                            <span>Reservar Primera Clase</span>
                           </a>
                         </div>
                       </div>
                     </div>
-
-                    {/* Fin split Sede Central */}
                   </RevealOnScroll>
                 </div>
               </section>
@@ -545,36 +591,64 @@ const App: React.FC = () => {
               <FaqSection />
             </main>
 
-            <footer className="bg-void text-stone-400 py-16 md:py-24 relative z-10 overflow-hidden">
+            <footer className="bg-void text-stone-300 py-16 md:py-24 relative z-10 overflow-hidden">
               <div className="guardapampa-divider absolute top-0 left-0 w-full animate-guardapampa"></div>
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center w-full mt-12 md:mt-16">
                 <RevealOnScroll className="w-full flex flex-col items-center">
-                  <div className="mb-10 flex justify-center w-full">
+                  <div className="mb-8 flex justify-center w-full">
                     <img
                       src="https://i.imgur.com/cbCrHDB.png"
                       referrerPolicy="no-referrer"
-                      className="w-24 h-24 md:w-32 md:h-32 opacity-85 mx-auto"
-                      alt="Footer Logo"
+                      loading="lazy"
+                      decoding="async"
+                      width={112}
+                      height={112}
+                      className="w-24 h-24 md:w-28 md:h-28 opacity-90 mx-auto"
+                      alt="Logo Academia de Esgrima Criolla"
                     />
                   </div>
                   <h2 className="font-display text-2xl md:text-3xl text-stone-100 tracking-tight mb-2 text-center w-full font-bold">
                     Esgrima Criolla
                   </h2>
-                  <p className="font-sans text-sm md:text-base text-stone-300 mb-10 text-center w-full">
-                    Buenas y Santas · Arte Marcial Argentino
+                  <p className="font-sans text-sm md:text-base text-stone-300 mb-8 text-center w-full">
+                    Buenas y Santas · Arte Marcial Argentino · {SEDES_LIST.length} sedes presenciales y Academia Online
                   </p>
 
-                  <div className="flex flex-wrap justify-center gap-6 md:gap-10 mb-12 w-full">
+                  {/* Navegación interna real del sitio */}
+                  <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-8 w-full">
+                    {(
+                      [
+                        { label: 'Sedes y horarios', view: 'sedes' },
+                        { label: 'Aprende Online', view: 'academia-online' },
+                        { label: 'De Cero a Visteador', view: 'curso-visteador' },
+                        { label: 'Libros', view: 'libro-digital' },
+                        { label: 'Biblioteca', view: 'novedades' },
+                        { label: 'Stream', view: 'stream' },
+                        { label: 'Tienda', view: 'merch' },
+                      ] as Array<{ label: string; view: AppView }>
+                    ).map((link) => (
+                      <button
+                        key={link.view}
+                        type="button"
+                        onClick={() => navigateToView(link.view)}
+                        className="hover:text-gold transition-colors text-sm font-display font-semibold cursor-pointer text-stone-200"
+                      >
+                        {link.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Redes oficiales normalizadas */}
+                  <div className="flex flex-wrap justify-center gap-6 md:gap-10 mb-10 w-full pt-6 border-t border-gold/15 max-w-2xl">
                     {[
-                      { name: 'Instagram', url: 'https://www.instagram.com/esgrima_criolla?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==' },
+                      { name: 'Instagram', url: OFFICIAL_INSTAGRAM_URL },
                       { name: 'YouTube', url: 'https://www.youtube.com/c/esgrimacriolla' },
-                      { name: 'TikTok', url: 'https://www.tiktok.com/@esgrimacriolla?is_from_webapp=1&sender_device=pc' },
+                      { name: 'TikTok', url: 'https://www.tiktok.com/@esgrimacriolla' },
                       { name: 'Facebook', url: 'https://www.facebook.com/esgrimacriolla' },
-                      { name: 'Biblioteca', url: 'https://esgrimacriolla.blogspot.com/?zx=ce8a900e74a110d' }
                     ].map((social) => (
                       <a
                         key={social.name}
-                        className="hover:text-gold transition-colors text-sm font-display font-semibold cursor-pointer text-stone-200"
+                        className="hover:text-gold transition-colors text-sm font-display font-semibold cursor-pointer text-stone-300"
                         href={social.url}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -584,7 +658,7 @@ const App: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="text-sm text-stone-300 font-sans text-center space-y-2.5">
+                  <div className="text-sm text-stone-300 font-sans text-center space-y-2">
                     <p className="text-gold font-medium">"La tecnología del arte al servicio del arte del ayer"</p>
                     <p>© 2026 Academia de Esgrima Criolla — Buenas y Santas.</p>
                     <p className="text-stone-400">Fundada sobre principios gauchos</p>
@@ -619,7 +693,13 @@ const App: React.FC = () => {
         ) : (
           <BibliotecaBlog
             onBack={() => navigateToView('home')}
-            initialPostId={selectedBlogPostId}
+            initialSlug={selectedBlogSlug}
+            onSelectSlug={(slug) => {
+              setSelectedBlogSlug(slug);
+              syncUrl('novedades', { slug, replace: false });
+            }}
+            onOpenLibro={() => navigateToView('libro-digital')}
+            onOpenVisteador={() => navigateToView('curso-visteador')}
           />
         )}
 

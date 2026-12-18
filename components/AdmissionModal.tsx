@@ -1,70 +1,28 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { MapPin, Dumbbell, Trees, Landmark, Globe, LocateFixed, Loader2, ShieldCheck, Mountain, Waves, MessageCircle, X } from 'lucide-react';
+import { MapPin, Dumbbell, Trees, Landmark, Globe, LocateFixed, Loader2, ShieldCheck, Mountain, MessageCircle, X } from 'lucide-react';
+import { SEDES_LIST, SedeInfo } from '../data/sedesData';
 
 interface AdmissionModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const SEDES_DATA = [
-  {
-    name: 'SEDE CENTRAL CABA (MONTAL GYM)',
-    location: 'Mitre 1851, Congreso, CABA',
-    schedule: 'Sábados 10:00 a 12:00hs • Maestro Jorge Prina',
-    icon: MapPin,
-    coords: { lat: -34.6083, lng: -58.3934 }
-  },
-  {
-    name: 'SEDE ZONA SUR (LANÚS)',
-    location: 'Gym ESN, Enrique Fernández 2066',
-    schedule: 'Mar y Jue 8:30hs • Lun y Vie 19:00hs • Inst. Augusto Miranda',
-    icon: Dumbbell,
-    coords: { lat: -34.7077, lng: -58.4069 }
-  },
-  {
-    name: 'SEDE BELGRANO (CABA)',
-    location: 'Plaza Juan José Paso, Moldes 1300',
-    schedule: 'Jueves 19:00 a 21:00hs • Inst. Eliseo Dulon',
-    icon: Trees,
-    coords: { lat: -34.5682, lng: -58.4552 }
-  },
-  {
-    name: 'SEDE CABALLITO (CABA)',
-    location: 'Parque Rivadavia, CABA',
-    schedule: 'Miércoles 19:00 a 20:00hs • Inst. Luisina Montero',
-    icon: MapPin,
-    coords: { lat: -34.6186, lng: -58.4338 }
-  },
-  {
-    name: 'SEDE LA PLATA',
-    location: 'Sindicato Gráfico, La Plata',
-    schedule: 'Jueves 19:00 a 20:30hs • Maestro Jorge Prina',
-    icon: Landmark,
-    coords: { lat: -34.9205, lng: -57.9536 }
-  },
-  {
-    name: 'SEDE MAR DEL PLATA',
-    location: 'Plaza Mitre, Mar del Plata',
-    schedule: 'Miércoles 19:00 a 20:30hs • Inst. Sebastián Chehin',
-    icon: Waves,
-    coords: { lat: -38.0023, lng: -57.5562 }
-  },
-  {
-    name: 'BARILOCHE — PONCHO Y ACERO',
-    location: 'Beschtedt y Moreno (Gimnasio de Bomberos)',
-    schedule: 'Martes y Jueves 19:30hs • Inst. Walter Medel',
-    icon: Mountain,
-    coords: { lat: -41.1355, lng: -71.3005 }
-  },
-  {
-    name: 'BARILOCHE — LA MARCA',
-    location: 'Morales y Albarracín (Salón Bailarás)',
-    schedule: 'Sábados 18:00hs • Inst. Ismael Devalle',
-    icon: Mountain,
-    coords: { lat: -41.1382, lng: -71.3089 }
-  },
-];
+const getSedeIcon = (sede: SedeInfo) => {
+  if (sede.zone === 'bariloche') return Mountain;
+  if (sede.id === 'la-plata') return Landmark;
+  if (sede.id === 'zona-sur') return Dumbbell;
+  if (sede.id === 'belgrano') return Trees;
+  return MapPin;
+};
+
+const SEDES_DATA = SEDES_LIST.map((sede) => ({
+  name: `${sede.name.toUpperCase()} (${sede.city.toUpperCase()})`,
+  location: sede.address,
+  schedule: `${sede.shortSchedule} • ${sede.instructor}`,
+  icon: getSedeIcon(sede),
+  coords: sede.coords,
+}));
 
 const VIRTUAL_SEDE = {
   name: 'ACADEMIA ONLINE (DESDE CUALQUIER LUGAR)',
@@ -169,9 +127,11 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
         <div className="hidden md:flex md:w-4/12 bg-zinc-950 relative p-10 flex-col justify-between border-r border-gold/15">
           <div className="absolute inset-0 opacity-20">
             <img
-              src="https://images.unsplash.com/photo-1519791883288-dc8bd696e667?q=80&w=2070&auto=format&fit=crop"
+              src="https://i.imgur.com/s65N47d.jpeg"
+              referrerPolicy="no-referrer"
+              loading="lazy"
               className="w-full h-full object-cover grayscale"
-              alt="Esgrima Criolla"
+              alt="Entrenamiento tradicional de Esgrima Criolla"
             />
           </div>
           <div className="relative z-10">
@@ -230,7 +190,7 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
                   Buscador GPS de Sede Más Cercana
                 </h4>
                 <p className="text-stone-400 font-serif text-xs sm:text-sm">
-                  Detectá automáticamente cuál de nuestras 8 sedes está más cerca tuyo.
+                  Detectá automáticamente cuál de nuestras 7 sedes está más cerca tuyo.
                 </p>
               </div>
 

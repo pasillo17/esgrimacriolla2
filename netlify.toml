@@ -1,16 +1,69 @@
-
 [build]
   command = "npm run build"
   publish = "dist"
 
+# Redirección permanente 301: unificar /libro-digital → /libros
 [[redirects]]
-  from = "/esgrima-criolla-stream"
-  to = "/esgrima-criolla-stream/index.html"
+  from = "/libro-digital"
+  to = "/libros"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/libro-digital/"
+  to = "/libros"
+  status = 301
+  force = true
+
+# Rutas estáticas con OpenGraph y metadatos propios por sección
+[[redirects]]
+  from = "/sedes"
+  to = "/sedes/index.html"
   status = 200
 
 [[redirects]]
-  from = "/esgrima-criolla-stream/"
-  to = "/esgrima-criolla-stream/index.html"
+  from = "/sedes/"
+  to = "/sedes/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/aprende-online"
+  to = "/aprende-online/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/aprende-online/"
+  to = "/aprende-online/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/biblioteca"
+  to = "/biblioteca/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/biblioteca/"
+  to = "/biblioteca/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tienda"
+  to = "/tienda/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/tienda/"
+  to = "/tienda/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/libros"
+  to = "/libros/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/libros/"
+  to = "/libros/index.html"
   status = 200
 
 [[redirects]]
@@ -24,25 +77,16 @@
   status = 200
 
 [[redirects]]
-  from = "/libro-digital"
-  to = "/libro-digital/index.html"
+  from = "/esgrima-criolla-stream"
+  to = "/esgrima-criolla-stream/index.html"
   status = 200
 
 [[redirects]]
-  from = "/libro-digital/"
-  to = "/libro-digital/index.html"
+  from = "/esgrima-criolla-stream/"
+  to = "/esgrima-criolla-stream/index.html"
   status = 200
 
-[[redirects]]
-  from = "/libros"
-  to = "/libros/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/libros/"
-  to = "/libros/index.html"
-  status = 200
-
+# SPA fallback (incluye /biblioteca/[slug] y rutas dinámicas)
 [[redirects]]
   from = "/*"
   to = "/index.html"

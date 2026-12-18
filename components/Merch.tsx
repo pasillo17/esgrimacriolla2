@@ -82,6 +82,8 @@ const ProductGallery: React.FC<{ images: string[]; alt: string }> = ({ images, a
           transition={{ duration: 1 }}
           src={images[currentIndex]}
           alt={`${alt} - vista ${currentIndex + 1}`}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover filter sepia-[0.2] contrast-115 brightness-95 group-hover:scale-110 transition-transform duration-1000 ease-out"
         />
@@ -139,12 +141,12 @@ const Merch: React.FC<MerchProps> = ({ onBack }) => {
               </span>
             </button>
 
-            <h2 className="font-display text-3xl sm:text-4xl md:text-6xl text-stone-100 tracking-[0.14em] sm:tracking-[0.2em] uppercase mb-3 text-center w-full text-glow-white leading-tight font-bold">
+            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl text-stone-100 tracking-tight uppercase mb-3 text-center w-full text-glow-white leading-tight font-bold">
               Tienda Oficial
-            </h2>
+            </h1>
             <div className="flex items-center justify-center gap-4 w-full mb-8 md:mb-10">
               <div className="h-px bg-gold/40 w-8 md:w-16"></div>
-              <p className="text-[0.58rem] md:text-[0.65rem] text-gold tracking-[0.3em] md:tracking-[0.5em] uppercase font-bold text-center text-glow-gold">
+              <p className="text-xs sm:text-sm text-gold tracking-[0.2em] uppercase font-bold text-center text-glow-gold">
                 Indumentaria de Esgrima Criolla
               </p>
               <div className="h-px bg-gold/40 w-8 md:w-16"></div>
@@ -184,13 +186,13 @@ const Merch: React.FC<MerchProps> = ({ onBack }) => {
                   } items-center gap-8 md:gap-14 group p-5 md:p-0 border border-gold/20 md:border-none bg-card-depth/70 md:bg-transparent shadow-2xl md:shadow-none rounded-sm`}
                 >
                   {/* Product Image Container */}
-                  <div className="relative w-full md:w-3/5 aspect-[4/5] md:aspect-square overflow-hidden border border-gold/25 shadow-2xl z-10 rounded-sm bg-black">
+                  <div className="relative w-full md:w-3/5 aspect-[4/5] md:aspect-square overflow-hidden border border-gold/25 shadow-2xl z-10 rounded-md bg-card-depth">
                     <ProductGallery images={product.images} alt={product.name} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent md:hidden opacity-50"></div>
 
                     {product.stockLabel && (
-                      <div className="absolute top-6 left-6 z-30">
-                        <span className="bg-gold text-void text-[0.6rem] md:text-xs font-display font-black px-3.5 py-1.5 uppercase tracking-[0.25em] rounded-sm">
+                      <div className="absolute top-5 left-5 z-30">
+                        <span className="bg-gold text-void text-xs font-display font-bold px-3 py-1.5 uppercase tracking-wider rounded-sm">
                           {product.stockLabel}
                         </span>
                       </div>
@@ -198,33 +200,33 @@ const Merch: React.FC<MerchProps> = ({ onBack }) => {
                   </div>
 
                   {/* Product Details Card */}
-                  <div className="relative w-full md:w-2/5 z-20 self-center bg-card-depth border border-gold/20 p-6 sm:p-8 md:p-10 rounded-sm text-left shadow-2xl">
+                  <div className="relative w-full md:w-2/5 z-20 self-center bg-card-depth border border-gold/20 p-6 sm:p-8 md:p-10 rounded-md text-left shadow-2xl">
                     <div className="flex flex-wrap justify-between items-center gap-2 pb-4 mb-5 border-b border-gold/15">
-                      <span className="font-display text-[0.6rem] tracking-[0.3em] text-gold uppercase font-bold">
+                      <span className="font-display text-xs tracking-wider text-gold uppercase font-bold">
                         {product.code}
                       </span>
-                      <span className="font-display text-[0.55rem] tracking-[0.25em] text-stone-400 uppercase">
+                      <span className="font-display text-xs tracking-wider text-stone-300 uppercase">
                         {product.edition}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl uppercase tracking-[0.12em] mb-2 leading-tight text-stone-100 font-bold">
+                    <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl uppercase tracking-tight mb-2 leading-tight text-stone-100 font-bold">
                       {product.name}
-                    </h3>
+                    </h2>
 
-                    <span className="block font-display text-2xl md:text-3xl text-gold tracking-widest font-bold mb-5">
+                    <span className="block font-display text-2xl md:text-3xl text-gold tracking-wide font-bold mb-5 tabular-nums">
                       {product.price}
                     </span>
 
-                    <p className="font-serif text-stone-300 text-sm leading-relaxed mb-6 italic">
+                    <p className="font-sans text-stone-200 text-sm sm:text-base leading-relaxed mb-6">
                       {product.description}
                     </p>
 
                     <div className="space-y-2 mb-6 border-y border-gold/15 py-4">
                       {product.specs.map((spec, i) => (
                         <div key={i} className="flex items-center gap-2.5">
-                          <Check className="w-3.5 h-3.5 text-gold flex-shrink-0" />
-                          <span className="font-display text-[0.65rem] uppercase tracking-[0.18em] text-stone-300">
+                          <Check className="w-4 h-4 text-gold flex-shrink-0" />
+                          <span className="font-sans text-xs sm:text-sm text-stone-200">
                             {spec}
                           </span>
                         </div>

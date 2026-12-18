@@ -69,36 +69,36 @@ export const STREAM_CONFIG = {
 
   // 3. EQUIPO E INTEGRANTES (foto grupal + 4 perfiles editables)
   equipo: {
-    fotoGrupalUrl: 'https://github.com/pasillo17/galeriaPasillo/blob/main/IMG_5415.jpeg?raw=true',
+    fotoGrupalUrl: '/assets/aistudio/20260926_200638_64d6755e.jpg',
     fotoGrupalAlt:
-      'Equipo de Esgrima Criolla Stream: Jorge Prina, Luisina Montero, Cristian Ciarlo y Ariel "Doc" Antivero',
-    epigrafeFoto: 'Jorge Prina · Luisina Montero · Cristian Ciarlo · Ariel "Doc" Antivero',
+      'Conductores de Esgrima Criolla Stream: Cristian Ciarlo, Luisina Montero, Jorge Prina y Ariel "Doc" Antivero',
+    epigrafeFoto: 'Cristian Ciarlo · Luisina Montero · Jorge Prina · Ariel "Doc" Antivero',
     integrantes: [
-      {
-        id: 'jorge-prina',
-        nombre: 'Jorge Prina',
-        rol: 'Maestro Fundador · Conducción',
-        frase:
-          'La historia viva de la esgrima criolla contada desde el rigor técnico y el respeto por nuestra tradición.',
-      },
-      {
-        id: 'luisina-montero',
-        nombre: 'Luisina Montero',
-        rol: 'Coconducción · Cultura Gaucha',
-        frase:
-          'Mirada atenta a nuestras raíces, las historias de la tierra y la comunidad que mantiene vivo este arte.',
-      },
       {
         id: 'cristian-ciarlo',
         nombre: 'Cristian Ciarlo',
-        rol: 'Panelista · Práctica y Oficio',
+        rol: 'Conductor · Práctica y Oficio',
         frase:
           'Análisis del entrenamiento real, el manejo del hierro y el poncho y la vivencia en cada sede.',
       },
       {
+        id: 'luisina-montero',
+        nombre: 'Luisina Montero',
+        rol: 'Conductora · Cultura Gaucha',
+        frase:
+          'Mirada atenta a nuestras raíces, las historias de la tierra y la comunidad que mantiene vivo este arte.',
+      },
+      {
+        id: 'jorge-prina',
+        nombre: 'Jorge Prina',
+        rol: 'Conductor · Tradición y Técnica',
+        frase:
+          'La historia viva de la esgrima criolla contada desde el rigor técnico y el respeto por nuestra tradición.',
+      },
+      {
         id: 'ariel-antivero',
         nombre: 'Ariel "Doc" Antivero',
-        rol: 'Panelista · Historia y Debate',
+        rol: 'Conductor · Historia y Debate',
         frase:
           'Investigación, contexto histórico y charlas abiertas sobre el espíritu criollo y sus protagonistas.',
       },
@@ -136,8 +136,7 @@ export const STREAM_CONFIG = {
     titulo: 'Seguí el stream y vení a entrenar',
     bajada:
       'Sumate a la comunidad en cada transmisión en vivo y animate a dar tus primeros pasos en nuestras clases presenciales u online.',
-    linkInstagram:
-      'https://www.instagram.com/esgrima_criolla?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==',
+    linkInstagram: 'https://www.instagram.com/esgrima_criolla/',
     linkYoutube: 'https://www.youtube.com/c/esgrimacriolla',
     linkInscripcion:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
@@ -345,7 +344,9 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
     const prevTitle = document.title;
     const streamTitle = `Esgrima Criolla Stream | ${lema}`;
     const streamDescription = `${lema} ${hero.bajada}`;
-    const streamImage = equipo.fotoGrupalUrl;
+    const streamImage = equipo.fotoGrupalUrl.startsWith('/')
+      ? `${window.location.origin}${equipo.fotoGrupalUrl}`
+      : equipo.fotoGrupalUrl;
     const basePath = window.location.pathname
       .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
       .replace(/\/index\.html$/i, '')
@@ -812,16 +813,15 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
             {/* Foto grupal panorámica con lema reforzado */}
             <RevealOnScroll>
               <figure className="stream-photo-frame rounded-2xl overflow-hidden relative mb-6 sm:mb-8">
-                <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10] w-full overflow-hidden">
+                <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden">
                   {hasValidGroupPhoto ? (
                     <img
                       src={equipo.fotoGrupalUrl}
                       alt={equipo.fotoGrupalAlt}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
-                      referrerPolicy="no-referrer"
                       onError={() => setGroupPhotoFailed(true)}
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-cover object-[50%_20%]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#231914] via-[#15100D] to-[#0E0B09]">

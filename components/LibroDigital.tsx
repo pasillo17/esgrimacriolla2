@@ -12,7 +12,6 @@ import {
   Feather,
   Gift,
   History,
-  Lock,
   Mail,
   MessageCircle,
   Monitor,
@@ -310,7 +309,10 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     useState<BonafontEditionKey | null>(null);
 
   const [shareCopied, setShareCopied] = useState(false);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('admin') === 'leads';
+  });
 
   useEffect(() => {
     preloadBookCovers();
@@ -319,13 +321,18 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     } catch {
       // Ignore storage access restrictions
     }
-    const prevTitle = document.title;
-    document.title =
-      'Libros de Esgrima Criolla · Descargá Gratis «Bastón Bonafont» | Academia Buenas y Santas';
-    return () => {
-      document.title = prevTitle;
-    };
   }, []);
+
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('admin')) {
+        url.searchParams.delete('admin');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
+  };
 
   const triggerPdfDownload = (url: string, fileName: string) => {
     if (typeof document === 'undefined' || !url) return;
@@ -979,22 +986,15 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
             </div>
           </RevealOnScroll>
 
-          {/* Pie discreto para acceso de administrador (exportar CSV) */}
-          <div className="mt-14 pt-6 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3 text-xs font-sans text-stone-400">
+          {/* Pie institucional limpio (acceso admin solo vía ?admin=leads) */}
+          <div className="mt-14 pt-6 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3 text-xs font-sans text-stone-300">
             <span>Biblioteca Digital Oficial · Academia de Esgrima Criolla</span>
-            <button
-              type="button"
-              onClick={() => setIsAdminOpen(true)}
-              className="inline-flex items-center gap-1.5 text-stone-400 hover:text-gold transition-colors font-display font-semibold cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5 shrink-0" />
-              <span>Panel de suscriptores (CSV)</span>
-            </button>
+            <span>Ediciones Hespérides · Difusión Histórica</span>
           </div>
         </section>
       </main>
 
-      <BookLeadsAdminModal isOpen={isAdminOpen} onClose={() => setIsAdminOpen(false)} />
+      <BookLeadsAdminModal isOpen={isAdminOpen} onClose={handleCloseAdmin} />
     </div>
   );
 };

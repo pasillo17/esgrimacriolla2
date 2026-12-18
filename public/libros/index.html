@@ -1,31 +1,41 @@
 <!DOCTYPE html>
 <html lang="es">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Descargá Gratis «Bastón Bonafont» · Libros de Esgrima Criolla | Maestro Jorge Prina</title>
+    <title>Libros de Esgrima Criolla | Obras de Jorge Prina y Bastón Bonafont gratis</title>
     <meta
       name="description"
-      content="Llevate gratis el libro digital de Bastón Bonafont dejando tu correo y conocé las obras oficiales del Maestro Jorge Prina: Esgrima Criolla, Armas Gauchas y otras yerbas... y Duelos Criollos."
+      content="Descargá gratis el libro digital de Bastón Bonafont y conocé las obras oficiales del Maestro Jorge Prina: Esgrima Criolla, Armas Gauchas y otras yerbas... y Duelos Criollos."
     />
+    <link rel="canonical" href="https://esgrimacriolla.com/libros" />
+    <meta name="theme-color" content="#110D0A" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png?v=3" />
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Academia de Esgrima Criolla · Buenas y Santas" />
+    <meta property="og:url" content="https://esgrimacriolla.com/libros" />
     <meta
       property="og:title"
-      content="Descargá Gratis «Bastón Bonafont» · Catálogo de Libros de Esgrima Criolla"
+      content="Libros de Esgrima Criolla | Bastón Bonafont gratis y obras de Jorge Prina"
     />
     <meta
       property="og:description"
-      content="Regalo de la Academia: descargá gratis Bastón Bonafont y descubrí Esgrima Criolla ($11.712 ARS) y Duelos Criollos del Maestro Jorge Prina."
+      content="Descargá gratis Bastón Bonafont dejando tu correo y descubrí Esgrima Criolla ($11.712 ARS) y Duelos Criollos del Maestro Jorge Prina."
     />
     <meta
       property="og:image"
-      content="https://github.com/pasillo17/galeriaPasillo/blob/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png?raw=true"
+      content="https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png"
     />
+    <meta property="og:image:alt" content="Libros oficiales de Esgrima Criolla del Maestro Jorge Prina" />
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Descargá Gratis «Bastón Bonafont» · Libros de Esgrima Criolla"
+      content="Libros de Esgrima Criolla | Bastón Bonafont gratis"
     />
     <meta
       name="twitter:description"
@@ -33,14 +43,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://github.com/pasillo17/galeriaPasillo/blob/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png?raw=true"
+      content="https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png"
     />
-    <meta http-equiv="refresh" content="0; url=/?seccion=libro-digital" />
+
     <script>
-      window.location.replace('/?seccion=libro-digital');
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        params.set('seccion', 'libros');
+        window.location.replace('/?' + params.toString() + window.location.hash);
+      })();
     </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/?seccion=libros" />
+    </noscript>
   </head>
-  <body style="background:#110D0A;color:#E2B665;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">
+  <body style="background:#110D0A;color:#E2B665;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">
     <p>Cargando el catálogo de libros y tu regalo gratuito de Bastón Bonafont...</p>
   </body>
 </html>

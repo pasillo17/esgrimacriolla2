@@ -12,6 +12,8 @@
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@google/genai": "*",
+    "@types/google.maps": "^3.67.1",
+    "@vis.gl/react-google-maps": "^1.10.2",
     "eslint": "^10.17.0",
     "firebase": "^13.5.1",
     "lucide-react": "^1.7.0",

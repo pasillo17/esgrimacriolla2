@@ -3,7 +3,7 @@ import { OFFICIAL_INSTAGRAM_URL, SEDES_LIST } from '../data/sedesData';
 export type SeoViewKey =
   | 'home'
   | 'sedes'
-  | 'academia-online'
+  | 'olimpiadas-gauchas'
   | 'curso-visteador'
   | 'stream'
   | 'novedades'
@@ -124,29 +124,12 @@ const COURSE_VISTEADOR_SCHEMA = {
   inLanguage: 'es-AR',
   offers: {
     '@type': 'Offer',
-    price: '69900',
+    price: '117000',
     priceCurrency: 'ARS',
     availability: 'https://schema.org/InStock',
     url: `${SITE_ORIGIN}/de-cero-a-visteador`,
   },
 };
-
-const ONLINE_COURSES_SCHEMA = [
-  COURSE_VISTEADOR_SCHEMA,
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: 'Clases Personalizadas Online de Esgrima Criolla (Zoom)',
-    description:
-      'Clases individuales en vivo por Zoom con seguimiento evolutivo, corrección por video y bibliografía digital.',
-    provider: {
-      '@type': 'EducationalOrganization',
-      name: 'Academia de Esgrima Criolla — Buenas y Santas',
-      url: SITE_ORIGIN,
-    },
-    inLanguage: 'es-AR',
-  },
-];
 
 export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
   home: {
@@ -167,19 +150,19 @@ export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
     ogType: 'website',
     jsonLd: [ORGANIZATION_SCHEMA, ...SEDES_JSON_LD],
   },
-  'academia-online': {
-    title: 'Aprendé Esgrima Criolla online | Curso y clases por Zoom',
+  'olimpiadas-gauchas': {
+    title: 'Olimpiadas Gauchas | Esgrima Criolla — Buenas y Santas',
     description:
-      'Formate en Esgrima Criolla desde cualquier país: curso grabado De Cero a Visteador, clases personalizadas por Zoom, Curso de Monitor y Cultura Gaucha (UNCA).',
-    canonicalPath: '/aprende-online',
-    ogImage: 'https://i.ytimg.com/vi/p_MVjDzK4v8/maxresdefault.jpg',
+      'Encuentro de destrezas criollas: visteo, chuza, boleadoras y clavada. Archivo de la 1.ª edición del 11/10/2026 en Santa Coloma, Quilmes, y lista de espera.',
+    canonicalPath: '/olimpiadas-gauchas',
+    ogImage: 'https://i.imgur.com/s65N47d.jpeg',
     ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA, ...ONLINE_COURSES_SCHEMA],
+    jsonLd: [ORGANIZATION_SCHEMA],
   },
   'curso-visteador': {
     title: 'Curso online de Esgrima Criolla | De Cero a Visteador',
     description:
-      'Aprendé a manejar el facón y el poncho desde tu casa con el Maestro Jorge Prina. 7 niveles progresivos en video, acceso de por vida y libro digital incluido.',
+      'Aprendé a manejar el facón y el poncho desde tu casa con el Maestro Jorge Prina. Planes Básico ($117.000), Intermedio ($168.000) y EL PLAN con clases 1 a 1.',
     canonicalPath: '/de-cero-a-visteador',
     ogImage: 'https://i.imgur.com/pTL2uLq.png',
     ogType: 'website',

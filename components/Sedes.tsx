@@ -147,13 +147,13 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover filter sepia-[0.15] contrast-110 opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent"></div>
                     <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
                       <div>
-                        <p className="text-gold font-display text-xs font-semibold uppercase tracking-wider">
+                        <p className="on-photo-gold font-display text-xs font-semibold uppercase tracking-wider">
                           {sede.isCentral ? `Sede Principal · ${sede.city}` : sede.city}
                         </p>
-                        <h2 className="font-display text-2xl font-bold text-stone-100 leading-tight">
+                        <h2 className="font-display text-2xl font-bold on-photo-white leading-tight">
                           {sede.name}
                         </h2>
                       </div>
@@ -162,7 +162,7 @@ const Sedes: React.FC<SedesProps> = ({ onBack, onOpenVisteador, onOpenLibro }) =
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Cómo llegar a ${sede.name} en Google Maps`}
-                        className="shrink-0 min-h-[36px] px-2.5 py-1.5 bg-void/85 hover:bg-gold text-stone-100 hover:text-void border border-gold/35 rounded-md font-display text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                        className="shrink-0 min-h-[36px] px-2.5 py-1.5 bg-[#140E0A]/90 hover:bg-[#D4AA6A] text-[#FCF8F2] hover:text-[#140E0A] border border-[#D4AA6A]/55 rounded-md font-display text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Cómo llegar</span>

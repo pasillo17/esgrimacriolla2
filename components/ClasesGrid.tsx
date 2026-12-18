@@ -85,17 +85,17 @@ const ClasesGrid: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-transparent"></div>
                 </div>
                 <div className="relative z-10 pr-2">
-                  <span className="material-icons-outlined text-gold text-3xl mb-3 block">
+                  <span className="material-icons-outlined on-photo-gold text-3xl mb-3 block">
                     {CLASES[currentSlide].icon}
                   </span>
-                  <h3 className="font-display text-white text-2xl font-bold tracking-tight leading-snug mb-2">
+                  <h3 className="font-display on-photo-white text-2xl font-bold tracking-tight leading-snug mb-2">
                     {CLASES[currentSlide].title}
                   </h3>
-                  <p className="text-stone-200 text-sm font-sans leading-relaxed">
+                  <p className="on-photo-muted text-sm font-sans leading-relaxed">
                     {CLASES[currentSlide].description}
                   </p>
                 </div>
-                <div className="absolute top-5 right-5 text-gold/30 font-display font-bold text-4xl select-none tabular-nums">
+                <div className="absolute top-5 right-5 text-[#F0C778]/35 font-display font-bold text-4xl select-none tabular-nums">
                   {CLASES[currentSlide].id}
                 </div>
               </div>
@@ -159,17 +159,17 @@ const ClasesGrid: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent"></div>
                 </div>
                 <div className="relative z-10 w-full max-w-lg">
-                  <span className="material-icons-outlined text-gold text-3xl lg:text-4xl mb-4 block">
+                  <span className="material-icons-outlined on-photo-gold text-3xl lg:text-4xl mb-4 block">
                     {clase.icon}
                   </span>
-                  <h3 className="font-display text-white text-xl lg:text-2xl xl:text-[1.65rem] font-bold tracking-tight leading-tight mb-2.5">
+                  <h3 className="font-display on-photo-white text-xl lg:text-2xl xl:text-[1.65rem] font-bold tracking-tight leading-tight mb-2.5">
                     {clase.title}
                   </h3>
-                  <p className="text-stone-200 text-sm lg:text-[0.95rem] font-sans leading-relaxed">
+                  <p className="on-photo-muted text-sm lg:text-[0.95rem] font-sans leading-relaxed">
                     {clase.description}
                   </p>
                 </div>
-                <div className="absolute top-5 right-6 text-gold/25 font-display font-bold text-5xl lg:text-7xl select-none tabular-nums">
+                <div className="absolute top-5 right-6 text-[#F0C778]/30 font-display font-bold text-5xl lg:text-7xl select-none tabular-nums">
                   {clase.id}
                 </div>
               </div>

@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import { STREAM_LIVE_CONTROL, useIsStreamLive } from '../data/streamStatus';
 
 // ============================================================================
 // BLOQUE ÚNICO EDITABLE — ESGRIMA CRIOLLA STREAM
@@ -59,8 +60,8 @@ export const STREAM_CONFIG = {
       'Despedimos el año en vivo repasando lo mejor de la academia, historias criollas, preguntas de la comunidad y lo que viene para el próximo ciclo.',
     fechaVisible: 'Sábado 19 de diciembre',
     horaVisible: '19:30 hs (hora de Argentina)',
-    fechaIsoArgentina: '2026-12-19T19:30:00-03:00',
-    duracionMinutos: 120,
+    fechaIsoArgentina: STREAM_LIVE_CONTROL.fechaIsoArgentina,
+    duracionMinutos: STREAM_LIVE_CONTROL.duracionMinutos,
     linkRecordatorioYoutube: 'https://www.youtube.com/c/esgrimacriolla',
     proximamenteTitulo: 'Próximamente',
     proximamenteDescripcion:
@@ -331,6 +332,7 @@ interface EsgrimaStreamProps {
 const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
   const { lema, hero, proximoStream, equipo, videos, cierre } = STREAM_CONFIG;
 
+  const isStreamLive = useIsStreamLive();
   const [countdown, setCountdown] = useState<CountdownState>(() =>
     getCountdown(proximoStream.fechaIsoArgentina)
   );
@@ -542,11 +544,17 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
 
             <div className="max-w-4xl">
               <p
-                className="stream-enter flex items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-4"
+                className="stream-enter flex flex-wrap items-center gap-2 text-xs sm:text-sm font-display font-semibold tracking-[0.12em] text-gold mb-4"
                 style={{ animationDelay: '50ms' }}
               >
                 <PampaOrnament className="w-4 h-4 shrink-0" />
                 <span>{hero.etiquetaSuperior}</span>
+                {isStreamLive && (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-[#B91C1C] text-[#FFFFFF] text-[10px] font-display font-extrabold uppercase tracking-[0.12em]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF] animate-pulse" aria-hidden="true" />
+                    EN VIVO
+                  </span>
+                )}
               </p>
 
               <h1

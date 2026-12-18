@@ -8,16 +8,16 @@ import RevealOnScroll from './components/RevealOnScroll';
 import ClasesGrid from './components/ClasesGrid';
 import Merch from './components/Merch';
 import Sedes from './components/Sedes';
-import AcademiaOnline from './components/AcademiaOnline';
+import OlimpiadasGauchas from './components/OlimpiadasGauchas';
 import CursoVisteador, { PaymentApprovedModal } from './components/CursoVisteador';
 import EsgrimaStream from './components/EsgrimaStream';
 import OpcionesDistancia from './components/OpcionesDistancia';
 import LibroDigital, { preloadBookCovers } from './components/LibroDigital';
 import BibliotecaBlog from './components/BibliotecaBlog';
 import FaqSection from './components/FaqSection';
+import SiteFooter from './components/SiteFooter';
 import { FEATURES } from './constants';
 import {
-  OFFICIAL_INSTAGRAM_URL,
   SEDE_CENTRAL,
   SEDES_LIST,
   buildSedeWhatsapp,
@@ -33,7 +33,7 @@ interface ParsedRoute {
 }
 
 const KNOWN_ROUTE_REGEX =
-  /\/(?:sedes|aprende-online|de-cero-a-visteador|esgrima-criolla-stream|biblioteca(?:\/[^/?#]+)?|tienda|libros|libro-digital)(?:\/index\.html)?\/?$/i;
+  /\/(?:sedes|olimpiadas-gauchas|aprende-online|de-cero-a-visteador|esgrima-criolla-stream|biblioteca(?:\/[^/?#]+)?|tienda|libros|libro-digital)(?:\/index\.html)?\/?$/i;
 
 const getBasePath = (pathname: string) =>
   pathname
@@ -44,7 +44,7 @@ const getBasePath = (pathname: string) =>
 const VIEW_TO_PATH: Record<AppView, string> = {
   home: '/',
   sedes: '/sedes',
-  'academia-online': '/aprende-online',
+  'olimpiadas-gauchas': '/olimpiadas-gauchas',
   'curso-visteador': '/de-cero-a-visteador',
   stream: '/esgrima-criolla-stream',
   novedades: '/biblioteca',
@@ -65,10 +65,19 @@ const parseRouteFromLocation = (): ParsedRoute => {
   if (
     isPagoAprobado ||
     /\/de-cero-a-visteador(?:\/index\.html)?\/?$/i.test(pathname) ||
+    /\/aprende-online(?:\/index\.html)?\/?$/i.test(pathname) ||
     params.get('curso') === 'de-cero-a-visteador' ||
-    seccion === 'de-cero-a-visteador'
+    seccion === 'de-cero-a-visteador' ||
+    seccion === 'aprende-online'
   ) {
     return { view: 'curso-visteador', blogSlug: null, isPagoAprobado };
+  }
+
+  if (
+    /\/olimpiadas-gauchas(?:\/index\.html)?\/?$/i.test(pathname) ||
+    seccion === 'olimpiadas-gauchas'
+  ) {
+    return { view: 'olimpiadas-gauchas', blogSlug: null, isPagoAprobado: false };
   }
 
   if (
@@ -91,13 +100,6 @@ const parseRouteFromLocation = (): ParsedRoute => {
 
   if (/\/sedes(?:\/index\.html)?\/?$/i.test(pathname) || seccion === 'sedes') {
     return { view: 'sedes', blogSlug: null, isPagoAprobado: false };
-  }
-
-  if (
-    /\/aprende-online(?:\/index\.html)?\/?$/i.test(pathname) ||
-    seccion === 'aprende-online'
-  ) {
-    return { view: 'academia-online', blogSlug: null, isPagoAprobado: false };
   }
 
   if (/\/tienda(?:\/index\.html)?\/?$/i.test(pathname) || seccion === 'tienda') {
@@ -455,14 +457,14 @@ const App: React.FC = () => {
 
                         <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
                           <div>
-                            <p className="text-xs font-semibold text-gold uppercase tracking-wider mb-1">
+                            <p className="text-xs font-semibold on-photo-gold uppercase tracking-wider mb-1">
                               {SEDE_CENTRAL.name} · {SEDE_CENTRAL.city}
                             </p>
-                            <p className="font-display text-xl sm:text-2xl font-bold text-stone-100">
+                            <p className="font-display text-xl sm:text-2xl font-bold on-photo-white">
                               {SEDE_CENTRAL.address}
                             </p>
                           </div>
-                          <span className="text-xs sm:text-sm font-sans text-stone-200 font-medium">
+                          <span className="text-xs sm:text-sm font-sans on-photo-muted font-medium">
                             {SEDE_CENTRAL.shortSchedule}
                           </span>
                         </div>
@@ -561,95 +563,24 @@ const App: React.FC = () => {
               <FaqSection />
             </main>
 
-            <footer className="bg-void text-stone-300 py-16 md:py-24 relative z-10 overflow-hidden">
-              <div className="guardapampa-divider absolute top-0 left-0 w-full animate-guardapampa"></div>
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center w-full mt-12 md:mt-16">
-                <RevealOnScroll className="w-full flex flex-col items-center">
-                  <div className="mb-8 flex justify-center w-full">
-                    <img
-                      src="https://i.imgur.com/cbCrHDB.png"
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
-                      width={112}
-                      height={112}
-                      className="w-24 h-24 md:w-28 md:h-28 opacity-90 mx-auto"
-                      alt="Logo Academia de Esgrima Criolla"
-                    />
-                  </div>
-                  <h2 className="font-display text-2xl md:text-3xl text-stone-100 tracking-tight mb-2 text-center w-full font-bold">
-                    Esgrima Criolla
-                  </h2>
-                  <p className="font-sans text-sm md:text-base text-stone-300 mb-8 text-center w-full">
-                    Buenas y Santas · Arte Marcial Argentino · {SEDES_LIST.length} sedes presenciales y Academia Online
-                  </p>
-
-                  {/* Navegación interna real del sitio */}
-                  <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-8 w-full">
-                    {(
-                      [
-                        { label: 'Sedes y horarios', view: 'sedes' },
-                        { label: 'Aprende Online', view: 'academia-online' },
-                        { label: 'De Cero a Visteador', view: 'curso-visteador' },
-                        { label: 'Libros', view: 'libro-digital' },
-                        { label: 'Biblioteca', view: 'novedades' },
-                        { label: 'Stream', view: 'stream' },
-                        { label: 'Tienda', view: 'merch' },
-                      ] as Array<{ label: string; view: AppView }>
-                    ).map((link) => (
-                      <button
-                        key={link.view}
-                        type="button"
-                        onClick={() => navigateToView(link.view)}
-                        className="hover:text-gold transition-colors text-sm font-display font-semibold cursor-pointer text-stone-200"
-                      >
-                        {link.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Redes oficiales normalizadas */}
-                  <div className="flex flex-wrap justify-center gap-6 md:gap-10 mb-10 w-full pt-6 border-t border-gold/15 max-w-2xl">
-                    {[
-                      { name: 'Instagram', url: OFFICIAL_INSTAGRAM_URL },
-                      { name: 'YouTube', url: 'https://www.youtube.com/c/esgrimacriolla' },
-                      { name: 'TikTok', url: 'https://www.tiktok.com/@esgrimacriolla' },
-                      { name: 'Facebook', url: 'https://www.facebook.com/esgrimacriolla' },
-                    ].map((social) => (
-                      <a
-                        key={social.name}
-                        className="hover:text-gold transition-colors text-sm font-display font-semibold cursor-pointer text-stone-300"
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {social.name}
-                      </a>
-                    ))}
-                  </div>
-
-                  <div className="text-sm text-stone-300 font-sans text-center space-y-2">
-                    <p className="text-gold font-medium">"La tecnología del arte al servicio del arte del ayer"</p>
-                    <p>© 2026 Academia de Esgrima Criolla — Buenas y Santas.</p>
-                    <p className="text-stone-400">Fundada sobre principios gauchos</p>
-                  </div>
-                </RevealOnScroll>
-              </div>
-              <div className="guardapampa-divider absolute bottom-0 left-0 w-full opacity-20 animate-guardapampa"></div>
-            </footer>
+            <SiteFooter onNavigate={(view) => navigateToView(view)} />
           </>
         ) : currentView === 'merch' ? (
-          <Merch onBack={() => navigateToView('home')} />
+          <Merch
+            onBack={() => navigateToView('home')}
+            onOpenLibros={() => navigateToView('libro-digital')}
+            onNavigate={(view) => navigateToView(view)}
+          />
         ) : currentView === 'sedes' ? (
           <Sedes
             onBack={() => navigateToView('home')}
             onOpenVisteador={() => navigateToView('curso-visteador')}
             onOpenLibro={() => navigateToView('libro-digital')}
           />
-        ) : currentView === 'academia-online' ? (
-          <AcademiaOnline
+        ) : currentView === 'olimpiadas-gauchas' ? (
+          <OlimpiadasGauchas
             onBack={() => navigateToView('home')}
-            onOpenVisteador={() => navigateToView('curso-visteador')}
+            onNavigate={(view) => navigateToView(view)}
           />
         ) : currentView === 'curso-visteador' ? (
           <CursoVisteador onBack={() => navigateToView('home')} />
@@ -657,6 +588,7 @@ const App: React.FC = () => {
           <LibroDigital
             onBack={() => navigateToView('home')}
             onOpenVisteador={() => navigateToView('curso-visteador')}
+            onNavigate={(view) => navigateToView(view)}
           />
         ) : currentView === 'stream' ? (
           <EsgrimaStream onBack={() => navigateToView('home')} />

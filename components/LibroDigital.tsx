@@ -17,11 +17,14 @@ import {
   Swords,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import SiteFooter from './SiteFooter';
+import { HeaderView } from './Header';
 import { COURSE_CONFIG } from './CursoVisteador';
 
 interface LibroDigitalProps {
   onBack: () => void;
   onOpenVisteador: () => void;
+  onNavigate: (view: HeaderView) => void;
 }
 
 /**
@@ -291,7 +294,7 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
   );
 };
 
-const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) => {
+const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, onNavigate }) => {
   const [preferredEdition] = useState<BonafontEditionKey>(() =>
     detectPreferredEdition()
   );
@@ -340,7 +343,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
     : BOOKS_CONFIG.duelosCriollos.whatsappUrl;
 
   return (
-    <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 pb-20 overflow-x-hidden relative z-20 book-view-enter">
+    <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void paper-texture pt-20 md:pt-28 overflow-x-hidden relative z-20 book-view-enter flex flex-col">
       <div className="fixed inset-0 pointer-events-none z-50 vignette-overlay opacity-60 hidden md:block" />
       <div className="fixed inset-0 pointer-events-none z-40 bg-grain opacity-5 mix-blend-overlay" />
 
@@ -806,11 +809,11 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
         {/* ============================================================
             3. PUENTE AL CURSO ONLINE «DE CERO A VISTEADOR»
            ============================================================ */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-16 md:pb-24">
           <RevealOnScroll>
-            <div className="rounded-lg bg-gradient-to-r from-[#0C1622] via-[#101C2A] to-[#090B0E] border border-[#E2B665]/45 p-6 sm:p-8 lg:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="rounded-lg bg-gradient-to-r from-[#140E0A] via-[#1C140E] to-[#0D0A08] border border-[#E2B665]/45 p-6 sm:p-8 lg:p-10 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-2xl">
-                <p className="text-xs font-display font-bold uppercase tracking-[0.16em] text-[#89BEE8] mb-2">
+                <p className="text-xs font-display font-bold uppercase tracking-[0.16em] text-[#F0C778] mb-2">
                   ¿Querés también entrenar en video desde tu casa?
                 </p>
                 <h2 className="font-criolloDisplay text-3xl sm:text-4xl font-bold uppercase text-[#FFFFFF] leading-none">
@@ -819,8 +822,8 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
                     De Cero a Visteador
                   </span>
                 </h2>
-                <p className="font-sans text-sm sm:text-base text-[#D7DBE4] leading-relaxed mt-3">
-                  Aprendé facón y poncho paso a paso en 7 niveles progresivos con el Maestro Jorge Prina. En la opción con Kit Completo, el libro digital de Esgrima Criolla viene incluido de regalo.
+                <p className="font-sans text-sm sm:text-base text-[#DED6CA] leading-relaxed mt-3">
+                  Aprendé facón y poncho paso a paso en 7 niveles progresivos con el Maestro Jorge Prina. En EL PLAN, además de las 4 clases mensuales 1 a 1, el libro digital de Esgrima Criolla viene incluido.
                 </p>
               </div>
 
@@ -834,14 +837,10 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador }) 
               </button>
             </div>
           </RevealOnScroll>
-
-          {/* Pie institucional limpio */}
-          <div className="mt-14 pt-6 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3 text-xs font-sans text-stone-300">
-            <span>Biblioteca Digital Oficial · Academia de Esgrima Criolla</span>
-            <span>Ediciones Hespérides · Difusión Histórica</span>
-          </div>
         </section>
       </main>
+
+      <SiteFooter onNavigate={onNavigate} />
     </div>
   );
 };

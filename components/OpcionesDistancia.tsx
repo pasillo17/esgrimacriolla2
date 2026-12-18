@@ -86,15 +86,15 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
 
         {/* 02. Curso Online De Cero a Visteador (Estética propia del curso, sin logo ni precio en el inicio) */}
         <RevealOnScroll delay={90}>
-          <article className="relative rounded-md overflow-hidden border border-[#E2B665]/55 hover:border-[#E2B665] bg-gradient-to-b from-[#0C1622] via-[#101C2A] to-[#090B0E] p-6 sm:p-7 h-full flex flex-col justify-between shadow-[0_22px_54px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(245,214,155,0.2)] transition-colors">
+          <article className="relative rounded-md overflow-hidden border border-[#E2B665]/55 hover:border-[#E2B665] bg-gradient-to-b from-[#1A130D] via-[#140E0A] to-[#0D0906] p-6 sm:p-7 h-full flex flex-col justify-between shadow-[0_22px_54px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(245,214,155,0.2)] transition-colors">
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#2B6592] via-[#E2B665] to-[#2B6592]"
+              className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8D6935] via-[#E2B665] to-[#8D6935]"
             />
 
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
-                <span className="text-xs font-display font-semibold text-[#89BEE8] tracking-wide tabular-nums">
+                <span className="text-xs font-display font-semibold text-[#F0C778] tracking-wide tabular-nums">
                   02 · Programa en video
                 </span>
                 <PlayCircle className="w-5 h-5 text-[#E2B665] shrink-0" />

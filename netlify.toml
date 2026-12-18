@@ -86,7 +86,14 @@
   to = "/esgrima-criolla-stream/index.html"
   status = 200
 
-# SPA fallback (incluye /biblioteca/[slug] y rutas dinámicas)
+# Normalizar barra final en Olimpiadas Gauchas para que los assets relativos resuelvan al recargar
+[[redirects]]
+  from = "/olimpiadas-gauchas/"
+  to = "/olimpiadas-gauchas"
+  status = 301
+  force = true
+
+# SPA fallback (incluye /olimpiadas-gauchas, /biblioteca/[slug] y rutas dinámicas)
 [[redirects]]
   from = "/*"
   to = "/index.html"

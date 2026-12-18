@@ -632,7 +632,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                     width={1024}
                     height={1024}
                     decoding="async"
-                    fetchPriority="high"
+                    loading="eager"
                     referrerPolicy="no-referrer"
                     className="relative z-10 w-full h-auto max-h-[640px] sm:max-h-[700px] lg:max-h-[780px] object-contain drop-shadow-[0_0_24px_rgba(207,160,82,0.42)]"
                   />

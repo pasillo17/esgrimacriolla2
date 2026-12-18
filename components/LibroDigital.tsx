@@ -218,10 +218,13 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
 
   useLayoutEffect(() => {
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      setIsLoaded(true);
+    if (img) {
+      img.setAttribute('fetchpriority', priority ? 'high' : 'auto');
+      if (img.complete && img.naturalWidth > 0) {
+        setIsLoaded(true);
+      }
     }
-  }, [currentSrc]);
+  }, [currentSrc, priority]);
 
   const handleError = () => {
     if (fallbackSrc && currentSrc !== fallbackSrc) {
@@ -284,7 +287,6 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
           alt={alt}
           loading="eager"
           decoding="async"
-          fetchPriority={priority ? 'high' : 'auto'}
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
           onError={handleError}

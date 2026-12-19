@@ -155,7 +155,7 @@ export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
     description:
       'Encuentro de destrezas criollas: visteo, chuza, boleadoras y clavada. Archivo de la 1.ª edición del 11/10/2026 en Santa Coloma, Quilmes, y lista de espera.',
     canonicalPath: '/olimpiadas-gauchas',
-    ogImage: DEFAULT_OG_IMAGE,
+    ogImage: 'https://i.imgur.com/tQQRD6x.jpeg',
     ogType: 'website',
     jsonLd: [ORGANIZATION_SCHEMA],
   },

@@ -11,24 +11,24 @@ interface OlimpiadasGauchasProps {
  * ============================================================================
  * FOTOS REALES DE OLIMPIADAS GAUCHAS (Editable en 1 línea)
  * ============================================================================
- * Pegá acá las URLs reales cuando las tengas listas:
- * - heroPhoto: foto de acción (visteo con poncho en movimiento o grupal con trofeo)
- * - archivoPhoto: foto grupal de la Primera Edición (11/10/2026, Santa Coloma, Quilmes)
+ * Reemplazá estas URLs cuando quieras subir tu foto directa de Santa Coloma.
  */
 export const OLIMPIADAS_MEDIA = {
-  heroPhoto: '',
-  heroAlt: 'Olimpiadas Gauchas — visteo criollo con facón y poncho en movimiento',
-  archivoPhoto: '',
+  heroPhoto: 'https://i.imgur.com/tQQRD6x.jpeg',
+  heroFallback: 'https://i.imgur.com/0xAYDbQ.jpeg',
+  heroAlt: 'Olimpiadas Gauchas — destrezas criollas y armas gauchas en acción',
+  archivoPhoto: 'https://i.imgur.com/d8AbAg9.jpeg',
+  archivoFallback: 'https://i.imgur.com/tQQRD6x.jpeg',
   archivoAlt:
-    'Foto grupal de la Primera Edición de las Olimpiadas Gauchas en Santa Coloma, Quilmes',
+    'Encuentro de la Primera Edición de las Olimpiadas Gauchas — 11 de octubre de 2026, Santa Coloma, Quilmes',
 };
 
 /**
  * ============================================================================
  * PALMARÉS — PRIMERA EDICIÓN (11/10/2026 · SANTA COLOMA, QUILMES)
  * ============================================================================
- * Dejar vacío hasta contar con actas oficiales. Cuando se carguen ganadores
- * reales por prueba, se muestran automáticamente en el bloque de archivo.
+ * Mientras esté vacío no se renderiza ningún bloque pendiente. Al cargar
+ * resultados reales, el bloque se muestra automáticamente debajo del archivo.
  */
 export interface PalmaresRegistro {
   pruebaRomano: 'I' | 'II' | 'III' | 'IV';
@@ -102,54 +102,44 @@ const REGLAS_SEGURIDAD = [
 ];
 
 const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => {
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [archivoImgFailed, setArchivoImgFailed] = useState(false);
-
-  const hasHeroPhoto = Boolean(OLIMPIADAS_MEDIA.heroPhoto.trim()) && !heroImgFailed;
-  const hasArchivoPhoto = Boolean(OLIMPIADAS_MEDIA.archivoPhoto.trim()) && !archivoImgFailed;
+  const [heroSrc, setHeroSrc] = useState(OLIMPIADAS_MEDIA.heroPhoto);
+  const [archivoSrc, setArchivoSrc] = useState(OLIMPIADAS_MEDIA.archivoPhoto);
 
   return (
     <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void overflow-x-hidden relative flex flex-col">
       <main className="flex-1 relative z-20">
         {/* ============================================================
-            BLOQUE 1 — HERO PANTALLA COMPLETA A SANGRE (AFICHE MONUMENTAL)
+            BLOQUE 1 — HERO PANTALLA COMPLETA A SANGRE (FOTO REAL DETRÁS)
            ============================================================ */}
         <section
           aria-label="Olimpiadas Gauchas"
           className="relative w-full min-h-[100svh] bg-[#100A06] text-[#FCF8F2] flex flex-col justify-between overflow-hidden pt-[76px] md:pt-[96px] pb-7 sm:pb-10"
         >
-          {/* Fondo fotográfico real borde a borde (o lámina oscura editorial de respaldo hasta cargar URL) */}
-          {hasHeroPhoto ? (
-            <img
-              src={OLIMPIADAS_MEDIA.heroPhoto}
-              alt={OLIMPIADAS_MEDIA.heroAlt}
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setHeroImgFailed(true)}
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#100A06]"
-              style={{
-                backgroundImage:
-                  'radial-gradient(ellipse 85% 60% at 50% 32%, rgba(139, 90, 43, 0.34) 0%, rgba(28, 19, 13, 0.6) 52%, rgba(12, 8, 5, 1) 100%)',
-              }}
-            />
-          )}
-
-          {/* Scrim oscuro direccional medido para lectura blanca y dorada en cualquier foto y tema */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/95 via-[#0B0704]/55 to-[#0B0704]/72 pointer-events-none"
+          {/* Fotografía real borde a borde a sangre */}
+          <img
+            src={heroSrc}
+            alt={OLIMPIADAS_MEDIA.heroAlt}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => {
+              if (heroSrc !== OLIMPIADAS_MEDIA.heroFallback) {
+                setHeroSrc(OLIMPIADAS_MEDIA.heroFallback);
+              }
+            }}
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
 
-          {/* Filete perimetral sobrio de afiche de época (sin encajonar ni achicar la foto) */}
+          {/* Scrim oscuro direccional medido para lectura blanca y dorada sobre la foto */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-3 sm:inset-x-6 top-[72px] md:top-[90px] bottom-3 sm:bottom-5 border border-[#E2B665]/22 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/92 via-[#0B0704]/45 to-[#0B0704]/65 pointer-events-none"
+          />
+
+          {/* Filete perimetral sobrio de afiche de época */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-3 sm:inset-x-6 top-[72px] md:top-[90px] bottom-3 sm:bottom-5 border border-[#E2B665]/25 pointer-events-none"
           />
 
           {/* Crédito superior sobrio */}
@@ -159,7 +149,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             </p>
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px flex-1 max-w-[160px] bg-[#F0C778]/40"
+              className="hidden sm:block h-px flex-1 max-w-[160px] bg-[#F0C778]/45"
             />
             <p className="hidden sm:block font-display text-xs font-semibold uppercase tracking-[0.22em] on-photo-muted">
               BUENAS Y SANTAS
@@ -273,49 +263,31 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             </div>
           </div>
 
-          {/* Fotografía grupal protagonista a sangre en mobile y panorámica en desktop */}
+          {/* Fotografía real grande a sangre en mobile y panorámica en desktop */}
           <figure className="w-full max-w-[1440px] mx-auto relative bg-[#120C08] overflow-hidden border-y border-gold/30">
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[620px] overflow-hidden">
-              {hasArchivoPhoto ? (
-                <img
-                  src={OLIMPIADAS_MEDIA.archivoPhoto}
-                  alt={OLIMPIADAS_MEDIA.archivoAlt}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={() => setArchivoImgFailed(true)}
-                  className="w-full h-full object-cover object-center"
-                />
-              ) : (
-                <div
-                  className="w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[#120C08]"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(circle at 50% 42%, rgba(160, 114, 56, 0.22) 0%, rgba(18, 12, 8, 1) 72%)',
-                  }}
-                >
-                  <div className="border border-[#F0C778]/35 px-6 sm:px-10 py-6 sm:py-8 max-w-md">
-                    <p className="font-display text-[11px] font-bold uppercase tracking-[0.24em] on-photo-gold">
-                      Archivo Fotográfico · 1.ª Edición
-                    </p>
-                    <p className="mt-2 font-criolloDisplay text-3xl sm:text-5xl font-bold uppercase on-photo-white leading-none">
-                      Santa Coloma, Quilmes
-                    </p>
-                    <p className="mt-2 font-criolloSerif italic text-sm sm:text-base on-photo-muted">
-                      11 de octubre de 2026 · Registro grupal oficial
-                    </p>
-                  </div>
-                </div>
-              )}
+            <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[640px] overflow-hidden">
+              <img
+                src={archivoSrc}
+                alt={OLIMPIADAS_MEDIA.archivoAlt}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => {
+                  if (archivoSrc !== OLIMPIADAS_MEDIA.archivoFallback) {
+                    setArchivoSrc(OLIMPIADAS_MEDIA.archivoFallback);
+                  }
+                }}
+                className="w-full h-full object-cover object-center"
+              />
 
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/90 via-[#0B0704]/20 to-transparent pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/85 via-[#0B0704]/15 to-transparent pointer-events-none"
               />
 
               <figcaption className="absolute inset-x-0 bottom-0 px-5 sm:px-10 py-4 sm:py-6 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.18em] on-photo-gold">
-                  Ceremonia y Archivo · 11/10/2026
+                  Primera Edición · 11/10/2026
                 </span>
                 <span className="font-sans text-xs sm:text-sm on-photo-muted">
                   Santa Coloma, Quilmes · Buenos Aires
@@ -324,20 +296,13 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             </div>
           </figure>
 
-          {/* Estructura editorial de Palmarés lista para completarse con actas oficiales (sin datos inventados) */}
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 mt-10 sm:mt-12">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-gold/30">
-              <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-stone-100 leading-none">
+          {/* Palmarés oficial: solo se muestra cuando existan resultados reales cargados */}
+          {PALMARES_PRIMERA_EDICION.length > 0 && (
+            <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 mt-10 sm:mt-12">
+              <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-stone-100 leading-none pb-4 border-b border-gold/30">
                 Palmarés Oficial · Primera Edición
               </h3>
-              <span className="font-sans text-xs sm:text-sm text-stone-400">
-                {PALMARES_PRIMERA_EDICION.length > 0
-                  ? 'Actas registradas de la jornada'
-                  : 'Actas oficiales en carga'}
-              </span>
-            </div>
 
-            {PALMARES_PRIMERA_EDICION.length > 0 ? (
               <dl className="divide-y divide-gold/20 border-b border-gold/30">
                 {PALMARES_PRIMERA_EDICION.map((item) => (
                   <div
@@ -366,29 +331,8 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
                   </div>
                 ))}
               </dl>
-            ) : (
-              <dl className="divide-y divide-gold/20 border-b border-gold/30">
-                {PRUEBAS_CARTELERA.map((prueba) => (
-                  <div
-                    key={prueba.romano}
-                    className="py-3.5 sm:py-4 flex items-baseline justify-between gap-4"
-                  >
-                    <dt className="flex items-baseline gap-3">
-                      <span className="font-criolloSerif italic text-gold font-semibold w-6">
-                        {prueba.romano}
-                      </span>
-                      <span className="font-criolloDisplay text-xl sm:text-2xl uppercase font-bold text-stone-100">
-                        {prueba.nombre}
-                      </span>
-                    </dt>
-                    <dd className="font-sans text-xs sm:text-sm text-stone-400 text-right">
-                      Pendiente de publicación oficial
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
+            </div>
+          )}
         </section>
 
         {/* ============================================================

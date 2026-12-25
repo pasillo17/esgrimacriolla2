@@ -125,7 +125,15 @@ function staticRouteMetaPrerenderPlugin(): Plugin {
       // resuelvan los bundles JS/CSS de Vite sin importar la profundidad de la URL.
       const absoluteAssetHtml = rootHtml
         .replace(/(src|href)="\.\/assets\//g, '$1="/assets/')
-        .replace(/(src|href)='\.\/assets\//g, "$1='/assets/");
+        .replace(/(src|href)='\.\/assets\//g, "$1='/assets/")
+        .replace(/(src|href)="\.\/images\//g, '$1="/images/')
+        .replace(/(src|href)="\.\/(favicon|apple-touch-icon|site\.webmanifest)/g, '$1="/$2');
+
+      // En subrutas quitamos el preload exclusivo del emblema hero de la Home
+      const subrouteBaseHtml = absoluteAssetHtml.replace(
+        /\s*<!-- Preload LCP Hero Emblem \(WebP responsive\) -->[\s\S]*?<link[^>]+logo-390\.webp[^>]*\/>\s*/i,
+        '\n'
+      );
 
       // 1) Sincronizar dist/index.html desde la fuente única de verdad (/)
       const homeRoute = PRERENDER_ROUTES.find((r) => r.path === '/');
@@ -134,7 +142,7 @@ function staticRouteMetaPrerenderPlugin(): Plugin {
       }
 
       // 2) Fallback SPA para GitHub Pages (cualquier ruta directa o recarga)
-      fs.writeFileSync(path.join(distRoot, '404.html'), absoluteAssetHtml, 'utf-8');
+      fs.writeFileSync(path.join(distRoot, '404.html'), subrouteBaseHtml, 'utf-8');
 
       // 3) HTML prerenderizado inicial con metadatos completos para cada ruta interna
       for (const route of PRERENDER_ROUTES) {
@@ -142,7 +150,7 @@ function staticRouteMetaPrerenderPlugin(): Plugin {
         const slug = route.path.replace(/^\/+|\/+$/g, '');
         if (!slug) continue;
 
-        const routeHtml = injectRouteMeta(absoluteAssetHtml, route);
+        const routeHtml = injectRouteMeta(subrouteBaseHtml, route);
         const routeDir = path.join(distRoot, slug);
         fs.mkdirSync(routeDir, { recursive: true });
         fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { MapPin, Dumbbell, Trees, Landmark, Globe, LocateFixed, Loader2, ShieldCheck, Mountain, MessageCircle, X } from 'lucide-react';
 import { SEDES_LIST, SedeInfo } from '../data/sedesData';
+import { MEDIA_ASSETS } from '../data/mediaAssets';
 
 interface AdmissionModalProps {
   isOpen: boolean;
@@ -101,17 +101,11 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+      <div
         className="absolute inset-0 bg-void/90 backdrop-blur-md"
         onClick={onClose}
       />
-      <motion.div
-        initial={{ scale: 0.98, opacity: 0, y: 24 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.98, opacity: 0, y: 24 }}
+      <div
         className="relative w-full max-w-5xl max-h-[92dvh] sm:max-h-[90vh] bg-void border-t sm:border border-gold/30 shadow-[0_0_60px_rgba(0,0,0,0.9)] flex flex-col md:flex-row overflow-hidden rounded-t-2xl sm:rounded-sm z-10"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
@@ -128,15 +122,27 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
         <div className="hidden md:flex md:w-4/12 bg-zinc-950 relative p-10 flex-col justify-between border-r border-gold/15">
           <div className="absolute inset-0 opacity-20">
             <img
-              src="https://i.imgur.com/s65N47d.jpeg"
-              referrerPolicy="no-referrer"
+              src={MEDIA_ASSETS.visteoDuelo.src}
+              srcSet={MEDIA_ASSETS.visteoDuelo.srcSet}
+              sizes="340px"
+              width={MEDIA_ASSETS.visteoDuelo.width}
+              height={MEDIA_ASSETS.visteoDuelo.height}
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover grayscale"
               alt="Entrenamiento tradicional de Esgrima Criolla"
             />
           </div>
           <div className="relative z-10">
-            <img src="https://i.imgur.com/cbCrHDB.png" className="w-16 h-16 mb-6 opacity-90" alt="Logo" />
+            <img
+              src={MEDIA_ASSETS.logo.smallSrc}
+              width={64}
+              height={64}
+              loading="lazy"
+              decoding="async"
+              className="w-16 h-16 mb-6 opacity-90 object-contain"
+              alt="Logo Academia de Esgrima Criolla"
+            />
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-gold/15 border border-gold/30 text-gold font-display text-[0.6rem] tracking-[0.25em] uppercase font-bold mb-4">
               <ShieldCheck className="w-3.5 h-3.5" />
               Inscripciones Abiertas
@@ -214,9 +220,7 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
             )}
 
             {nearestSede && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
                 className="mt-4 p-4 border border-gold/40 bg-gold/10 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4"
               >
                 <div className="text-center sm:text-left">
@@ -236,7 +240,7 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
                   <MessageCircle className="w-4 h-4" />
                   Reservar en esta Sede
                 </a>
-              </motion.div>
+              </div>
             )}
           </div>
 
@@ -301,7 +305,7 @@ const AdmissionModal: React.FC<AdmissionModalProps> = ({ isOpen, onClose }) => {
             </a>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

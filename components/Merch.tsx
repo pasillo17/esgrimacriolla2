@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
+  ArrowLeft,
   ShieldCheck,
+  ShoppingCart,
   Truck,
   CreditCard,
   Check,
@@ -14,7 +15,8 @@ import {
 import RevealOnScroll from './RevealOnScroll';
 import SiteFooter from './SiteFooter';
 import { HeaderView } from './Header';
-import { BOOKS_CONFIG, preloadBookCovers } from './LibroDigital';
+import { BOOKS_CONFIG } from './LibroDigital';
+import { MEDIA_ASSETS, ResponsiveImageAsset } from '../data/mediaAssets';
 
 interface MerchProps {
   onBack: () => void;
@@ -38,9 +40,9 @@ const PRODUCTS = [
     edition: 'AZUL CRIOLLO',
     price: '$32.000 ARS',
     images: [
-      'https://i.imgur.com/02WkVzL.jpeg',
-      'https://i.imgur.com/lglJcJo.jpeg',
-      'https://i.imgur.com/Yf8taGR.jpeg',
+      MEDIA_ASSETS.remeraAzul1,
+      MEDIA_ASSETS.remeraAzul2,
+      MEDIA_ASSETS.remeraAzul3,
     ],
     description:
       'Tributo al mítico gaucho matrero de nuestra historia. Confeccionada en algodón peinado premium de alto gramaje, ideal tanto para el entrenamiento en pedana como para vestir con orgullo criollo todos los días.',
@@ -60,8 +62,8 @@ const PRODUCTS = [
     edition: 'ROSA PAMPA',
     price: '$32.000 ARS',
     images: [
-      'https://i.imgur.com/tymB2sh.jpeg',
-      'https://i.imgur.com/S7C7L6r.jpeg',
+      MEDIA_ASSETS.remeraRosa1,
+      MEDIA_ASSETS.remeraRosa2,
     ],
     description:
       'Diseño exclusivo de la Academia Buenas y Santas con arte ilustrado de época. Calce cómodo, tela respirable y terminación suave al tacto con despacho inmediato a todo el país.',
@@ -85,8 +87,7 @@ interface StoreBookCardItem {
   priceLabel: string;
   isFree?: boolean;
   description: string;
-  coverUrl: string;
-  coverFallback: string;
+  coverAsset: ResponsiveImageAsset;
   ctaLabel: string;
 }
 
@@ -99,8 +100,7 @@ const STORE_BOOKS: StoreBookCardItem[] = [
     priceLabel: `${BOOKS_CONFIG.esgrimaCriolla.priceArs} ARS`,
     description:
       '118 páginas ilustradas por Matías Haag sobre historia viva, armas gauchas, facón, poncho y códigos criollos.',
-    coverUrl: BOOKS_CONFIG.esgrimaCriolla.coverPrimary,
-    coverFallback: BOOKS_CONFIG.esgrimaCriolla.coverFallback,
+    coverAsset: BOOKS_CONFIG.esgrimaCriolla.coverAsset,
     ctaLabel: 'Ver libro digital',
   },
   {
@@ -111,8 +111,7 @@ const STORE_BOOKS: StoreBookCardItem[] = [
     priceLabel: `${BOOKS_CONFIG.duelosCriollos.priceArs} ARS`,
     description:
       'Relatos documentados, crónicas de campaña y códigos de honor del combate criollo en el Río de la Plata.',
-    coverUrl: BOOKS_CONFIG.duelosCriollos.coverUrl,
-    coverFallback: BOOKS_CONFIG.duelosCriollos.coverFallback,
+    coverAsset: BOOKS_CONFIG.duelosCriollos.coverAsset,
     ctaLabel: 'Ver libro digital',
   },
   {
@@ -124,40 +123,46 @@ const STORE_BOOKS: StoreBookCardItem[] = [
     isFree: true,
     description:
       'El método histórico porteño de defensa con bastón en la calle. Edición celular y edición PC en descarga directa libre.',
-    coverUrl: BOOKS_CONFIG.bastonBonafont.coverUrl,
-    coverFallback: BOOKS_CONFIG.bastonBonafont.coverFallback,
+    coverAsset: BOOKS_CONFIG.bastonBonafont.coverAsset,
     ctaLabel: 'Descargar gratis',
   },
 ];
 
-const ProductGallery: React.FC<{ images: string[]; alt: string }> = ({ images, alt }) => {
+const ProductGallery: React.FC<{
+  images: readonly ResponsiveImageAsset[];
+  alt: string;
+  priority?: boolean;
+}> = ({ images, alt, priority = false }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     if (images.length <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }, 4000);
     return () => clearInterval(interval);
   }, [images.length]);
 
+  const activeImage = images[currentIndex];
+
   return (
     <div className="absolute inset-0 w-full h-full">
-      <AnimatePresence initial={false} mode="wait">
-        <motion.img
-          key={currentIndex}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1 }}
-          src={images[currentIndex]}
-          alt={`${alt} - vista ${currentIndex + 1}`}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover filter sepia-[0.2] contrast-115 brightness-95 group-hover:scale-110 transition-transform duration-1000 ease-out"
-        />
-      </AnimatePresence>
+      <img
+        key={currentIndex}
+        src={activeImage.src}
+        srcSet={activeImage.srcSet}
+        sizes="(max-width: 768px) 92vw, 55vw"
+        width={activeImage.width}
+        height={activeImage.height}
+        alt={`${alt} - vista ${currentIndex + 1}`}
+        loading={priority && currentIndex === 0 ? 'eager' : 'lazy'}
+        fetchPriority={priority && currentIndex === 0 ? 'high' : undefined}
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover filter sepia-[0.2] contrast-115 brightness-95 group-hover:scale-105 transition-transform duration-700 ease-out"
+      />
       {images.length > 1 && (
         <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-30">
           {images.map((_, i) => (
@@ -182,24 +187,21 @@ const ProductGallery: React.FC<{ images: string[]; alt: string }> = ({ images, a
 };
 
 const StoreBookCover: React.FC<{
-  src: string;
-  fallback: string;
+  asset: ResponsiveImageAsset;
   alt: string;
   isFree?: boolean;
-}> = ({ src, fallback, alt, isFree }) => {
-  const [imgSrc, setImgSrc] = useState(src);
-
+}> = ({ asset, alt, isFree }) => {
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-gold/25 bg-[#16100B]">
       <img
-        src={imgSrc}
+        src={asset.src}
+        srcSet={asset.srcSet}
+        sizes="(max-width: 768px) 88vw, 340px"
+        width={asset.width}
+        height={asset.height}
         alt={alt}
         loading="lazy"
         decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => {
-          if (imgSrc !== fallback) setImgSrc(fallback);
-        }}
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
       />
       <div
@@ -225,10 +227,6 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
     2: 'M',
   });
 
-  useEffect(() => {
-    preloadBookCovers();
-  }, []);
-
   const handleSizeSelect = (productId: number, size: string) => {
     setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
   };
@@ -248,9 +246,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
               onClick={onBack}
               className="mb-6 min-h-[44px] px-3 group flex items-center gap-2 text-stone-400 hover:text-gold transition-colors cursor-pointer"
             >
-              <span className="material-icons-outlined text-sm group-hover:-translate-x-1 transition-transform">
-                arrow_back
-              </span>
+              <ArrowLeft className="w-4 h-4 shrink-0 group-hover:-translate-x-1 transition-transform" />
               <span className="text-xs font-display font-bold uppercase tracking-[0.2em]">
                 Volver al Inicio
               </span>
@@ -361,7 +357,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                     >
                       {/* Product Image Container */}
                       <div className="relative w-full md:w-3/5 aspect-[4/5] md:aspect-square overflow-hidden border border-gold/25 shadow-2xl z-10 rounded-md bg-[#120D0A]">
-                        <ProductGallery images={product.images} alt={product.name} />
+                        <ProductGallery images={product.images} alt={product.name} priority={idx === 0} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent md:hidden opacity-60 pointer-events-none"></div>
 
                         {product.stockLabel && (
@@ -448,9 +444,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                           <span className="relative z-10">
                             Comprar Talle {currentSize} en Mercado Libre
                           </span>
-                          <span className="material-icons-outlined relative z-10 group-hover/btn:translate-x-1 transition-transform shrink-0">
-                            shopping_cart
-                          </span>
+                          <ShoppingCart className="w-4 h-4 relative z-10 group-hover/btn:translate-x-1 transition-transform shrink-0" />
                         </a>
                       </div>
                     </div>
@@ -506,8 +500,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                   <article className="group bg-card-depth border border-gold/25 hover:border-gold/60 rounded-md p-5 flex flex-col justify-between h-full shadow-xl transition-colors">
                     <div>
                       <StoreBookCover
-                        src={book.coverUrl}
-                        fallback={book.coverFallback}
+                        asset={book.coverAsset}
                         alt={`Tapa del libro ${book.title}`}
                         isFree={book.isFree}
                       />

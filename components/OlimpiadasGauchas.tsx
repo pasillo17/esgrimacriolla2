@@ -1,35 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import SiteFooter from './SiteFooter';
 import { HeaderView } from './Header';
+import { MEDIA_ASSETS } from '../data/mediaAssets';
 
 interface OlimpiadasGauchasProps {
   onBack?: () => void;
   onNavigate: (view: HeaderView) => void;
 }
 
-/**
- * ============================================================================
- * FOTOS REALES DE OLIMPIADAS GAUCHAS (Editable en 1 línea)
- * ============================================================================
- * Reemplazá estas URLs cuando quieras subir tu foto directa de Santa Coloma.
- */
 export const OLIMPIADAS_MEDIA = {
-  heroPhoto: 'https://i.imgur.com/tQQRD6x.jpeg',
-  heroFallback: 'https://i.imgur.com/0xAYDbQ.jpeg',
+  hero: MEDIA_ASSETS.arsenalGaucho,
   heroAlt: 'Olimpiadas Gauchas — destrezas criollas y armas gauchas en acción',
-  archivoPhoto: 'https://i.imgur.com/d8AbAg9.jpeg',
-  archivoFallback: 'https://i.imgur.com/tQQRD6x.jpeg',
+  archivo: MEDIA_ASSETS.momentoCultural,
   archivoAlt:
     'Encuentro de la Primera Edición de las Olimpiadas Gauchas — 11 de octubre de 2026, Santa Coloma, Quilmes',
 };
 
-/**
- * ============================================================================
- * PALMARÉS — PRIMERA EDICIÓN (11/10/2026 · SANTA COLOMA, QUILMES)
- * ============================================================================
- * Mientras esté vacío no se renderiza ningún bloque pendiente. Al cargar
- * resultados reales, el bloque se muestra automáticamente debajo del archivo.
- */
 export interface PalmaresRegistro {
   pruebaRomano: 'I' | 'II' | 'III' | 'IV';
   pruebaNombre: string;
@@ -102,47 +88,94 @@ const REGLAS_SEGURIDAD = [
 ];
 
 const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => {
-  const [heroSrc, setHeroSrc] = useState(OLIMPIADAS_MEDIA.heroPhoto);
-  const [archivoSrc, setArchivoSrc] = useState(OLIMPIADAS_MEDIA.archivoPhoto);
+  const expandFrameRef = useRef<HTMLElement | null>(null);
+
+  // Fallback liviano para Animación C (Expand) en navegadores sin CSS `animation-timeline: view()`
+  // Solo escritorio >= 768px y desactivado con prefers-reduced-motion: reduce.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const frame = expandFrameRef.current;
+    if (!frame) return;
+
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: view()');
+
+    if (supportsScrollTimeline) return;
+
+    const mqDesktop = window.matchMedia('(min-width: 768px)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let rafId = 0;
+
+    const updateExpand = () => {
+      rafId = 0;
+      if (!mqDesktop.matches || mqReduced.matches) {
+        frame.style.setProperty('--expand-p', '1');
+        return;
+      }
+      const rect = frame.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const start = vh * 0.92;
+      const end = vh * 0.28;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      const clamped = Math.min(1, Math.max(0, raw));
+      frame.style.setProperty('--expand-p', clamped.toFixed(3));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateExpand);
+      }
+    };
+
+    updateExpand();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    mqDesktop.addEventListener('change', updateExpand);
+    mqReduced.addEventListener('change', updateExpand);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      mqDesktop.removeEventListener('change', updateExpand);
+      mqReduced.removeEventListener('change', updateExpand);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-void text-stone-200 selection:bg-gold selection:text-void overflow-x-hidden relative flex flex-col">
       <main className="flex-1 relative z-20">
         {/* ============================================================
             BLOQUE 1 — HERO PANTALLA COMPLETA A SANGRE (FOTO REAL DETRÁS)
+            Título y CTA visibles de entrada sin esperar animación.
            ============================================================ */}
         <section
           aria-label="Olimpiadas Gauchas"
           className="relative w-full min-h-[100svh] bg-[#100A06] text-[#FCF8F2] flex flex-col justify-between overflow-hidden pt-[76px] md:pt-[96px] pb-7 sm:pb-10"
         >
-          {/* Fotografía real borde a borde a sangre */}
           <img
-            src={heroSrc}
+            src={OLIMPIADAS_MEDIA.hero.src}
+            srcSet={OLIMPIADAS_MEDIA.hero.srcSet}
+            sizes="100vw"
+            width={OLIMPIADAS_MEDIA.hero.width}
+            height={OLIMPIADAS_MEDIA.hero.height}
             alt={OLIMPIADAS_MEDIA.heroAlt}
             loading="eager"
             decoding="async"
-            referrerPolicy="no-referrer"
-            onError={() => {
-              if (heroSrc !== OLIMPIADAS_MEDIA.heroFallback) {
-                setHeroSrc(OLIMPIADAS_MEDIA.heroFallback);
-              }
-            }}
+            fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
 
-          {/* Scrim oscuro direccional medido para lectura blanca y dorada sobre la foto */}
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/92 via-[#0B0704]/45 to-[#0B0704]/65 pointer-events-none"
           />
 
-          {/* Filete perimetral sobrio de afiche de época */}
           <div
             aria-hidden="true"
             className="absolute inset-x-3 sm:inset-x-6 top-[72px] md:top-[90px] bottom-3 sm:bottom-5 border border-[#E2B665]/25 pointer-events-none"
           />
 
-          {/* Crédito superior sobrio */}
           <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-3 sm:pt-5 flex items-center justify-between gap-4">
             <p className="font-display text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] on-photo-gold">
               ACADEMIA DE ESGRIMA CRIOLLA
@@ -156,7 +189,6 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             </p>
           </div>
 
-          {/* Titular monumental una palabra por línea + Disciplinas + CTA + Dato honesto */}
           <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-10 mt-auto pt-6 sm:pt-10">
             <h1 className="w-full font-criolloDisplay font-bold uppercase leading-[0.86] tracking-[-0.015em] text-[clamp(4.1rem,18vw,10.25rem)] select-none">
               <span className="block on-photo-white">OLIMPIADAS</span>
@@ -189,7 +221,6 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
 
         {/* ============================================================
             BLOQUE 2 — CARTELERA DE PULPERÍA (I · II · III · IV)
-            Sin grilla 2x2, sin tarjetas, sin íconos: tipografía pura y filetes
            ============================================================ */}
         <section
           aria-labelledby="cartelera-pruebas"
@@ -230,7 +261,6 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
               ))}
             </ol>
 
-            {/* Detalle ceremonial único de guarda pampa */}
             <div className="mt-12 sm:mt-16 flex justify-center">
               <div className="guardapampa-divider w-full max-w-md opacity-60" aria-hidden="true" />
             </div>
@@ -239,6 +269,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
 
         {/* ============================================================
             BLOQUE 3 — CEREMONIA Y ARCHIVO (PRIMERA EDICIÓN · 11/10/2026)
+            Animación C: Expand de la fotografía real al scrollear (desktop)
            ============================================================ */}
         <section
           aria-labelledby="primera-edicion"
@@ -263,40 +294,41 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             </div>
           </div>
 
-          {/* Fotografía real grande a sangre en mobile y panorámica en desktop */}
-          <figure className="w-full max-w-[1440px] mx-auto relative bg-[#120C08] overflow-hidden border-y border-gold/30">
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[640px] overflow-hidden">
-              <img
-                src={archivoSrc}
-                alt={OLIMPIADAS_MEDIA.archivoAlt}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => {
-                  if (archivoSrc !== OLIMPIADAS_MEDIA.archivoFallback) {
-                    setArchivoSrc(OLIMPIADAS_MEDIA.archivoFallback);
-                  }
-                }}
-                className="w-full h-full object-cover object-center"
-              />
+          <div className="olimpiadas-expand-wrap">
+            <figure
+              ref={expandFrameRef}
+              className="olimpiadas-expand-frame w-full max-w-[1440px] mx-auto relative bg-[#120C08] overflow-hidden border-y border-gold/30"
+            >
+              <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[640px] overflow-hidden">
+                <img
+                  src={OLIMPIADAS_MEDIA.archivo.src}
+                  srcSet={OLIMPIADAS_MEDIA.archivo.srcSet}
+                  sizes="(min-width: 1440px) 1440px, 100vw"
+                  width={OLIMPIADAS_MEDIA.archivo.width}
+                  height={OLIMPIADAS_MEDIA.archivo.height}
+                  alt={OLIMPIADAS_MEDIA.archivoAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center"
+                />
 
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/85 via-[#0B0704]/15 to-transparent pointer-events-none"
-              />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/85 via-[#0B0704]/15 to-transparent pointer-events-none"
+                />
 
-              <figcaption className="absolute inset-x-0 bottom-0 px-5 sm:px-10 py-4 sm:py-6 flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.18em] on-photo-gold">
-                  Primera Edición · 11/10/2026
-                </span>
-                <span className="font-sans text-xs sm:text-sm on-photo-muted">
-                  Santa Coloma, Quilmes · Buenos Aires
-                </span>
-              </figcaption>
-            </div>
-          </figure>
+                <figcaption className="absolute inset-x-0 bottom-0 px-5 sm:px-10 py-4 sm:py-6 flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-[0.18em] on-photo-gold">
+                    Primera Edición · 11/10/2026
+                  </span>
+                  <span className="font-sans text-xs sm:text-sm on-photo-muted">
+                    Santa Coloma, Quilmes · Buenos Aires
+                  </span>
+                </figcaption>
+              </div>
+            </figure>
+          </div>
 
-          {/* Palmarés oficial: solo se muestra cuando existan resultados reales cargados */}
           {PALMARES_PRIMERA_EDICION.length > 0 && (
             <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 mt-10 sm:mt-12">
               <h3 className="font-criolloDisplay text-2xl sm:text-3xl font-bold uppercase text-stone-100 leading-none pb-4 border-b border-gold/30">
@@ -336,7 +368,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
         </section>
 
         {/* ============================================================
-            BLOQUE 4 — SEGURIDAD CONCRETA (Breve, sin tarjeta ni íconos)
+            BLOQUE 4 — SEGURIDAD CONCRETA
            ============================================================ */}
         <section
           aria-labelledby="seguridad-pedana"
@@ -375,7 +407,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
         </section>
 
         {/* ============================================================
-            BLOQUE 5 — CIERRE MONUMENTAL OSCURO (CTA COMPETIR + ESPECTADORES)
+            BLOQUE 5 — CIERRE MONUMENTAL OSCURO
            ============================================================ */}
         <section
           aria-labelledby="cierre-pedana"

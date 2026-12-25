@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,6 +20,7 @@ import RevealOnScroll from './RevealOnScroll';
 import SiteFooter from './SiteFooter';
 import { HeaderView } from './Header';
 import { COURSE_CONFIG } from './CursoVisteador';
+import { MEDIA_ASSETS, ResponsiveImageAsset } from '../data/mediaAssets';
 
 interface LibroDigitalProps {
   onBack: () => void;
@@ -65,10 +66,9 @@ export const BOOKS_CONFIG = {
         downloadFileName: 'Baston-Bonafont-Edicion-PC.pdf',
       },
     },
-    coverUrl:
-      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Gemini_Generated_Image_e6808542bfa0aab5.jpeg',
-    coverFallback:
-      'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_e6808542bfa0aab5.jpeg?raw=true',
+    coverAsset: MEDIA_ASSETS.libroBastonBonafont,
+    coverUrl: MEDIA_ASSETS.libroBastonBonafont.src,
+    coverFallback: MEDIA_ASSETS.libroBastonBonafont.src,
   },
   esgrimaCriolla: {
     id: 'esgrima-criolla',
@@ -79,10 +79,9 @@ export const BOOKS_CONFIG = {
     isbn: '978-987-1844-47-0',
     priceArs: COURSE_CONFIG.precioLibroArs,
     paymentUrl: COURSE_CONFIG.linkLibroDigital,
-    coverPrimary:
-      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png',
-    coverFallback:
-      'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLIuFvWJ_-MEktmxSmR31ULZO4I9T_XdSSrxzv5YzWB0LX-seeboSdYA2KTo5ruIgfFB4TXnxNnExYaJoxBc5rq9SUFIAO6sdR2_RUgBGFgdqWougcoSVtKYf3kTi9Lrd2rpTgs_S_kayf/s1600/Esgrima+criolla+-+tapa+SOLnnnA3.png',
+    coverAsset: MEDIA_ASSETS.libroEsgrimaCriolla,
+    coverPrimary: MEDIA_ASSETS.libroEsgrimaCriolla.src,
+    coverFallback: MEDIA_ASSETS.libroEsgrimaCriolla.src,
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
       encodeURIComponent(
@@ -98,10 +97,9 @@ export const BOOKS_CONFIG = {
     isbn: '978-987-1844-90-6',
     priceArs: '$9.127',
     paymentUrl: '',
-    coverUrl:
-      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Gemini_Generated_Image_59c7db76f3d72c6b.jpeg',
-    coverFallback:
-      'https://github.com/pasillo17/galeriaPasillo/blob/main/Gemini_Generated_Image_59c7db76f3d72c6b.jpeg?raw=true',
+    coverAsset: MEDIA_ASSETS.libroDuelosCriollos,
+    coverUrl: MEDIA_ASSETS.libroDuelosCriollos.src,
+    coverFallback: MEDIA_ASSETS.libroDuelosCriollos.src,
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
       encodeURIComponent(
@@ -110,23 +108,8 @@ export const BOOKS_CONFIG = {
   },
 };
 
-let bookCoversPreloaded = false;
-
 export function preloadBookCovers(): void {
-  if (typeof window === 'undefined' || bookCoversPreloaded) return;
-  bookCoversPreloaded = true;
-  const urls = [
-    BOOKS_CONFIG.esgrimaCriolla.coverPrimary,
-    BOOKS_CONFIG.duelosCriollos.coverUrl,
-    BOOKS_CONFIG.bastonBonafont.coverUrl,
-  ].filter(Boolean);
-
-  urls.forEach((url) => {
-    const img = new window.Image();
-    img.referrerPolicy = 'no-referrer';
-    img.decoding = 'async';
-    img.src = url;
-  });
+  // Las tapas ahora son WebP locales con srcset y carga diferida real (sin precarga forzada).
 }
 
 type BonafontEditionKey = 'mobile' | 'desktop';
@@ -182,8 +165,7 @@ const BASTON_HIGHLIGHTS = [
 ];
 
 interface BookCoverFrameProps {
-  src: string;
-  fallbackSrc?: string;
+  asset: ResponsiveImageAsset;
   alt: string;
   eyebrow: string;
   titleLine1: string;
@@ -195,8 +177,7 @@ interface BookCoverFrameProps {
 }
 
 const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
-  src,
-  fallbackSrc,
+  asset,
   alt,
   eyebrow,
   titleLine1,
@@ -207,32 +188,19 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
   priority = false,
 }) => {
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const [currentSrc, setCurrentSrc] = useState(src);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
   useLayoutEffect(() => {
     const img = imgRef.current;
-    if (img) {
-      img.setAttribute('fetchpriority', priority ? 'high' : 'auto');
-      if (img.complete && img.naturalWidth > 0) {
-        setIsLoaded(true);
-      }
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsLoaded(true);
     }
-  }, [currentSrc, priority]);
-
-  const handleError = () => {
-    if (fallbackSrc && currentSrc !== fallbackSrc) {
-      setCurrentSrc(fallbackSrc);
-      setIsLoaded(false);
-    } else {
-      setHasFailed(true);
-    }
-  };
+  }, [asset.src]);
 
   return (
     <div className={`relative aspect-[3/4.2] w-full rounded-sm overflow-hidden ${containerClassName}`}>
-      {/* Tapa editorial animada mientras descarga (y respaldo elegante si falla) */}
+      {/* Tapa editorial de respaldo mientras carga */}
       <div
         aria-hidden={isLoaded}
         className={`absolute inset-0 p-5 flex flex-col justify-between transition-opacity duration-500 ease-out pointer-events-none ${
@@ -278,15 +246,19 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
       {!hasFailed && (
         <img
           ref={imgRef}
-          src={currentSrc}
+          src={asset.src}
+          srcSet={asset.srcSet}
+          sizes="(max-width: 640px) 78vw, 310px"
+          width={asset.width}
+          height={asset.height}
           alt={alt}
-          loading="eager"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
-          referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
-          onError={handleError}
-          className={`${imgClassName} transition-[opacity,filter] duration-500 ease-out ${
-            isLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-[6px]'
+          onError={() => setHasFailed(true)}
+          className={`${imgClassName} transition-opacity duration-500 ease-out ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
       )}
@@ -299,10 +271,6 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
     detectPreferredEdition()
   );
   const [shareCopied, setShareCopied] = useState(false);
-
-  useEffect(() => {
-    preloadBookCovers();
-  }, []);
 
   const handleSharePage = async () => {
     if (typeof window === 'undefined') return;
@@ -409,8 +377,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
               <div className="lg:col-span-4 flex justify-center">
                 <div className="w-full max-w-[290px] bg-void/70 border border-gold/30 rounded-md p-3 shadow-xl">
                   <BookCoverFrame
-                    src={BOOKS_CONFIG.esgrimaCriolla.coverPrimary}
-                    fallbackSrc={BOOKS_CONFIG.esgrimaCriolla.coverFallback}
+                    asset={BOOKS_CONFIG.esgrimaCriolla.coverAsset}
                     alt="Tapa del libro Esgrima Criolla, Armas Gauchas y otras yerbas... de Jorge Prina"
                     eyebrow={BOOKS_CONFIG.esgrimaCriolla.publisher}
                     titleLine1="Esgrima Criolla"
@@ -519,8 +486,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                 <div className="lg:col-span-4 flex justify-center">
                   <div className="w-full max-w-[290px] bg-void/70 border border-gold/30 rounded-md p-3 shadow-xl">
                     <BookCoverFrame
-                      src={BOOKS_CONFIG.duelosCriollos.coverUrl}
-                      fallbackSrc={BOOKS_CONFIG.duelosCriollos.coverFallback}
+                      asset={BOOKS_CONFIG.duelosCriollos.coverAsset}
                       alt="Tapa del libro Duelos Criollos de Jorge Prina"
                       eyebrow={BOOKS_CONFIG.duelosCriollos.publisher}
                       titleLine1="Duelos"
@@ -665,8 +631,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                       />
                       <div className="relative rounded-md p-3 bg-[#0D0A07] border border-[#E2B665]/40 shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
                         <BookCoverFrame
-                          src={BOOKS_CONFIG.bastonBonafont.coverUrl}
-                          fallbackSrc={BOOKS_CONFIG.bastonBonafont.coverFallback}
+                          asset={BOOKS_CONFIG.bastonBonafont.coverAsset}
                           alt="Tapa del libro Bastón Bonafont de Arturo Bonafont"
                           eyebrow="Buenos Aires · Siglo XX"
                           titleLine1="Bastón"

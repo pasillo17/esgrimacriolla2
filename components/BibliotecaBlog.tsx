@@ -239,7 +239,9 @@ const BibliotecaBlog: React.FC<BibliotecaBlogProps> = ({
               <img
                 src={activePost.coverImage}
                 alt={activePost.title}
-                referrerPolicy="no-referrer"
+                width={1200}
+                height={675}
+                loading="eager"
                 decoding="async"
                 className="w-full h-full object-cover"
               />
@@ -505,7 +507,9 @@ const BibliotecaBlog: React.FC<BibliotecaBlogProps> = ({
                   <img
                     src={featuredPost.coverImage}
                     alt={featuredPost.title}
-                    referrerPolicy="no-referrer"
+                    width={1200}
+                    height={675}
+                    loading="eager"
                     decoding="async"
                     className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
                   />
@@ -563,9 +567,10 @@ const BibliotecaBlog: React.FC<BibliotecaBlogProps> = ({
                         <img
                           src={post.coverImage}
                           alt={post.title}
+                          width={800}
+                          height={450}
                           loading="lazy"
                           decoding="async"
-                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

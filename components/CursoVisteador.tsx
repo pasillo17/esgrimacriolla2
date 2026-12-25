@@ -31,19 +31,19 @@ import {
   X,
 } from 'lucide-react';
 import { useTheme } from '../services/themeService';
+import { MEDIA_ASSETS } from '../data/mediaAssets';
 
 // ============================================================================
 // CONFIGURACIÓN EDITABLE DEL CURSO "DE CERO A VISTEADOR"
 // Reemplazá estos valores con tus enlaces reales y datos del curso.
 // No requiere backend ni claves privadas.
 // ============================================================================
-export const COURSE_COVER_IMAGE = '/logo.png';
+export const COURSE_COVER_IMAGE = MEDIA_ASSETS.logo.smallSrc;
 
 export const COURSE_CONFIG = {
   // Imagen destacada de presentación en el Hero (glow fijo + destello en relieve sobre la silueta)
-  heroShowcaseImage:
-    'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Dise%C3%B1o%20sin%20t%C3%ADtulo.png',
-  heroBackdropImage: 'https://i.imgur.com/s65N47d.jpeg',
+  heroShowcaseImage: MEDIA_ASSETS.cursoShowcase.src,
+  heroBackdropImage: MEDIA_ASSETS.visteoDuelo.src,
   portadaImagen: COURSE_COVER_IMAGE,
 
   // Precios y Links de Pago — Argentina (Mercado Pago)
@@ -101,7 +101,7 @@ export const COURSE_CONFIG = {
   resumenTemario: 'Curso en video · 7 niveles progresivos · Acceso de por vida · A tu ritmo',
 
   // Trayectoria en 3 líneas del Maestro Jorge Prina (Sección 5)
-  maestroFoto: 'https://i.imgur.com/pTL2uLq.png',
+  maestroFoto: MEDIA_ASSETS.maestroJorgePrina.src,
   maestroLineas: [
     'Maestro fundador de la Academia de Esgrima Criolla, con más de 20 años dedicados al rescate, la investigación y la enseñanza del combate gaucho.',
     'Dirige 7 sedes presenciales en Argentina y forma alumnos e instructores que mantienen viva la esgrima criolla dentro y fuera del país.',
@@ -675,12 +675,14 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
           {/* Fotografía atmosférica con veladura festiva carmesí / pino / noche */}
           <img
-            src={COURSE_CONFIG.heroBackdropImage}
+            src={MEDIA_ASSETS.visteoDuelo.src}
+            srcSet={MEDIA_ASSETS.visteoDuelo.srcSet}
+            sizes="100vw"
             alt="Práctica de Esgrima Criolla con facón y poncho"
-            width={1600}
-            height={1067}
+            width={MEDIA_ASSETS.visteoDuelo.width}
+            height={MEDIA_ASSETS.visteoDuelo.height}
+            loading="eager"
             decoding="async"
-            referrerPolicy="no-referrer"
             className="cv-backdrop-enter absolute inset-0 w-full h-full object-cover object-[66%_center] opacity-18 lg:opacity-15 pointer-events-none"
           />
           <div
@@ -730,13 +732,11 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 style={{ animationDelay: '70ms' }}
               >
                 <img
-                  src="/logo.png"
-                  onError={(e) => {
-                    e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
-                  }}
+                  src={MEDIA_ASSETS.logo.smallSrc}
                   alt="Logo Academia de Esgrima Criolla"
                   width={48}
                   height={48}
+                  loading="eager"
                   decoding="async"
                   className="w-12 h-12 object-contain drop-shadow-[0_4px_14px_rgba(207,160,82,0.3)]"
                 />
@@ -866,13 +866,15 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 />
                 <div className="relative inline-block w-full transition-transform duration-300 hover:scale-[1.02]">
                   <img
-                    src={COURSE_CONFIG.heroShowcaseImage}
+                    src={MEDIA_ASSETS.cursoShowcase.src}
+                    srcSet={MEDIA_ASSETS.cursoShowcase.srcSet}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 590px, 660px"
                     alt="De Cero a Visteador — Curso online de Esgrima Criolla"
-                    width={1024}
-                    height={1024}
+                    width={MEDIA_ASSETS.cursoShowcase.width}
+                    height={MEDIA_ASSETS.cursoShowcase.height}
                     decoding="async"
                     loading="eager"
-                    referrerPolicy="no-referrer"
+                    fetchPriority="high"
                     className="relative z-10 w-full h-auto max-h-[640px] sm:max-h-[700px] lg:max-h-[780px] object-contain drop-shadow-[0_0_24px_rgba(207,160,82,0.42)]"
                   />
 
@@ -1247,14 +1249,15 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             <div data-cv-reveal="" className="cv-surface-dark relative z-10 p-3 clip-facon-lg">
               <div className="border border-[#5899CC]/45 p-4 bg-[#0D1118]/90">
                 <img
-                  src={COURSE_CONFIG.maestroFoto}
+                  src={MEDIA_ASSETS.maestroJorgePrina.src}
+                  srcSet={MEDIA_ASSETS.maestroJorgePrina.srcSet}
+                  sizes="(max-width: 640px) 224px, 310px"
                   alt="Maestro Jorge Prina — Director de la Academia de Esgrima Criolla"
-                  width={620}
-                  height={760}
+                  width={MEDIA_ASSETS.maestroJorgePrina.width}
+                  height={MEDIA_ASSETS.maestroJorgePrina.height}
                   loading="lazy"
                   decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-56 sm:w-68 lg:w-full max-w-[310px] h-auto object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.8)]"
+                  className="w-56 sm:w-68 lg:w-full max-w-[310px] h-auto object-contain drop-shadow-[0_16px_24px_rgba(0,0,0,0.65)]"
                 />
               </div>
             </div>
@@ -2530,14 +2533,15 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
            ============================================================ */}
         <section className="cv-section-pad relative py-20 sm:py-28 px-5 sm:px-8 text-center flex items-center justify-center min-h-[540px] overflow-hidden bg-[#0A0806] border-t border-[#CFA052]/25">
           <img
-            src={COURSE_CONFIG.heroBackdropImage}
+            src={MEDIA_ASSETS.visteoDuelo.src}
+            srcSet={MEDIA_ASSETS.visteoDuelo.srcSet}
+            sizes="100vw"
             alt=""
             aria-hidden="true"
-            width={1600}
-            height={1067}
+            width={MEDIA_ASSETS.visteoDuelo.width}
+            height={MEDIA_ASSETS.visteoDuelo.height}
             loading="lazy"
             decoding="async"
-            referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-[center_35%] opacity-20 pointer-events-none"
           />
           <div
@@ -2550,10 +2554,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
           <div data-cv-reveal="" className="relative z-10 max-w-[820px] mx-auto w-full">
             <img
-              src="/logo.png"
-              onError={(e) => {
-                e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
-              }}
+              src={MEDIA_ASSETS.logo.smallSrc}
               alt="Escudo Academia de Esgrima Criolla"
               width={64}
               height={64}

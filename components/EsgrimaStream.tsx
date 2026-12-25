@@ -15,7 +15,9 @@ import {
   Users,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
+import YouTubeFacade from './YouTubeFacade';
 import { STREAM_LIVE_CONTROL, useIsStreamLive } from '../data/streamStatus';
+import { MEDIA_ASSETS, ResponsiveImageAsset } from '../data/mediaAssets';
 
 // ============================================================================
 // BLOQUE ÚNICO EDITABLE — ESGRIMA CRIOLLA STREAM
@@ -34,6 +36,7 @@ export interface StreamVideoItem {
   titulo: string;
   descripcion: string;
   youtubeUrl: string; // Acepta link completo (watch?v=, youtu.be/, live/) o ID de YouTube
+  poster: ResponsiveImageAsset;
 }
 
 export const STREAM_CONFIG = {
@@ -48,7 +51,7 @@ export const STREAM_CONFIG = {
       'Charlas en vivo sobre esgrima criolla, historia del combate gaucho, técnica tradicional y cultura de nuestra tierra.',
     textoBotonYoutube: 'Ver en YouTube',
     linkCanalYoutube: 'https://www.youtube.com/c/esgrimacriolla',
-    imagenFondoHero: 'https://i.imgur.com/s65N47d.jpeg',
+    imagenFondoHero: MEDIA_ASSETS.visteoDuelo.src,
   },
 
   // 2. PRÓXIMO STREAM
@@ -70,7 +73,7 @@ export const STREAM_CONFIG = {
 
   // 3. EQUIPO E INTEGRANTES (foto grupal + 4 perfiles editables)
   equipo: {
-    fotoGrupalUrl: '/assets/aistudio/20260926_200638_64d6755e.jpg',
+    fotoGrupalUrl: MEDIA_ASSETS.streamEquipo.src,
     fotoGrupalAlt:
       'Conductores de Esgrima Criolla Stream: Cristian Ciarlo, Luisina Montero, Jorge Prina y Ariel "Doc" Antivero',
     epigrafeFoto: 'Cristian Ciarlo · Luisina Montero · Jorge Prina · Ariel "Doc" Antivero',
@@ -115,6 +118,7 @@ export const STREAM_CONFIG = {
       descripcion:
         'Recorrido a fondo por los cuchillos tradicionales rioplatenses, sus tipos de hojas, usos e historia en el campo.',
       youtubeUrl: 'https://www.youtube.com/live/5wMPLDCFdBY?si=MSOhOBrJ-F4L6BAg',
+      poster: MEDIA_ASSETS.streamVid1,
     },
     {
       id: 'defensa-personal-esgrima-criolla',
@@ -122,6 +126,7 @@ export const STREAM_CONFIG = {
       descripcion:
         'Análisis sobre los principios defensivos, la lectura de distancia y la vigencia práctica de nuestra esgrima.',
       youtubeUrl: 'https://www.youtube.com/live/tTSjQ2x1ZhY?si=DaM3zbL9BtNAL0TL',
+      poster: MEDIA_ASSETS.streamVid2,
     },
     {
       id: 'mitos-y-verdades-del-gaucho',
@@ -129,6 +134,7 @@ export const STREAM_CONFIG = {
       descripcion:
         'Charla abierta desarmando mitos populares y rescatando la verdadera historia y cultura del gaucho.',
       youtubeUrl: 'https://www.youtube.com/live/02zUYKP-W-U?si=CL_Fgpit8DPxDb7s',
+      poster: MEDIA_ASSETS.streamVid3,
     },
   ] as StreamVideoItem[],
 
@@ -346,9 +352,7 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
     const prevTitle = document.title;
     const streamTitle = `Esgrima Criolla Stream | ${lema}`;
     const streamDescription = `${lema} ${hero.bajada}`;
-    const streamImage = equipo.fotoGrupalUrl.startsWith('/')
-      ? `${window.location.origin}${equipo.fotoGrupalUrl}`
-      : equipo.fotoGrupalUrl;
+    const streamImage = `${window.location.origin}/og/stream.jpg`;
     const basePath = window.location.pathname
       .replace(/\/esgrima-criolla-stream(?:\/index\.html)?\/?$/i, '')
       .replace(/\/index\.html$/i, '')
@@ -495,11 +499,15 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
            ============================================================ */}
         <section className="relative overflow-hidden border-b border-gold/15">
           <img
-            src={hero.imagenFondoHero}
+            src={MEDIA_ASSETS.visteoDuelo.src}
+            srcSet={MEDIA_ASSETS.visteoDuelo.srcSet}
+            sizes="100vw"
+            width={MEDIA_ASSETS.visteoDuelo.width}
+            height={MEDIA_ASSETS.visteoDuelo.height}
             alt="Atmósfera de Esgrima Criolla"
             loading="eager"
+            fetchPriority="high"
             decoding="async"
-            referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.11] pointer-events-none"
           />
           <div
@@ -824,9 +832,13 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                 <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden">
                   {hasValidGroupPhoto ? (
                     <img
-                      src={equipo.fotoGrupalUrl}
+                      src={MEDIA_ASSETS.streamEquipo.src}
+                      srcSet={MEDIA_ASSETS.streamEquipo.srcSet}
+                      sizes="(max-width: 640px) 94vw, (max-width: 1200px) 92vw, 1152px"
+                      width={MEDIA_ASSETS.streamEquipo.width}
+                      height={MEDIA_ASSETS.streamEquipo.height}
                       alt={equipo.fotoGrupalAlt}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       onError={() => setGroupPhotoFailed(true)}
                       className="w-full h-full object-cover object-[50%_20%]"
@@ -937,14 +949,12 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                     <article className="stream-glass-card stream-card-hover rounded-2xl overflow-hidden h-full flex flex-col">
                       <div className="relative aspect-video w-full bg-black border-b border-gold/15 overflow-hidden">
                         {videoId ? (
-                          <iframe
-                            src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
+                          <YouTubeFacade
+                            videoId={videoId}
                             title={video.titulo}
-                            loading="lazy"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                            className="w-full h-full border-0"
+                            poster={video.poster}
+                            posterAlt={`Miniatura del episodio ${video.titulo}`}
+                            sizes="(max-width: 768px) 94vw, (max-width: 1024px) 46vw, 360px"
                           />
                         ) : (
                           <a
@@ -955,12 +965,15 @@ const EsgrimaStream: React.FC<EsgrimaStreamProps> = ({ onBack }) => {
                             className="group relative w-full h-full flex flex-col items-center justify-center p-5 text-center"
                           >
                             <img
-                              src={hero.imagenFondoHero}
+                              src={MEDIA_ASSETS.visteoDuelo.src}
+                              srcSet={MEDIA_ASSETS.visteoDuelo.srcSet}
+                              sizes="(max-width: 768px) 94vw, 360px"
+                              width={MEDIA_ASSETS.visteoDuelo.width}
+                              height={MEDIA_ASSETS.visteoDuelo.height}
                               alt=""
                               aria-hidden="true"
                               loading="lazy"
                               decoding="async"
-                              referrerPolicy="no-referrer"
                               className="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/35" />

@@ -2,6 +2,7 @@ import React from 'react';
 import RevealOnScroll from './RevealOnScroll';
 import { HeaderView } from './Header';
 import { OFFICIAL_INSTAGRAM_URL, SEDES_LIST } from '../data/sedesData';
+import { MEDIA_ASSETS } from '../data/mediaAssets';
 
 interface SiteFooterProps {
   onNavigate: (view: HeaderView) => void;
@@ -33,11 +34,9 @@ const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <RevealOnScroll className="w-full flex flex-col items-center">
           <div className="mb-7 flex justify-center w-full">
             <img
-              src="/logo.png"
-              onError={(e) => {
-                e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
-              }}
-              referrerPolicy="no-referrer"
+              src={MEDIA_ASSETS.logo.smallSrc}
+              srcSet={MEDIA_ASSETS.logo.srcSet}
+              sizes="112px"
               loading="lazy"
               decoding="async"
               width={112}

@@ -30,7 +30,7 @@ const createSealMarkerIcon = (isCentral: boolean, isSelected: boolean): L.DivIco
     html: `
       <div style="width:${outerSize}px;height:${outerSize}px;display:flex;align-items:center;justify-content:center;">
         <div style="width:${circleSize}px;height:${circleSize}px;border-radius:9999px;background:${bgColor};border:${borderWidth}px solid #1C130D;box-shadow:${ringShadow};display:flex;align-items:center;justify-content:center;transform:${isSelected ? 'scale(1.06)' : 'scale(1)'};transition:transform 150ms ease;">
-          <img src="/logo.png" alt="" width="${logoSize}" height="${logoSize}" style="width:${logoSize}px;height:${logoSize}px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(28,19,13,0.35));" />
+          <img src="/images/logo-160.webp" alt="" width="${logoSize}" height="${logoSize}" decoding="async" style="width:${logoSize}px;height:${logoSize}px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(28,19,13,0.35));" />
         </div>
       </div>
     `,

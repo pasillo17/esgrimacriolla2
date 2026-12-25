@@ -16,12 +16,12 @@ export interface BlogPost {
 }
 
 const FALLBACK_IMAGES = [
-  'https://i.imgur.com/s65N47d.jpeg',
-  'https://i.imgur.com/tQQRD6x.jpeg',
-  'https://i.imgur.com/d8AbAg9.jpeg',
-  'https://i.imgur.com/0xAYDbQ.jpeg',
-  'https://i.imgur.com/02WkVzL.jpeg',
-  'https://i.imgur.com/lglJcJo.jpeg',
+  '/images/visteo-duelo-800.webp',
+  '/images/arsenal-gaucho-800.webp',
+  '/images/momento-cultural-800.webp',
+  '/images/acondicionamiento-fisico-800.webp',
+  '/images/remera-azul-1-800.webp',
+  '/images/remera-azul-2-800.webp',
 ];
 
 export function slugifyTitle(text: string): string {
@@ -64,7 +64,7 @@ export const CURATED_BLOG_POSTS: BlogPost[] = [
     tags: ['Facón', 'Guardia Criolla', 'Oplotecología'],
     summary:
       'Estudio técnico e histórico sobre el facón rioplatense: tipología de hojas, gavilanes en "S" o en "U", empuñadura tradicional y equilibrio en el duelo criollo.',
-    coverImage: 'https://i.imgur.com/s65N47d.jpeg',
+    coverImage: '/images/visteo-duelo-800.webp',
     readingTimeMinutes: 3,
     originalUrl: 'https://esgrimacriolla.blogspot.com/',
     author: 'Maestro Jorge Prina',
@@ -84,7 +84,7 @@ export const CURATED_BLOG_POSTS: BlogPost[] = [
     tags: ['Visteo', 'Duelo Criollo', 'Entrenamiento'],
     summary:
       'La tradición del visteo con tizón tiznado, caña o dedo tiznado con hollín de pava como método autóctono de velocidad, vista y distancia.',
-    coverImage: 'https://i.imgur.com/0xAYDbQ.jpeg',
+    coverImage: '/images/acondicionamiento-fisico-800.webp',
     readingTimeMinutes: 2,
     originalUrl: 'https://esgrimacriolla.blogspot.com/',
     author: 'Maestro Jorge Prina',
@@ -102,7 +102,7 @@ export const CURATED_BLOG_POSTS: BlogPost[] = [
     tags: ['Poncho', 'Armas Dobles', 'Defensa'],
     summary:
       'El poncho arrollado al antebrazo izquierdo no solo ataja cortes y estocadas: funciona como cortina visual, plomada de golpeo y trampa para envolver el hierro contrario.',
-    coverImage: 'https://i.imgur.com/tQQRD6x.jpeg',
+    coverImage: '/images/arsenal-gaucho-800.webp',
     readingTimeMinutes: 2,
     originalUrl: 'https://esgrimacriolla.blogspot.com/',
     author: 'Maestro Jorge Prina',

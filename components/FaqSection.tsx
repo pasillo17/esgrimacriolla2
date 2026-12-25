@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, ShieldCheck, MessageCircle } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 
@@ -8,32 +7,32 @@ const FAQS = [
     question: '¿Necesito experiencia previa en artes marciales o buen estado físico para empezar?',
     answer:
       'No, en absoluto. El método de Buenas y Santas está diseñado para que cualquier persona pueda iniciarse desde cero, sin importar su edad ni su condición física actual. Aprenderás paso a paso desde la guardia criolla, el desplazamiento y el manejo básico hasta técnicas avanzadas a tu propio ritmo.',
-    tag: 'Iniciación desde cero'
+    tag: 'Iniciación desde cero',
   },
   {
     question: '¿Tengo que comprar facón, poncho o equipo para entrenar?',
     answer:
       'No tenés que comprar nada. En todas las clases la academia te entrega todo el material de entrenamiento (poncho y cuchillos de práctica sin filo). Solo tenés que traer ganas de aprender y ropa cómoda.',
-    tag: 'Material incluido en todas las clases'
+    tag: 'Material incluido en todas las clases',
   },
   {
     question: '¿Es peligroso el entrenamiento? ¿Cómo se cuida la integridad física?',
     answer:
       'La seguridad y la camaradería son sagradas en nuestro fogón. Jamás se entrena con armas de filo real durante las prácticas formativas. Utilizamos simuladores seguros, progresión técnica controlada y supervisión constante de instructores certificados por el Maestro Jorge Prina.',
-    tag: '100% seguro y supervisado'
+    tag: '100% seguro y supervisado',
   },
   {
     question: '¿Qué pasa si vivo lejos de las sedes presenciales o en otra provincia/país?',
     answer:
       'Podés formarte desde cualquier rincón del país o del mundo a través de nuestra Academia Online. Contamos con el curso De Cero a Visteador, Clases Personalizadas en vivo con corrección por video, el Curso de Monitor y el Curso Universitario de Cultura Gaucha con Certificación Oficial de la Universidad Nacional de Catamarca.',
-    tag: 'Modalidad online y federal'
+    tag: 'Modalidad online y federal',
   },
   {
     question: '¿Cómo compro las remeras oficiales "Juan Moreira" y cómo es el envío?',
     answer:
       'Toda nuestra indumentaria oficial en algodón 100% peinado premium ($32.000 ARS) se adquiere directamente a través de Mercado Libre con Compra Protegida. Elegís tu talle (S, M, L o XL) en nuestra tienda y recibís el pedido en la puerta de tu casa en cualquier punto del país.',
-    tag: 'Compra protegida Mercado Libre'
-  }
+    tag: 'Compra protegida Mercado Libre',
+  },
 ];
 
 const RESERVE_WHATSAPP_URL =
@@ -46,7 +45,10 @@ const FaqSection: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="preguntas-frecuentes" className="py-16 md:py-28 bg-card-depth relative border-t border-gold/15 overflow-hidden">
+    <section
+      id="preguntas-frecuentes"
+      className="py-16 md:py-28 bg-card-depth relative border-t border-gold/15 overflow-hidden"
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <RevealOnScroll direction="down">
           <div className="flex flex-col items-center text-center mb-10 md:mb-14">
@@ -69,16 +71,17 @@ const FaqSection: React.FC = () => {
           {FAQS.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
-              <RevealOnScroll key={index} delay={index * 50}>
+              <RevealOnScroll key={index} delay={index * 45}>
                 <div
-                  className={`border transition-all duration-300 rounded-md overflow-hidden ${
+                  className={`border transition-colors duration-200 rounded-md overflow-hidden ${
                     isOpen
-                      ? 'bg-void/90 border-gold/45 shadow-[0_0_24px_rgba(212,170,106,0.12)]'
+                      ? 'bg-void/90 border-gold/45 shadow-lg'
                       : 'bg-void/55 border-gold/15 hover:border-gold/35'
                   }`}
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : index)}
                     className="w-full px-5 py-4 sm:px-7 sm:py-5 text-left flex items-center justify-between gap-4 group cursor-pointer"
                   >
@@ -91,7 +94,7 @@ const FaqSection: React.FC = () => {
                       </h3>
                     </div>
                     <div
-                      className={`w-9 h-9 flex-shrink-0 rounded-md border flex items-center justify-center transition-all duration-300 ${
+                      className={`w-9 h-9 flex-shrink-0 rounded-md border flex items-center justify-center transition-transform duration-200 ${
                         isOpen
                           ? 'bg-gold text-void border-gold rotate-180'
                           : 'border-gold/30 text-gold group-hover:border-gold'
@@ -101,22 +104,13 @@ const FaqSection: React.FC = () => {
                     </div>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: 'easeInOut' }}
-                      >
-                        <div className="px-5 pb-5 sm:px-7 sm:pb-6 pt-3 border-t border-gold/10">
-                          <p className="font-sans text-stone-200 text-sm sm:text-base leading-relaxed">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {isOpen && (
+                    <div className="px-5 pb-5 sm:px-7 sm:pb-6 pt-3 border-t border-gold/10">
+                      <p className="font-sans text-stone-200 text-sm sm:text-base leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </RevealOnScroll>
             );
@@ -124,7 +118,7 @@ const FaqSection: React.FC = () => {
         </div>
 
         {/* Focused Closing CTA: Reservar Clase */}
-        <RevealOnScroll delay={200}>
+        <RevealOnScroll delay={150}>
           <div className="mt-12 md:mt-16 p-6 sm:p-10 bg-void border border-gold/30 rounded-lg shadow-2xl">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="text-center md:text-left max-w-xl">
@@ -140,7 +134,7 @@ const FaqSection: React.FC = () => {
                 href={RESERVE_WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full md:w-auto min-h-[52px] px-8 py-3.5 bg-gold text-void font-display font-bold text-sm sm:text-base hover:bg-stone-100 transition-colors shadow-[0_0_24px_rgba(212,170,106,0.28)] flex items-center justify-center gap-2.5 rounded-md whitespace-nowrap shrink-0"
+                className="w-full md:w-auto min-h-[52px] px-8 py-3.5 bg-gold text-void font-display font-bold text-sm sm:text-base hover:bg-stone-100 transition-colors shadow-lg flex items-center justify-center gap-2.5 rounded-md whitespace-nowrap shrink-0"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>Reservar Clase</span>

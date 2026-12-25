@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion, Variants } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface RevealOnScrollProps {
   children: React.ReactNode;
@@ -9,43 +8,68 @@ interface RevealOnScrollProps {
   direction?: 'up' | 'down' | 'left' | 'right' | 'none';
 }
 
-const RevealOnScroll: React.FC<RevealOnScrollProps> = ({ 
-  children, 
-  className = "", 
-  threshold = 0.1, 
+const RevealOnScroll: React.FC<RevealOnScrollProps> = ({
+  children,
+  className = '',
+  threshold = 0.08,
   delay = 0,
-  direction = 'up'
+  direction = 'up',
 }) => {
-  const variants: Variants = {
-    hidden: { 
-      opacity: 0,
-      y: direction === 'up' ? 40 : direction === 'down' ? -40 : 0,
-      x: direction === 'left' ? 40 : direction === 'right' ? -40 : 0,
-      scale: 0.95
-    },
-    visible: { 
-      opacity: 1,
-      y: 0,
-      x: 0,
-      scale: 1,
-      transition: {
-        duration: 1,
-        delay: delay / 1000,
-        ease: "easeOut"
-      }
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [state, setState] = useState<'pending' | 'visible'>('visible');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setState('visible');
+      return;
     }
-  };
+
+    const el = ref.current;
+    if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      setState('visible');
+      return;
+    }
+
+    setState('pending');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setState('visible');
+          observer.disconnect();
+        }
+      },
+      { threshold, rootMargin: '0px 0px -4% 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [threshold]);
+
+  const offsetX = direction === 'left' ? '22px' : direction === 'right' ? '-22px' : '0px';
+  const offsetY = direction === 'up' ? '20px' : direction === 'down' ? '-16px' : '0px';
 
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: threshold }}
-      variants={variants}
-      className={className}
+    <div
+      ref={ref}
+      className={`reveal-block ${state === 'pending' ? 'reveal-pending' : 'reveal-visible'} ${className}`}
+      style={
+        {
+          '--reveal-x': offsetX,
+          '--reveal-y': offsetY,
+          transitionDelay: state === 'visible' && delay > 0 ? `${Math.min(delay, 240)}ms` : '0ms',
+        } as React.CSSProperties
+      }
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 

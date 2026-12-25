@@ -1,3 +1,5 @@
+import { MEDIA_ASSETS, ResponsiveImageAsset } from './mediaAssets';
+
 export type SedeZone = 'amba' | 'bariloche';
 export type SedeMapFilter = 'all' | SedeZone;
 
@@ -10,6 +12,7 @@ export interface SedeInfo {
   shortSchedule: string;
   instructor: string;
   image: string;
+  media: ResponsiveImageAsset;
   mapUrl: string;
   instagramUrl: string;
   zone: SedeZone;
@@ -33,13 +36,13 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Esgrima Criolla: Sáb 10:00 - 12:00hs · Bastón Bonafont: Sáb 12:00 - 13:00hs',
     shortSchedule: 'Sábados 10:00 a 13:00hs',
     instructor: 'Maestro Jorge Prina · Prof. Florentino Abad Troncoso',
-    image: 'https://i.ytimg.com/vi/p_MVjDzK4v8/maxresdefault.jpg',
+    image: MEDIA_ASSETS.sedeCentralVideo.src,
+    media: MEDIA_ASSETS.sedeCentralVideo,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Bartolome+Mitre+1851,+CABA',
     instagramUrl: OFFICIAL_INSTAGRAM_URL,
     zone: 'amba',
     isCentral: true,
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim: 1851, Bartolomé Mitre, Balvanera, CABA
     coords: { lat: -34.6079464, lng: -58.3928155 },
   },
   {
@@ -50,12 +53,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Jueves 19:00 - 20:30hs',
     shortSchedule: 'Jueves 19:00 - 20:30hs',
     instructor: 'Maestro Jorge Prina',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Palacio_Municipal_de_La_Plata_20..JPG/1280px-Palacio_Municipal_de_La_Plata_20..JPG',
+    image: MEDIA_ASSETS.sedeLaPlata.src,
+    media: MEDIA_ASSETS.sedeLaPlata,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sindicato+Grafico+Platense,+Calle+6+1174,+La+Plata',
     instagramUrl: OFFICIAL_INSTAGRAM_URL,
     zone: 'amba',
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim: Sindicato Gráfico Platense, Calle 6 Nº 1174, La Plata
     coords: { lat: -34.9171662, lng: -57.9440481 },
   },
   {
@@ -66,12 +69,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Mar y Jue 8:30hs · Lun y Vie 19:00hs',
     shortSchedule: 'Mar y Jue 8:30hs · Lun y Vie 19:00hs',
     instructor: 'Inst. Augusto Miranda',
-    image: 'https://www.lanus.gob.ar/storage/fichas/imagenes/whatsapp-image-2024-09-24-at-51236-pm-Dlg7w.jpeg',
+    image: MEDIA_ASSETS.sedeZonaSur.src,
+    media: MEDIA_ASSETS.sedeZonaSur,
     mapUrl: 'https://maps.app.goo.gl/vQTk5ugv5eXhjrMt9',
     instagramUrl: 'https://www.instagram.com/agus_esgrimacriolla/',
     zone: 'amba',
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim y enlace oficial: Enrique Fernández 2066, Lanús Oeste
     coords: { lat: -34.6910605, lng: -58.4072681 },
   },
   {
@@ -82,12 +85,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Jueves 19:00 - 21:00hs',
     shortSchedule: 'Jueves 19:00 - 21:00hs',
     instructor: 'Inst. Eliseo Dulon',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/2/28/Plaza_Juan_Jos%C3%A9_Paso.jpg',
+    image: MEDIA_ASSETS.sedeBelgrano.src,
+    media: MEDIA_ASSETS.sedeBelgrano,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Plaza+Juan+Jose+Paso,+Moldes+1300,+CABA',
     instagramUrl: 'https://www.instagram.com/esgrima_criolla_belgrano/',
     zone: 'amba',
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim: Plaza Juan José Paso, Moldes 1300, CABA
     coords: { lat: -34.5700882, lng: -58.4533538 },
   },
   {
@@ -98,12 +101,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Miércoles 19:00 - 20:00hs',
     shortSchedule: 'Miércoles 19:00 - 20:00hs',
     instructor: 'Inst. Luisina Montero',
-    image: 'https://turismo.buenosaires.gob.ar/sites/turismo/files/parque_rivadavia_1200_0.jpg',
+    image: MEDIA_ASSETS.sedeCaballito.src,
+    media: MEDIA_ASSETS.sedeCaballito,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Parque+Rivadavia,+CABA',
     instagramUrl: 'https://www.instagram.com/esgrimacriolla.caballito/',
     zone: 'amba',
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim: Parque Rivadavia, Caballito, CABA
     coords: { lat: -34.6178371, lng: -58.4334818 },
   },
   {
@@ -114,12 +117,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Martes y Jueves 19:30hs',
     shortSchedule: 'Martes y Jueves 19:30hs',
     instructor: 'Inst. Walter Medel',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg/1280px-Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg',
+    image: MEDIA_ASSETS.sedeBariloche.src,
+    media: MEDIA_ASSETS.sedeBariloche,
     mapUrl: 'https://maps.app.goo.gl/PFrZZNDaiDeYAAc19',
     instagramUrl: 'https://www.instagram.com/p_oncho1980/',
     zone: 'bariloche',
     coordsVerified: true,
-    // Verificado vía OpenStreetMap Nominatim y enlace oficial: Gimnasio Pedro Estremador, Beschtedt 279, Bariloche
     coords: { lat: -41.1348833, lng: -71.3029252 },
   },
   {
@@ -130,12 +133,12 @@ export const SEDES_LIST: SedeInfo[] = [
     schedule: 'Sábados 18:00hs',
     shortSchedule: 'Sábados 18:00hs',
     instructor: 'Inst. Ismael Devalle',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg/1280px-Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg',
+    image: MEDIA_ASSETS.sedeBariloche.src,
+    media: MEDIA_ASSETS.sedeBariloche,
     mapUrl: 'https://maps.app.goo.gl/wR2ccySjM5dXHowm7',
     instagramUrl: 'https://www.instagram.com/esgrimacriollabariloche/',
     zone: 'bariloche',
     coordsVerified: true,
-    // Verificado vía enlace oficial del lugar: Salón Bailarás, Morales y Albarracín, Bariloche
     coords: { lat: -41.1388555, lng: -71.3106422 },
   },
 ];

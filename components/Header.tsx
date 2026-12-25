@@ -1,8 +1,8 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../services/themeService';
 import { useIsStreamLive } from '../data/streamStatus';
+import { MEDIA_ASSETS } from '../data/mediaAssets';
 
 export type HeaderView =
   | 'home'
@@ -67,12 +67,11 @@ const Header: React.FC<HeaderProps> = ({
           >
             <div className="relative mr-2 md:mr-2.5 shrink-0">
               <img
-                src="/logo.png"
-                onError={(e) => {
-                  e.currentTarget.src = 'https://i.imgur.com/cbCrHDB.png';
-                }}
-                referrerPolicy="no-referrer"
-                className="w-9 h-9 md:w-10 md:h-10 logo-glow opacity-95 group-hover:opacity-100 transition-opacity object-contain"
+                src={MEDIA_ASSETS.logo.smallSrc}
+                srcSet={MEDIA_ASSETS.logo.srcSet}
+                sizes="40px"
+                decoding="async"
+                className="w-9 h-9 md:w-10 md:h-10 opacity-95 group-hover:opacity-100 transition-opacity object-contain"
                 alt="Logo Academia de Esgrima Criolla"
                 width={40}
                 height={40}
@@ -156,61 +155,55 @@ const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Menu Drawer */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.nav
-            aria-label="Navegación móvil"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden bg-void/98 border-b border-gold/25 backdrop-blur-xl absolute w-full top-16 md:top-20 left-0 overflow-y-auto max-h-[calc(100dvh-4rem)] shadow-2xl"
-            style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
-          >
-            <div className="px-4 pt-3 pb-4 space-y-1.5 flex flex-col items-stretch">
-              {NAV_ITEMS.map((item) => {
-                const isActive =
-                  currentView === item.viewKey ||
-                  (item.viewKey === 'merch' && currentView === 'libro-digital');
+      {isMenuOpen && (
+        <nav
+          aria-label="Navegación móvil"
+          className="lg:hidden bg-void/98 border-b border-gold/25 backdrop-blur-xl absolute w-full top-16 md:top-20 left-0 overflow-y-auto max-h-[calc(100dvh-4rem)] shadow-2xl"
+          style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+        >
+          <div className="px-4 pt-3 pb-4 space-y-1.5 flex flex-col items-stretch">
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                currentView === item.viewKey ||
+                (item.viewKey === 'merch' && currentView === 'libro-digital');
 
-                return (
-                  <button
-                    key={item.viewKey}
-                    type="button"
-                    onClick={() => handleNavClick(item.viewKey)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`min-h-[48px] px-4 flex items-center justify-between gap-2 font-display text-base py-3 rounded-md font-semibold transition-colors w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-gold ${
-                      isActive
-                        ? 'bg-gold/15 text-gold border border-gold/45'
-                        : item.highlight
-                          ? 'bg-gold/10 text-stone-100 border border-gold/35 hover:bg-gold hover:text-void'
-                          : 'text-stone-100 hover:bg-gold/5 hover:text-gold border border-transparent'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2 min-w-0">
-                      <span className="truncate">{item.name}</span>
-                      {item.isStream && isStreamLive && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#9E241B] text-[#FCF8F2] text-[10px] font-bold tracking-wider uppercase leading-none shrink-0">
-                          <span
-                            className="w-1.5 h-1.5 rounded-full bg-[#FCF8F2] animate-pulse"
-                            aria-hidden="true"
-                          />
-                          <span>EN VIVO</span>
-                        </span>
-                      )}
-                    </span>
-                    {isActive && (
-                      <span className="text-xs font-sans text-gold font-medium shrink-0">
-                        Actual
+              return (
+                <button
+                  key={item.viewKey}
+                  type="button"
+                  onClick={() => handleNavClick(item.viewKey)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`min-h-[48px] px-4 flex items-center justify-between gap-2 font-display text-base py-3 rounded-md font-semibold transition-colors w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-gold ${
+                    isActive
+                      ? 'bg-gold/15 text-gold border border-gold/45'
+                      : item.highlight
+                        ? 'bg-gold/10 text-stone-100 border border-gold/35 hover:bg-gold hover:text-void'
+                        : 'text-stone-100 hover:bg-gold/5 hover:text-gold border border-transparent'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <span className="truncate">{item.name}</span>
+                    {item.isStream && isStreamLive && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#9E241B] text-[#FCF8F2] text-[10px] font-bold tracking-wider uppercase leading-none shrink-0">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-[#FCF8F2] animate-pulse"
+                          aria-hidden="true"
+                        />
+                        <span>EN VIVO</span>
                       </span>
                     )}
-                  </button>
-                );
-              })}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+                  </span>
+                  {isActive && (
+                    <span className="text-xs font-sans text-gold font-medium shrink-0">
+                      Actual
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 };

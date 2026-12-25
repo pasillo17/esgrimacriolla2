@@ -474,7 +474,7 @@ const COURSE_FAQS: CourseFaq[] = [
   {
     question: '¿Puedo pagar en cuotas?',
     answer:
-      'Sí. En los planes Básico e Intermedio desde Argentina podés abonar hasta en 2 cuotas con tarjeta de crédito a través de Mercado Pago, además de débito o dinero en cuenta. EL PLAN funciona con modalidad de pago mensual y cupos limitados.',
+      'Sí. En el Plan Intermedio desde Argentina podés abonar hasta en 2 cuotas con tarjeta de crédito a través de Mercado Pago, además de débito o dinero en cuenta. La Promo Navidad del Plan Básico ($72.000 ARS) es pago único con Mercado Pago, y EL PLAN funciona con modalidad mensual y cupos limitados.',
   },
 ];
 
@@ -1602,7 +1602,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 {
                   step: '01',
                   title: 'Elegís tu plan',
-                  text: 'Abonás Básico o Intermedio con Mercado Pago (hasta en 2 cuotas), PayPal desde el exterior o consultás cupo mensual para EL PLAN.',
+                  text: 'Abonás la Promo Navidad (Plan Básico) o el Plan Intermedio con Mercado Pago, PayPal desde el exterior o consultás cupo mensual para EL PLAN.',
                   Icon: CreditCard,
                 },
                 {
@@ -1864,7 +1864,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       >
                         <Snowflake className="w-3.5 h-3.5 shrink-0" />
                         <span>
-                          Ahorrás {COURSE_CONFIG.ahorroBasicaNavidadArs} · {COURSE_CONFIG.cuotasTexto}
+                          Ahorrás {COURSE_CONFIG.ahorroBasicaNavidadArs} · Pago único con Mercado Pago
                         </span>
                       </p>
                     </div>

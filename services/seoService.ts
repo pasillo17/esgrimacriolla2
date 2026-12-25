@@ -1,34 +1,38 @@
 import { OFFICIAL_INSTAGRAM_URL, SEDES_LIST } from '../data/sedesData';
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
+  OG_LOCALE,
+  OG_SITE_NAME,
+  ROUTE_META_BY_VIEW,
+  SITE_ORIGIN,
+  type SeoViewKey,
+  buildCanonicalUrl,
+  buildOgImageUrl,
+} from '../data/routeSeoData';
 
-export type SeoViewKey =
-  | 'home'
-  | 'sedes'
-  | 'olimpiadas-gauchas'
-  | 'curso-visteador'
-  | 'stream'
-  | 'novedades'
-  | 'merch'
-  | 'libro-digital';
+export type { SeoViewKey };
+export { SITE_ORIGIN };
 
 export interface RouteSeoMetadata {
   title: string;
   description: string;
   canonicalPath: string;
   ogImage: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-export const SITE_ORIGIN = 'https://esgrimacriolla.com';
-
-const DEFAULT_OG_IMAGE = 'https://esgrimacriolla.com/logo.png';
+const DEFAULT_ORG_LOGO = `${SITE_ORIGIN}/logo.png`;
 
 const ORGANIZATION_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
   name: 'Academia de Esgrima Criolla — Buenas y Santas',
   url: SITE_ORIGIN,
-  logo: DEFAULT_OG_IMAGE,
+  logo: DEFAULT_ORG_LOGO,
   description:
     'Academia dedicada a la enseñanza, investigación y difusión de la Esgrima Criolla Argentina con facón, poncho y bastón. Dirigida por el Maestro Jorge Prina.',
   sameAs: [
@@ -131,80 +135,39 @@ const COURSE_VISTEADOR_SCHEMA = {
   },
 };
 
+const JSON_LD_BY_VIEW: Record<SeoViewKey, Record<string, unknown> | Array<Record<string, unknown>>> = {
+  home: [ORGANIZATION_SCHEMA, HOME_FAQ_SCHEMA],
+  sedes: [ORGANIZATION_SCHEMA, ...SEDES_JSON_LD],
+  'olimpiadas-gauchas': [ORGANIZATION_SCHEMA],
+  'curso-visteador': [ORGANIZATION_SCHEMA, COURSE_VISTEADOR_SCHEMA],
+  stream: [ORGANIZATION_SCHEMA],
+  novedades: [ORGANIZATION_SCHEMA],
+  merch: [ORGANIZATION_SCHEMA],
+  'libro-digital': [ORGANIZATION_SCHEMA],
+};
+
+const toRouteSeoMetadata = (view: SeoViewKey): RouteSeoMetadata => {
+  const meta = ROUTE_META_BY_VIEW[view];
+  return {
+    title: meta.title,
+    description: meta.description,
+    canonicalPath: meta.path,
+    ogImage: buildOgImageUrl(meta.ogImageFile),
+    ogImageAlt: meta.ogImageAlt,
+    ogType: meta.ogType,
+    jsonLd: JSON_LD_BY_VIEW[view],
+  };
+};
+
 export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
-  home: {
-    title: 'Academia de Esgrima Criolla | Buenas y Santas — Arte Marcial Argentino',
-    description:
-      'El arte marcial argentino. Facón y poncho. Empezá desde cero en nuestras 7 sedes presenciales en AMBA, La Plata y Bariloche, o de manera online con el Maestro Jorge Prina.',
-    canonicalPath: '/',
-    ogImage: DEFAULT_OG_IMAGE,
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA, HOME_FAQ_SCHEMA],
-  },
-  sedes: {
-    title: 'Clases de Esgrima Criolla | Sedes y horarios',
-    description:
-      'Encontrá nuestras 7 sedes presenciales en Congreso (CABA), La Plata, Lanús, Belgrano, Caballito y Bariloche. Mapa interactivo, horarios y reserva de primera clase.',
-    canonicalPath: '/sedes',
-    ogImage: 'https://i.ytimg.com/vi/p_MVjDzK4v8/maxresdefault.jpg',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA, ...SEDES_JSON_LD],
-  },
-  'olimpiadas-gauchas': {
-    title: 'Olimpiadas Gauchas | Esgrima Criolla — Buenas y Santas',
-    description:
-      'Encuentro de destrezas criollas: visteo, chuza, boleadoras y clavada. Archivo de la 1.ª edición del 11/10/2026 en Santa Coloma, Quilmes, y lista de espera.',
-    canonicalPath: '/olimpiadas-gauchas',
-    ogImage: 'https://i.imgur.com/tQQRD6x.jpeg',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA],
-  },
-  'curso-visteador': {
-    title: 'Curso online de Esgrima Criolla | De Cero a Visteador',
-    description:
-      'Aprendé a manejar el facón y el poncho desde tu casa con el Maestro Jorge Prina. Especial Navidad 38,5% OFF en Plan Básico ($72.000), Intermedio ($168.000) y EL PLAN con clases 1 a 1.',
-    canonicalPath: '/de-cero-a-visteador',
-    ogImage: 'https://i.imgur.com/pTL2uLq.png',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA, COURSE_VISTEADOR_SCHEMA],
-  },
-  stream: {
-    title: 'Esgrima Criolla Stream | Transmisión en vivo y cultura gaucha',
-    description:
-      'Charlas en vivo sobre esgrima criolla, historia del combate gaucho, técnica tradicional y cultura de nuestra tierra junto al equipo de Buenas y Santas.',
-    canonicalPath: '/esgrima-criolla-stream',
-    ogImage: `${SITE_ORIGIN}/assets/aistudio/20260926_200638_64d6755e.jpg`,
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA],
-  },
-  novedades: {
-    title: 'Biblioteca de Esgrima Criolla | Historia, armas gauchas y visteo',
-    description:
-      'Archivo histórico y cultural con los artículos del Maestro Jorge Prina sobre facón, poncho, visteo, duelos criollos y tradición rioplatense.',
-    canonicalPath: '/biblioteca',
-    ogImage: 'https://i.imgur.com/s65N47d.jpeg',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA],
-  },
-  merch: {
-    title: 'Tienda Oficial | Indumentaria de Esgrima Criolla',
-    description:
-      'Remeras oficiales Juan Moreira en algodón peinado premium con envío a todo el país y Compra Protegida por Mercado Libre.',
-    canonicalPath: '/tienda',
-    ogImage: 'https://i.imgur.com/02WkVzL.jpeg',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA],
-  },
-  'libro-digital': {
-    title: 'Libros de Esgrima Criolla | Obras de Jorge Prina y Bastón Bonafont gratis',
-    description:
-      'Descargá gratis Bastón Bonafont en PDF y conocé los libros oficiales del Maestro Jorge Prina: Esgrima Criolla y Duelos Criollos.',
-    canonicalPath: '/libros',
-    ogImage:
-      'https://raw.githubusercontent.com/pasillo17/galeriaPasillo/main/Esgrima%20criolla%20-%20interior%20FINAL%20(1).pdf.png',
-    ogType: 'website',
-    jsonLd: [ORGANIZATION_SCHEMA],
-  },
+  home: toRouteSeoMetadata('home'),
+  sedes: toRouteSeoMetadata('sedes'),
+  'olimpiadas-gauchas': toRouteSeoMetadata('olimpiadas-gauchas'),
+  'curso-visteador': toRouteSeoMetadata('curso-visteador'),
+  stream: toRouteSeoMetadata('stream'),
+  novedades: toRouteSeoMetadata('novedades'),
+  merch: toRouteSeoMetadata('merch'),
+  'libro-digital': toRouteSeoMetadata('libro-digital'),
 };
 
 function upsertMetaTag(
@@ -259,21 +222,33 @@ export function applyRouteSeo(
     ...override,
   };
 
-  const canonicalUrl = `${SITE_ORIGIN}${merged.canonicalPath === '/' ? '/' : merged.canonicalPath}`;
+  const canonicalUrl = buildCanonicalUrl(merged.canonicalPath);
+  const ogImageUrl = merged.ogImage.startsWith(`${SITE_ORIGIN}/og/`)
+    ? merged.ogImage
+    : base.ogImage;
+  const ogImageAlt = merged.ogImageAlt || base.ogImageAlt || merged.title;
 
   document.title = merged.title;
   upsertMetaTag('meta[name="description"]', 'name', 'description', merged.description);
   upsertCanonical(canonicalUrl);
 
+  upsertMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', OG_SITE_NAME);
+  upsertMetaTag('meta[property="og:locale"]', 'property', 'og:locale', OG_LOCALE);
   upsertMetaTag('meta[property="og:type"]', 'property', 'og:type', merged.ogType || 'website');
   upsertMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
   upsertMetaTag('meta[property="og:title"]', 'property', 'og:title', merged.title);
   upsertMetaTag('meta[property="og:description"]', 'property', 'og:description', merged.description);
-  upsertMetaTag('meta[property="og:image"]', 'property', 'og:image', merged.ogImage);
+  upsertMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  upsertMetaTag('meta[property="og:image:width"]', 'property', 'og:image:width', String(OG_IMAGE_WIDTH));
+  upsertMetaTag('meta[property="og:image:height"]', 'property', 'og:image:height', String(OG_IMAGE_HEIGHT));
+  upsertMetaTag('meta[property="og:image:type"]', 'property', 'og:image:type', OG_IMAGE_TYPE);
+  upsertMetaTag('meta[property="og:image:alt"]', 'property', 'og:image:alt', ogImageAlt);
 
+  upsertMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
   upsertMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', merged.title);
   upsertMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', merged.description);
-  upsertMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', merged.ogImage);
+  upsertMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
+  upsertMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', ogImageAlt);
 
   upsertJsonLd(merged.jsonLd);
 }

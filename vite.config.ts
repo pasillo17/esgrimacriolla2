@@ -2,20 +2,115 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
+  OG_LOCALE,
+  OG_SITE_NAME,
+  PRERENDER_ROUTES,
+  type StaticRouteMeta,
+  buildCanonicalUrl,
+  buildOgImageUrl,
+} from './data/routeSeoData';
 
-const OLIMPIADAS_META = {
-  title: 'Olimpiadas Gauchas | Esgrima Criolla — Buenas y Santas',
-  description:
-    'Encuentro de destrezas criollas: visteo, chuza, boleadoras y clavada. Primera edición: 11 de octubre de 2026 en Santa Coloma, Quilmes. Lista de espera abierta.',
-  canonical: 'https://esgrimacriolla.com/olimpiadas-gauchas',
-  ogImage: 'https://i.imgur.com/tQQRD6x.jpeg',
-};
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
-function olimpiadasGithubPagesPlugin(): Plugin {
+function injectRouteMeta(html: string, route: StaticRouteMeta): string {
+  const canonicalUrl = buildCanonicalUrl(route.path);
+  const ogImageUrl = buildOgImageUrl(route.ogImageFile);
+  const title = escapeHtmlAttr(route.title);
+  const description = escapeHtmlAttr(route.description);
+  const imageAlt = escapeHtmlAttr(route.ogImageAlt);
+  const siteName = escapeHtmlAttr(OG_SITE_NAME);
+
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${description}" />`
+    )
+    .replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+      `<link rel="canonical" href="${canonicalUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:site_name"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:site_name" content="${siteName}" />`
+    )
+    .replace(
+      /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:locale" content="${OG_LOCALE}" />`
+    )
+    .replace(
+      /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:type" content="${route.ogType}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${title}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:url" content="${canonicalUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${ogImageUrl}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image:width"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image:width" content="${OG_IMAGE_WIDTH}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image:height"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image:height" content="${OG_IMAGE_HEIGHT}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image:type"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image:type" content="${OG_IMAGE_TYPE}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image:alt" content="${imageAlt}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:card"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:card" content="summary_large_image" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:title" content="${title}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:description" content="${description}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image" content="${ogImageUrl}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:image:alt" content="${imageAlt}" />`
+    );
+}
+
+function staticRouteMetaPrerenderPlugin(): Plugin {
   let outDir = 'dist';
 
   return {
-    name: 'olimpiadas-github-pages-static-routes',
+    name: 'static-route-meta-prerender',
     configResolved(config) {
       outDir = config.build.outDir || 'dist';
     },
@@ -26,64 +121,38 @@ function olimpiadasGithubPagesPlugin(): Plugin {
 
       const rootHtml = fs.readFileSync(indexPath, 'utf-8');
 
-      // Rutas absolutas para que /olimpiadas-gauchas, /olimpiadas-gauchas/ y 404.html
+      // Rutas absolutas para que cualquier subruta prerenderizada y 404.html
       // resuelvan los bundles JS/CSS de Vite sin importar la profundidad de la URL.
       const absoluteAssetHtml = rootHtml
         .replace(/(src|href)="\.\/assets\//g, '$1="/assets/')
         .replace(/(src|href)='\.\/assets\//g, "$1='/assets/");
 
-      // 1) Fallback SPA para GitHub Pages (cualquier ruta directa o recarga)
+      // 1) Sincronizar dist/index.html desde la fuente única de verdad (/)
+      const homeRoute = PRERENDER_ROUTES.find((r) => r.path === '/');
+      if (homeRoute) {
+        fs.writeFileSync(indexPath, injectRouteMeta(rootHtml, homeRoute), 'utf-8');
+      }
+
+      // 2) Fallback SPA para GitHub Pages (cualquier ruta directa o recarga)
       fs.writeFileSync(path.join(distRoot, '404.html'), absoluteAssetHtml, 'utf-8');
 
-      // 2) HTML dedicado para /olimpiadas-gauchas (entrada directa HTTP 200, recarga y compartir en redes)
-      const olimpiadasHtml = absoluteAssetHtml
-        .replace(/<title>[\s\S]*?<\/title>/i, `<title>${OLIMPIADAS_META.title}</title>`)
-        .replace(
-          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-          `<meta name="description" content="${OLIMPIADAS_META.description}" />`
-        )
-        .replace(
-          /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-          `<link rel="canonical" href="${OLIMPIADAS_META.canonical}" />`
-        )
-        .replace(
-          /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-          `<meta property="og:url" content="${OLIMPIADAS_META.canonical}" />`
-        )
-        .replace(
-          /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-          `<meta property="og:title" content="${OLIMPIADAS_META.title}" />`
-        )
-        .replace(
-          /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-          `<meta property="og:description" content="${OLIMPIADAS_META.description}" />`
-        )
-        .replace(
-          /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
-          `<meta property="og:image" content="${OLIMPIADAS_META.ogImage}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-          `<meta name="twitter:title" content="${OLIMPIADAS_META.title}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-          `<meta name="twitter:description" content="${OLIMPIADAS_META.description}" />`
-        )
-        .replace(
-          /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
-          `<meta name="twitter:image" content="${OLIMPIADAS_META.ogImage}" />`
-        );
+      // 3) HTML prerenderizado inicial con metadatos completos para cada ruta interna
+      for (const route of PRERENDER_ROUTES) {
+        if (route.path === '/') continue;
+        const slug = route.path.replace(/^\/+|\/+$/g, '');
+        if (!slug) continue;
 
-      const olimpiadasDir = path.join(distRoot, 'olimpiadas-gauchas');
-      fs.mkdirSync(olimpiadasDir, { recursive: true });
-      fs.writeFileSync(path.join(olimpiadasDir, 'index.html'), olimpiadasHtml, 'utf-8');
+        const routeHtml = injectRouteMeta(absoluteAssetHtml, route);
+        const routeDir = path.join(distRoot, slug);
+        fs.mkdirSync(routeDir, { recursive: true });
+        fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf-8');
+      }
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), olimpiadasGithubPagesPlugin()],
+  plugins: [react(), staticRouteMetaPrerenderPlugin()],
   optimizeDeps: {
     include: ['leaflet'],
   },

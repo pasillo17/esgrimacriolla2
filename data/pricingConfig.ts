@@ -24,7 +24,8 @@ export const PRICING_CONFIG = {
       'Empezás desde cero: aprendés la guardia criolla, los desplazamientos base y tus primeros ejercicios con poncho y facón de entrenamiento en un ambiente respetuoso.',
   },
   online: {
-    cursoBasicoArs: '$117.000 ARS',
+    cursoBasicoListaArs: '$117.000 ARS',
+    cursoBasicoArs: '$72.000 ARS',
     cursoIntermedioArs: '$168.000 ARS',
     cursoExteriorUsd: 'US$ 87',
     elPlanNota:

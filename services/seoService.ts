@@ -124,7 +124,7 @@ const COURSE_VISTEADOR_SCHEMA = {
   inLanguage: 'es-AR',
   offers: {
     '@type': 'Offer',
-    price: '117000',
+    price: '72000',
     priceCurrency: 'ARS',
     availability: 'https://schema.org/InStock',
     url: `${SITE_ORIGIN}/de-cero-a-visteador`,
@@ -162,7 +162,7 @@ export const ROUTE_SEO_CONFIG: Record<SeoViewKey, RouteSeoMetadata> = {
   'curso-visteador': {
     title: 'Curso online de Esgrima Criolla | De Cero a Visteador',
     description:
-      'Aprendé a manejar el facón y el poncho desde tu casa con el Maestro Jorge Prina. Planes Básico ($117.000), Intermedio ($168.000) y EL PLAN con clases 1 a 1.',
+      'Aprendé a manejar el facón y el poncho desde tu casa con el Maestro Jorge Prina. Especial Navidad 38,5% OFF en Plan Básico ($72.000), Intermedio ($168.000) y EL PLAN con clases 1 a 1.',
     canonicalPath: '/de-cero-a-visteador',
     ogImage: 'https://i.imgur.com/pTL2uLq.png',
     ogType: 'website',

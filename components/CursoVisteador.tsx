@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Gift,
   GraduationCap,
   Mail,
   MessageCircle,
@@ -16,6 +17,7 @@ import {
   Package,
   ShieldCheck,
   Smartphone,
+  Snowflake,
   CreditCard,
   Sun,
   Swords,
@@ -24,6 +26,7 @@ import {
   Wind,
   Zap,
   Dumbbell,
+  TreePine,
   Truck,
   X,
 } from 'lucide-react';
@@ -44,9 +47,12 @@ export const COURSE_CONFIG = {
   portadaImagen: COURSE_COVER_IMAGE,
 
   // Precios y Links de Pago — Argentina (Mercado Pago)
-  precioBasicaArs: '$117.000',
-  linkMercadoPagoBasica:
-    'https://www.mercadopago.com.ar/payment-link/v1/go?link-id=6a6cc171-6e84-45bd-85ec-6a037fcdfb2d&router-request-id=baf08f57-817c-4ec2-b88b-a3d655e59233',
+  // Especial Navidad en Plan Básico: 38,5% OFF ($117.000 → $72.000, ahorro $45.000)
+  precioBasicaListaArs: '$117.000',
+  precioBasicaArs: '$72.000',
+  ahorroBasicaNavidadArs: '$45.000',
+  promoNavidadPorcentaje: '38,5% OFF',
+  linkMercadoPagoBasica: 'https://mpago.la/29SCCXn',
 
   precioKitArs: '$168.000',
   valorSeparadoKitArs: '$210.000',
@@ -139,7 +145,7 @@ export const trackPurchaseClick = (
         content_name: `De Cero a Visteador - ${planName}`,
         content_category: 'Curso Online Esgrima Criolla',
         status: actionName,
-        value: value ?? 117000,
+        value: value ?? 72000,
         currency,
       });
     }
@@ -148,11 +154,11 @@ export const trackPurchaseClick = (
       window.gtag('event', 'begin_checkout', {
         event_label: `${planName} (${actionName})`,
         currency,
-        value: value ?? 117000,
+        value: value ?? 72000,
         items: [
           {
             item_name: `De Cero a Visteador - ${planName}`,
-            price: value ?? 117000,
+            price: value ?? 72000,
             quantity: 1,
           },
         ],
@@ -180,6 +186,128 @@ const PampaMark: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) 
     />
     <rect x="10.2" y="10.2" width="3.6" height="3.6" transform="rotate(45 12 12)" fill="currentColor" />
   </svg>
+);
+
+// ============================================================================
+// MOTIVOS NAVIDEÑOS INLINE (MUÉRDAGO, GUIRNALDA DE LUCES Y ESFERA DE DESCUENTO)
+// ============================================================================
+const HollyAccent: React.FC<{ className?: string }> = ({ className = 'w-6 h-5' }) => (
+  <svg viewBox="0 0 36 24" fill="none" aria-hidden="true" className={className}>
+    <path
+      d="M17 13C13 6 6 5 2 8C5 11 4 14 2 16C7 17 13 17 17 13Z"
+      fill="#1B6B3F"
+      stroke="#E8C272"
+      strokeWidth="0.9"
+    />
+    <path
+      d="M19 13C23 6 30 5 34 8C31 11 32 14 34 16C29 17 23 17 19 13Z"
+      fill="#165334"
+      stroke="#E8C272"
+      strokeWidth="0.9"
+    />
+    <circle cx="18" cy="11.5" r="2.7" fill="#DC2626" stroke="#FCE7C8" strokeWidth="0.7" />
+    <circle cx="15.3" cy="14.6" r="2.3" fill="#B91C1C" stroke="#FCE7C8" strokeWidth="0.6" />
+    <circle cx="20.7" cy="14.6" r="2.3" fill="#B91C1C" stroke="#FCE7C8" strokeWidth="0.6" />
+  </svg>
+);
+
+const ChristmasLightsGarland: React.FC<{ className?: string; dense?: boolean }> = ({
+  className = 'w-full h-7',
+  dense = false,
+}) => {
+  const bulbs = dense
+    ? [
+        { cx: 28, cy: 13, fill: '#FDE68A', glow: '#F59E0B', delay: '0s', dur: '2.6s' },
+        { cx: 76, cy: 20, fill: '#FCA5A5', glow: '#EF4444', delay: '0.5s', dur: '3.1s' },
+        { cx: 124, cy: 12, fill: '#86EFAC', glow: '#22C55E', delay: '1.1s', dur: '2.8s' },
+        { cx: 172, cy: 21, fill: '#FDE68A', glow: '#F59E0B', delay: '0.3s', dur: '2.9s' },
+        { cx: 220, cy: 12, fill: '#FCA5A5', glow: '#EF4444', delay: '1.4s', dur: '3.3s' },
+        { cx: 268, cy: 20, fill: '#FDE68A', glow: '#F59E0B', delay: '0.8s', dur: '2.7s' },
+        { cx: 316, cy: 13, fill: '#86EFAC', glow: '#22C55E', delay: '0.2s', dur: '3.0s' },
+        { cx: 364, cy: 20, fill: '#FCA5A5', glow: '#EF4444', delay: '1.2s', dur: '2.5s' },
+      ]
+    : [
+        { cx: 60, cy: 16, fill: '#FDE68A', glow: '#F59E0B', delay: '0s', dur: '2.8s' },
+        { cx: 180, cy: 24, fill: '#FCA5A5', glow: '#EF4444', delay: '0.6s', dur: '3.2s' },
+        { cx: 300, cy: 14, fill: '#86EFAC', glow: '#22C55E', delay: '1.1s', dur: '2.7s' },
+        { cx: 420, cy: 24, fill: '#FDE68A', glow: '#F59E0B', delay: '0.3s', dur: '3.0s' },
+        { cx: 540, cy: 15, fill: '#FCA5A5', glow: '#EF4444', delay: '1.4s', dur: '2.6s' },
+        { cx: 660, cy: 24, fill: '#FDE68A', glow: '#F59E0B', delay: '0.8s', dur: '3.3s' },
+        { cx: 780, cy: 14, fill: '#86EFAC', glow: '#22C55E', delay: '0.2s', dur: '2.9s' },
+        { cx: 900, cy: 24, fill: '#FCA5A5', glow: '#EF4444', delay: '1.0s', dur: '3.1s' },
+        { cx: 1020, cy: 15, fill: '#FDE68A', glow: '#F59E0B', delay: '0.5s', dur: '2.7s' },
+        { cx: 1140, cy: 24, fill: '#86EFAC', glow: '#22C55E', delay: '1.3s', dur: '3.0s' },
+        { cx: 1260, cy: 15, fill: '#FDE68A', glow: '#F59E0B', delay: '0.4s', dur: '2.8s' },
+        { cx: 1380, cy: 23, fill: '#FCA5A5', glow: '#EF4444', delay: '0.9s', dur: '3.2s' },
+      ];
+
+  return (
+    <svg
+      viewBox={dense ? '0 0 392 30' : '0 0 1440 34'}
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d={
+          dense
+            ? 'M0 4 Q 49 22 98 6 T 196 6 T 294 6 T 392 4'
+            : 'M0 5 Q 120 26 240 6 T 480 6 T 720 6 T 960 6 T 1200 6 T 1440 5'
+        }
+        stroke="#1C5B38"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d={
+          dense
+            ? 'M0 4 Q 49 22 98 6 T 196 6 T 294 6 T 392 4'
+            : 'M0 5 Q 120 26 240 6 T 480 6 T 720 6 T 960 6 T 1200 6 T 1440 5'
+        }
+        stroke="#E8C272"
+        strokeOpacity="0.48"
+        strokeWidth="0.9"
+        strokeDasharray="4 6"
+      />
+      {bulbs.map((b, i) => (
+        <g
+          key={i}
+          className="cv-xmas-bulb"
+          style={
+            {
+              '--cv-bulb-delay': b.delay,
+              '--cv-bulb-dur': b.dur,
+            } as React.CSSProperties
+          }
+        >
+          <circle cx={b.cx} cy={b.cy} r={dense ? 6 : 7.5} fill={b.glow} fillOpacity="0.28" />
+          <circle cx={b.cx} cy={b.cy} r={dense ? 2.8 : 3.4} fill={b.fill} stroke="#FFFDF7" strokeWidth="0.6" />
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+const ChristmasOrnamentStamp: React.FC<{ label: string }> = ({ label }) => (
+  <div
+    aria-label={`Descuento navideño ${label}`}
+    className="relative flex flex-col items-center shrink-0 select-none"
+  >
+    <span aria-hidden="true" className="w-[1.5px] h-3 bg-gradient-to-b from-[#E8C272] to-[#B88635]" />
+    <span
+      aria-hidden="true"
+      className="w-3.5 h-1.5 rounded-t-sm bg-gradient-to-r from-[#B88635] via-[#F7DC94] to-[#B88635] border border-[#7A4E1D]/60 -mb-0.5"
+    />
+    <div className="w-[62px] h-[62px] rounded-full bg-gradient-to-br from-[#D92D34] via-[#A61B21] to-[#6E1015] border-2 border-[#F0C778] shadow-[0_8px_20px_rgba(127,22,27,0.5),inset_0_2px_6px_rgba(255,245,220,0.45)] flex flex-col items-center justify-center text-center leading-none">
+      <span className="font-criolloDisplay text-[17px] font-bold text-[#FFFDF7] tabular-nums tracking-tight">
+        {label}
+      </span>
+      <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#F7DC94] mt-0.5">
+        NAVIDAD
+      </span>
+    </div>
+  </div>
 );
 
 // ============================================================================
@@ -483,15 +611,10 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
       }`}
     >
       {/* ============================================================
-          FRANJA SUPERIOR INSTITUCIONAL CRIOLLA CON SELECTOR CLARO/OSCURO
+          FRANJA SUPERIOR NAVIDEÑA CON SELECTOR CLARO/OSCURO
          ============================================================ */}
-      <div
-        className={`cv-top-bar cv-topbar-enter relative z-30 border-b min-h-[48px] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm ${
-          isLightMode
-            ? 'bg-[#1C130D] border-[#7A4E1D]/60 text-[#FCF8F2]'
-            : 'bg-[#1F4D73] border-[#CFA052]/60 text-[#F5F6F8]'
-        }`}
-      >
+      <div aria-hidden="true" className="cv-xmas-ribbon-trim h-[4px] w-full relative z-30" />
+      <div className="cv-top-bar cv-topbar-enter relative z-30 border-b border-[#E8C272]/75 min-h-[48px] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm bg-gradient-to-r from-[#6B1015] via-[#9E1920] to-[#113B24] text-[#FCF8F2] shadow-[0_6px_22px_rgba(127,22,27,0.4)]">
         <button
           type="button"
           onClick={onBack}
@@ -503,15 +626,19 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
         </button>
 
         <div className="flex items-center justify-center gap-2 min-w-0 truncate">
-          <PampaMark className="w-4 h-4 text-[#F0C778] shrink-0 hidden xs:inline-block sm:inline-block" />
-          <span className="font-bold tracking-wide text-[#FCF8F2] truncate">
-            Curso online · De Cero a Visteador
+          <TreePine className="w-4 h-4 text-[#86EFAC] shrink-0 hidden sm:inline" />
+          <Gift className="w-4 h-4 text-[#F0C778] shrink-0" />
+          <span className="font-extrabold tracking-wide text-[#FCF8F2] truncate">
+            Especial Navidad · {COURSE_CONFIG.promoNavidadPorcentaje} Plan Básico
           </span>
-          <span aria-hidden="true" className="text-[#F0C778]/70 hidden md:inline">
+          <span aria-hidden="true" className="text-[#F0C778]/75 hidden md:inline">
             ·
           </span>
-          <strong className="font-extrabold text-[#F0C778] tabular-nums hidden md:inline whitespace-nowrap">
-            Desde {COURSE_CONFIG.precioBasicaArs} ARS
+          <strong className="font-extrabold text-[#F7DC94] tabular-nums hidden md:inline whitespace-nowrap">
+            {COURSE_CONFIG.precioBasicaArs} ARS{' '}
+            <span className="line-through font-normal text-[#FCF8F2]/70 ml-1">
+              {COURSE_CONFIG.precioBasicaListaArs}
+            </span>
           </strong>
         </div>
 
@@ -520,7 +647,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
           onClick={toggleTheme}
           aria-label={isLightMode ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
           title={isLightMode ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
-          className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#FCF8F2] hover:text-[#F0C778] border border-[#F0C778]/40 bg-[#140E0A]/45 hover:bg-[#140E0A]/80 transition-colors cursor-pointer shrink-0 min-h-[38px] px-2.5 rounded whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#FCF8F2] hover:text-[#F0C778] border border-[#F0C778]/45 bg-[#140E0A]/50 hover:bg-[#140E0A]/80 transition-colors cursor-pointer shrink-0 min-h-[38px] px-2.5 rounded whitespace-nowrap"
         >
           {isLightMode ? (
             <>
@@ -538,10 +665,15 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
       <main>
         {/* ============================================================
-            1. HERO CRIOLLO CON VIDEO VERTICAL 9:16 + CORTE DIAGONAL
+            1. HERO CRIOLLO CON AMBIENTACIÓN NAVIDEÑA + CORTE DIAGONAL
            ============================================================ */}
-        <section className="cv-hero relative bg-[#000000] overflow-hidden">
-          {/* Fotografía atmosférica con veladura cálida tierra/cuero */}
+        <section className="cv-hero relative bg-[#070B08] overflow-hidden">
+          {/* Guirnalda de luces navideñas colgando desde el borde superior */}
+          <div aria-hidden="true" className="absolute top-0 left-0 right-0 z-20 pointer-events-none">
+            <ChristmasLightsGarland className="w-full h-7 sm:h-9" />
+          </div>
+
+          {/* Fotografía atmosférica con veladura festiva carmesí / pino / noche */}
           <img
             src={COURSE_CONFIG.heroBackdropImage}
             alt="Práctica de Esgrima Criolla con facón y poncho"
@@ -555,31 +687,39 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(100deg, #000000 0%, rgba(0,0,0,0.96) 50%, rgba(0,0,0,0.62) 100%), linear-gradient(0deg, #000000 0%, transparent 38%)',
+                'linear-gradient(105deg, rgba(14,7,8,0.97) 0%, rgba(9,20,14,0.92) 52%, rgba(10,10,12,0.68) 100%), linear-gradient(0deg, #070B08 0%, transparent 40%)',
             }}
           />
 
-          {/* Luces ambientales dinámicas (oro criollo + azul patria + chispas sutiles) */}
+          {/* Luces ambientales navideñas (carmesí + verde pino + oro criollo + nieve suave) */}
           <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="cv-orb-gold absolute -top-24 -left-20 w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] rounded-full" />
-            <div className="cv-orb-blue absolute top-[18%] -right-24 w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] rounded-full" />
+            <div className="cv-orb-xmas-crimson absolute -top-24 -left-20 w-[340px] h-[340px] sm:w-[480px] sm:h-[480px] rounded-full" />
+            <div className="cv-orb-xmas-pine absolute top-[18%] -right-24 w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] rounded-full" />
+            <div className="cv-orb-gold absolute bottom-[6%] left-[34%] w-[260px] h-[260px] rounded-full opacity-75" />
             <div className="cv-light-beam absolute top-[12%] -left-1/4 w-[150%] h-[190px]" />
-            <span
-              className="cv-spark hidden sm:block absolute bottom-[16%] right-[18%] w-1.5 h-1.5"
-              style={{ '--cv-spark-dur': '8.5s', '--cv-spark-delay': '0s' } as React.CSSProperties}
-            />
-            <span
-              className="cv-spark hidden sm:block absolute bottom-[22%] right-[32%] w-1 h-1"
-              style={{ '--cv-spark-dur': '11s', '--cv-spark-delay': '2.2s' } as React.CSSProperties}
-            />
-            <span
-              className="cv-spark hidden sm:block absolute bottom-[12%] right-[25%] w-2 h-2"
-              style={{ '--cv-spark-dur': '9.6s', '--cv-spark-delay': '4.4s' } as React.CSSProperties}
-            />
-            <span
-              className="cv-spark hidden sm:block absolute bottom-[28%] left-[12%] w-1 h-1"
-              style={{ '--cv-spark-dur': '10.4s', '--cv-spark-delay': '1.5s' } as React.CSSProperties}
-            />
+            {[
+              { left: '8%', size: 'w-1.5 h-1.5', dur: '11s', delay: '0s', drift: '18px', dist: '520px' },
+              { left: '19%', size: 'w-1 h-1', dur: '13.5s', delay: '2.1s', drift: '-14px', dist: '580px' },
+              { left: '31%', size: 'w-2 h-2', dur: '10.5s', delay: '4.2s', drift: '22px', dist: '540px' },
+              { left: '46%', size: 'w-1.5 h-1.5', dur: '12.5s', delay: '1.2s', drift: '-16px', dist: '600px' },
+              { left: '62%', size: 'w-1 h-1', dur: '14s', delay: '3.6s', drift: '15px', dist: '560px' },
+              { left: '75%', size: 'w-2 h-2', dur: '11.8s', delay: '0.8s', drift: '-20px', dist: '520px' },
+              { left: '88%', size: 'w-1.5 h-1.5', dur: '13s', delay: '5s', drift: '14px', dist: '580px' },
+            ].map((flake, i) => (
+              <span
+                key={i}
+                className={`cv-snowflake absolute top-0 ${flake.size}`}
+                style={
+                  {
+                    left: flake.left,
+                    '--cv-snow-dur': flake.dur,
+                    '--cv-snow-delay': flake.delay,
+                    '--cv-snow-drift': flake.drift,
+                    '--cv-snow-dist': flake.dist,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
 
           <div className="cv-section-pad relative z-10 w-full max-w-[1240px] mx-auto px-5 sm:px-8 pt-9 pb-20 sm:pb-24 lg:pt-14 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -650,31 +790,49 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                 ))}
               </ul>
 
-              {/* Bloque Precio + Botón Dorado Biselado */}
+              {/* Bloque Precio Navideño + Botón Festivo */}
               <div
-                className="cv-hero-stagger grid grid-cols-1 sm:grid-cols-[auto_minmax(280px,1fr)] items-end gap-4 max-w-xl"
+                className="cv-hero-stagger max-w-xl p-4 sm:p-5 bg-gradient-to-br from-[#2B0C10]/90 via-[#15281C]/90 to-[#111512]/95 border border-[#E8C272]/55 shadow-[0_14px_38px_rgba(127,22,27,0.34)]"
                 style={{ animationDelay: '580ms' }}
               >
-                <div className="flex flex-col">
-                  <span className="text-xs font-semibold tracking-wide text-[#DFB264]">
-                    Único pago · Desde
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[#E8C272]/25">
+                  <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-[#F7DC94]">
+                    <HollyAccent className="w-6 h-4 shrink-0" />
+                    <span>Especial Navidad · {COURSE_CONFIG.promoNavidadPorcentaje}</span>
                   </span>
-                  <strong className="font-criolloDisplay text-[44px] font-bold leading-none text-[#F5F6F8] tabular-nums mt-0.5">
-                    {COURSE_CONFIG.precioBasicaArs}{' '}
-                    <small className="cv-dark-muted font-sans text-sm font-semibold text-[#A6ABB8]">
-                      ARS
-                    </small>
-                  </strong>
+                  <span className="text-xs font-bold text-[#86EFAC] inline-flex items-center gap-1 whitespace-nowrap">
+                    <Snowflake className="w-3.5 h-3.5 shrink-0" />
+                    <span>Ahorrás {COURSE_CONFIG.ahorroBasicaNavidadArs}</span>
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleScrollToPrices('Hero CTA')}
-                  className="cv-cta group shine-effect clip-facon w-full min-h-[58px] px-6 py-4 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.99] text-[#000000] font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_34px_rgba(207,160,82,0.34)] transition-all cursor-pointer"
-                >
-                  <span className="whitespace-nowrap">Quiero empezar ahora</span>
-                  <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-[auto_minmax(240px,1fr)] items-center gap-4">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-[#D6DDD8] line-through tabular-nums">
+                      Plan Básico antes {COURSE_CONFIG.precioBasicaListaArs}
+                    </span>
+                    <div className="flex items-baseline gap-2 mt-0.5">
+                      <strong className="font-criolloDisplay text-[46px] font-bold leading-none text-[#FFFDF7] tabular-nums">
+                        {COURSE_CONFIG.precioBasicaArs}{' '}
+                        <small className="font-sans text-sm font-bold text-[#F0C778]">
+                          ARS
+                        </small>
+                      </strong>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleScrollToPrices('Hero CTA Navidad')}
+                    className="cv-cta group shine-effect clip-facon w-full min-h-[56px] px-5 py-3.5 bg-gradient-to-r from-[#8F1B20] via-[#C4252C] to-[#8F1B20] hover:brightness-110 active:scale-[0.99] text-[#FFFDF7] border border-[#F0C778]/85 font-sans text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(180,35,42,0.45)] transition-all cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <Gift className="w-4 h-4 text-[#F7DC94] shrink-0" />
+                      <span>Ver Promo Navidad</span>
+                    </span>
+                    <ArrowRight className="w-5 h-5 text-[#F7DC94] shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.4} />
+                  </button>
+                </div>
               </div>
 
               {/* Acción secundaria limpia */}
@@ -1567,79 +1725,164 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
 
             {/* 3 PLANES EN UN PANTALLAZO — EL PLAN ES LA TARJETA MÁS GRANDE Y DORADA */}
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.04fr_1.18fr] gap-6 items-stretch">
-              {/* PLAN 1 — BÁSICO ($117.000) */}
+              {/* PLAN 1 — BÁSICO ESPECIAL NAVIDAD (38,5% OFF: $117.000 → $72.000) */}
               <article
                 data-cv-reveal=""
-                className={`cv-card-polish relative clip-facon-lg overflow-hidden flex flex-col justify-between border ${
+                className={`cv-card-polish cv-xmas-card-glow relative clip-facon-lg overflow-hidden flex flex-col justify-between border-2 ${
                   isLightMode
-                    ? 'bg-[#FBF7F0] border-[#7A4E1D]/35 shadow-lg'
-                    : 'bg-[#111318] border-[#CFA052]/30 shadow-2xl'
+                    ? 'bg-gradient-to-b from-[#FFFDF7] via-[#FCF7EC] to-[#F7F1E4] border-[#A31C22]'
+                    : 'bg-gradient-to-b from-[#133522] via-[#0D2418] to-[#120C0D] border-[#D12E34]'
                 }`}
               >
-                <div>
-                  <div
-                    className={`px-5 py-3 border-b flex items-center justify-between gap-2 ${
-                      isLightMode
-                        ? 'bg-[#EFE7D8] border-[#7A4E1D]/25 text-[#36281C]'
-                        : 'bg-[#171B22] border-[#CFA052]/20 text-[#D7DBE4]'
-                    }`}
-                  >
-                    <span className="text-xs font-extrabold uppercase tracking-[0.1em]">
-                      Plan 1 · Básico
+                {/* Nieve navideña sutil cayendo dentro de la tarjeta */}
+                <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+                  {[
+                    { left: '14%', size: 'w-1.5 h-1.5', dur: '10s', delay: '0s', drift: '12px', dist: '480px' },
+                    { left: '42%', size: 'w-1 h-1', dur: '12s', delay: '2.5s', drift: '-10px', dist: '500px' },
+                    { left: '68%', size: 'w-1.5 h-1.5', dur: '11s', delay: '1.2s', drift: '14px', dist: '480px' },
+                    { left: '86%', size: 'w-1 h-1', dur: '13s', delay: '3.8s', drift: '-12px', dist: '490px' },
+                  ].map((flake, idx) => (
+                    <span
+                      key={idx}
+                      className={`cv-snowflake absolute top-14 ${flake.size} ${
+                        isLightMode ? 'opacity-40' : 'opacity-75'
+                      }`}
+                      style={
+                        {
+                          left: flake.left,
+                          '--cv-snow-dur': flake.dur,
+                          '--cv-snow-delay': flake.delay,
+                          '--cv-snow-drift': flake.drift,
+                          '--cv-snow-dist': flake.dist,
+                        } as React.CSSProperties
+                      }
+                    />
+                  ))}
+                </div>
+
+                <div className="relative z-10">
+                  {/* Cinta trenzada navideña rojo/oro/verde pino */}
+                  <div aria-hidden="true" className="cv-xmas-ribbon-trim h-[5px] w-full" />
+
+                  {/* Franja cabecera rojo navideño intenso */}
+                  <div className="px-5 py-3 bg-gradient-to-r from-[#761116] via-[#B41E25] to-[#761116] border-b border-[#F0C778]/70 text-[#FFFDF7] flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-[0.1em] inline-flex items-center gap-1.5">
+                      <Gift className="w-4 h-4 text-[#F7DC94] shrink-0" />
+                      <span>ESPECIAL NAVIDAD</span>
                     </span>
-                    <span className="text-xs font-semibold">Pago único</span>
+                    <span className="text-xs font-bold text-[#F7DC94] inline-flex items-center gap-1 whitespace-nowrap">
+                      <TreePine className="w-3.5 h-3.5 text-[#86EFAC] shrink-0" />
+                      <span>Plan Básico</span>
+                    </span>
                   </div>
 
-                  <div className="p-6 pb-0">
-                    <h3
-                      className={`font-criolloDisplay text-3xl font-bold uppercase tracking-wide leading-none ${
-                        isLightMode ? 'text-[#1C140E]' : 'text-[#FFFFFF]'
-                      }`}
-                    >
-                      Básico
-                    </h3>
-                    <p
-                      className={`text-sm font-medium mt-1.5 ${
-                        isLightMode ? 'text-[#5A4636]' : 'text-[#C7CCD8]'
-                      }`}
-                    >
-                      Curso completo De Cero a Visteador
-                    </p>
+                  {/* Guirnalda de pino y luces colgando bajo el encabezado */}
+                  <div
+                    aria-hidden="true"
+                    className={`w-full -mt-0.5 ${
+                      isLightMode ? 'bg-[#144329]/10' : 'bg-[#081A10]/60'
+                    }`}
+                  >
+                    <ChristmasLightsGarland dense className="w-full h-6" />
+                  </div>
 
-                    <div className="mt-4 flex items-baseline gap-2">
-                      <span
-                        className={`font-criolloDisplay text-[50px] sm:text-[54px] font-bold leading-none tabular-nums ${
-                          isLightMode ? 'text-[#1C140E]' : 'text-[#FFFFFF]'
+                  <div className="px-6 pt-3 pb-0">
+                    {/* Título con muérdago + esfera navideña colgante de descuento */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <HollyAccent className="w-7 h-5 shrink-0" />
+                          <h3
+                            className={`font-criolloDisplay text-3xl font-bold uppercase tracking-wide leading-none ${
+                              isLightMode ? 'text-[#8B151B]' : 'text-[#FFFDF7]'
+                            }`}
+                          >
+                            Básico · Navidad
+                          </h3>
+                        </div>
+                        <p
+                          className={`text-sm font-medium mt-2 ${
+                            isLightMode ? 'text-[#1D4B32]' : 'text-[#BCE3CC]'
+                          }`}
+                        >
+                          Curso completo De Cero a Visteador
+                        </p>
+                      </div>
+
+                      <ChristmasOrnamentStamp label="-38,5%" />
+                    </div>
+
+                    {/* Bloque de precio navideño con contraste alto */}
+                    <div
+                      className={`mt-4 p-4 border ${
+                        isLightMode
+                          ? 'bg-[#FFF7EA] border-[#B41E25]/30'
+                          : 'bg-[#0A1E13]/85 border-[#E8C272]/40'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span
+                          className={`text-sm font-semibold line-through tabular-nums ${
+                            isLightMode ? 'text-[#7A5E54]' : 'text-[#9AB7A6]'
+                          }`}
+                        >
+                          Antes {COURSE_CONFIG.precioBasicaListaArs}
+                        </span>
+                        <span
+                          className={`text-xs font-extrabold uppercase tracking-wider ${
+                            isLightMode ? 'text-[#A31C22]' : 'text-[#F7DC94]'
+                          }`}
+                        >
+                          · {COURSE_CONFIG.promoNavidadPorcentaje}
+                        </span>
+                      </div>
+
+                      <div className="mt-1 flex items-baseline gap-2">
+                        <span
+                          className={`font-criolloDisplay text-[54px] sm:text-[58px] font-bold leading-none tabular-nums ${
+                            isLightMode ? 'text-[#9B161C]' : 'text-[#FFFDF7]'
+                          }`}
+                        >
+                          {COURSE_CONFIG.precioBasicaArs}
+                        </span>
+                        <span
+                          className={`text-sm font-extrabold ${
+                            isLightMode ? 'text-[#165334]' : 'text-[#F0C778]'
+                          }`}
+                        >
+                          ARS
+                        </span>
+                      </div>
+
+                      <p
+                        className={`text-xs font-extrabold mt-2 flex items-center gap-1.5 ${
+                          isLightMode ? 'text-[#165334]' : 'text-[#7CE8AD]'
                         }`}
                       >
-                        {COURSE_CONFIG.precioBasicaArs}
-                      </span>
-                      <span
-                        className={`text-sm font-bold ${
-                          isLightMode ? 'text-[#5A4636]' : 'text-[#C7CCD8]'
-                        }`}
-                      >
-                        ARS
-                      </span>
+                        <Snowflake className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          Ahorrás {COURSE_CONFIG.ahorroBasicaNavidadArs} · {COURSE_CONFIG.cuotasTexto}
+                        </span>
+                      </p>
                     </div>
 
                     <p
-                      className={`text-xs font-bold mt-1.5 ${
-                        isLightMode ? 'text-[#1B476B]' : 'text-[#DFB264]'
+                      className={`text-xs font-semibold mt-3 italic ${
+                        isLightMode ? 'text-[#6B3B2B]' : 'text-[#F0D59E]'
                       }`}
                     >
-                      {COURSE_CONFIG.cuotasTexto}
+                      Ideal para regalarte o regalar Esgrima Criolla en estas fiestas.
                     </p>
 
                     <ul
-                      className={`my-6 space-y-2.5 text-sm sm:text-[15px] ${
-                        isLightMode ? 'text-[#2C1E14]' : 'text-[#EFF3F8]'
+                      className={`my-5 space-y-2.5 text-sm sm:text-[15px] ${
+                        isLightMode ? 'text-[#1C2A21]' : 'text-[#EEF7F2]'
                       }`}
                     >
                       <li className="flex items-start gap-2.5">
                         <Check
                           className={`w-4 h-4 shrink-0 mt-1 ${
-                            isLightMode ? 'text-[#7A4E1D]' : 'text-[#E2B665]'
+                            isLightMode ? 'text-[#165334]' : 'text-[#7CE8AD]'
                           }`}
                           strokeWidth={2.6}
                         />
@@ -1648,7 +1891,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       <li className="flex items-start gap-2.5">
                         <Check
                           className={`w-4 h-4 shrink-0 mt-1 ${
-                            isLightMode ? 'text-[#7A4E1D]' : 'text-[#E2B665]'
+                            isLightMode ? 'text-[#165334]' : 'text-[#7CE8AD]'
                           }`}
                           strokeWidth={2.6}
                         />
@@ -1657,7 +1900,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       <li className="flex items-start gap-2.5">
                         <Check
                           className={`w-4 h-4 shrink-0 mt-1 ${
-                            isLightMode ? 'text-[#7A4E1D]' : 'text-[#E2B665]'
+                            isLightMode ? 'text-[#165334]' : 'text-[#7CE8AD]'
                           }`}
                           strokeWidth={2.6}
                         />
@@ -1666,7 +1909,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                       <li className="flex items-start gap-2.5">
                         <Check
                           className={`w-4 h-4 shrink-0 mt-1 ${
-                            isLightMode ? 'text-[#7A4E1D]' : 'text-[#E2B665]'
+                            isLightMode ? 'text-[#165334]' : 'text-[#7CE8AD]'
                           }`}
                           strokeWidth={2.6}
                         />
@@ -1676,21 +1919,25 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
                   </div>
                 </div>
 
-                <div className="px-6 pb-6">
-                  <a
-                    href={COURSE_CONFIG.linkMercadoPagoBasica}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackPurchaseClick('Click MP Basica', 'Plan Básico', 117000, 'ARS')}
-                    className={`cv-cta group clip-facon w-full min-h-[52px] px-5 py-3.5 font-sans text-sm sm:text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-2 transition-all border ${
-                      isLightMode
-                        ? 'bg-[#1C130D] hover:bg-[#2C1E14] text-[#FCF8F2] border-[#1C130D]'
-                        : 'bg-[#1A202C] hover:bg-[#252E3F] text-[#FFFFFF] border-[#CFA052]/55'
-                    }`}
-                  >
-                    <span className="whitespace-nowrap">Elegir Plan Básico</span>
-                    <ArrowRight className="w-4 h-4 text-[#F0C778] shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.5} />
-                  </a>
+                <div className="relative z-10">
+                  <div className="px-6 pb-6">
+                    <a
+                      href={COURSE_CONFIG.linkMercadoPagoBasica}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() =>
+                        trackPurchaseClick('Click MP Basica Navidad', 'Plan Básico Especial Navidad 38,5% OFF', 72000, 'ARS')
+                      }
+                      className="cv-cta group shine-effect clip-facon w-full min-h-[54px] px-5 py-3.5 bg-gradient-to-r from-[#87161B] via-[#C2232A] to-[#87161B] hover:brightness-110 active:scale-[0.99] text-[#FFFDF7] border border-[#F0C778]/90 font-sans text-sm sm:text-[15px] font-extrabold tracking-wide flex items-center justify-between gap-2 transition-all shadow-[0_12px_28px_rgba(155,28,28,0.45)]"
+                    >
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <Gift className="w-4 h-4 text-[#F7DC94] shrink-0" />
+                        <span>Aprovechar Promo · {COURSE_CONFIG.precioBasicaArs}</span>
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-[#F7DC94] shrink-0 group-hover:translate-x-1 transition-transform" strokeWidth={2.5} />
+                    </a>
+                  </div>
+                  <div aria-hidden="true" className="cv-xmas-ribbon-trim h-[4px] w-full" />
                 </div>
               </article>
 
@@ -2339,7 +2586,7 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
             <strong className="block font-criolloDisplay text-4xl sm:text-5xl font-bold on-photo-gold mt-6 mb-5 leading-tight tabular-nums">
               {COURSE_CONFIG.precioBasicaArs}{' '}
               <small className="font-sans text-sm font-semibold on-photo-muted">
-                Básico · {COURSE_CONFIG.precioKitArs} Intermedio · EL PLAN por consulta
+                Básico (Especial Navidad {COURSE_CONFIG.promoNavidadPorcentaje}) · {COURSE_CONFIG.precioKitArs} Intermedio · EL PLAN por consulta
               </small>
             </strong>
 
@@ -2391,34 +2638,41 @@ const CursoVisteador: React.FC<CursoVisteadorProps> = ({ onBack }) => {
          ============================================================ */}
       {!isPricesVisible && (
         <div
-          className={`cv-sticky-bar fixed bottom-0 left-0 right-0 z-50 border-t backdrop-blur-md px-3.5 py-2.5 ${
+          className={`cv-sticky-bar fixed bottom-0 left-0 right-0 z-50 border-t-2 backdrop-blur-md px-3.5 py-2.5 ${
             isLightMode
-              ? 'border-[#7A4E1D]/35 bg-[#FBF7F0]/95 text-[#1C140E] shadow-[0_-10px_26px_rgba(28,19,13,0.12)]'
-              : 'border-[#CFA052]/35 bg-[#000000]/95 text-[#F5F6F8] shadow-[0_-12px_30px_rgba(0,0,0,0.75)]'
+              ? 'border-[#A31C22] bg-[#FFFDF7]/96 text-[#1C140E] shadow-[0_-10px_26px_rgba(127,22,27,0.16)]'
+              : 'border-[#D12E34] bg-[#0B1B12]/96 text-[#FFFDF7] shadow-[0_-12px_30px_rgba(0,0,0,0.8)]'
           }`}
           style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))' }}
         >
           <div className="cv-sticky-bar-inner max-w-[940px] mx-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
               <span
-                className={`block text-[11px] font-semibold truncate ${
-                  isLightMode ? 'text-[#7A4E1D]' : 'text-[#DFB264]'
+                className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider truncate ${
+                  isLightMode ? 'text-[#9B161C]' : 'text-[#F7DC94]'
                 }`}
               >
-                3 planes · Desde
+                <Gift className="w-3.5 h-3.5 shrink-0" />
+                <span>Especial Navidad · {COURSE_CONFIG.promoNavidadPorcentaje} Básico</span>
               </span>
-              <strong className="cv-sticky-price block font-criolloDisplay text-2xl font-bold leading-none tabular-nums truncate">
-                {COURSE_CONFIG.precioBasicaArs} ARS
-              </strong>
+              <div className="flex items-baseline gap-2">
+                <strong className="cv-sticky-price block font-criolloDisplay text-2xl font-bold leading-none tabular-nums truncate">
+                  {COURSE_CONFIG.precioBasicaArs} ARS
+                </strong>
+                <span className="text-xs font-sans line-through opacity-70 tabular-nums">
+                  {COURSE_CONFIG.precioBasicaListaArs}
+                </span>
+              </div>
             </div>
 
             <button
               type="button"
-              onClick={() => handleScrollToPrices('Sticky Bar CTA')}
-              className="cv-sticky-cta clip-facon min-h-[48px] px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#C89646] via-[#DFB264] to-[#C89646] hover:brightness-105 active:scale-[0.98] text-[#000000] font-sans text-xs sm:text-sm font-extrabold tracking-wide inline-flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer whitespace-nowrap"
+              onClick={() => handleScrollToPrices('Sticky Bar CTA Navidad')}
+              className="cv-sticky-cta clip-facon min-h-[48px] px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#87161B] via-[#C2232A] to-[#87161B] hover:brightness-110 active:scale-[0.98] text-[#FFFDF7] border border-[#F0C778]/85 font-sans text-xs sm:text-sm font-extrabold tracking-wide inline-flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer whitespace-nowrap"
             >
-              <span>Ver planes</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.4} />
+              <Gift className="w-4 h-4 text-[#F7DC94] shrink-0 hidden sm:inline" />
+              <span>Ver promo</span>
+              <ArrowRight className="w-4 h-4 text-[#F7DC94] shrink-0" strokeWidth={2.4} />
             </button>
           </div>
         </div>

@@ -559,6 +559,40 @@
                 box-shadow: 0 0 66px rgba(226, 182, 101, 0.46), 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 214, 155, 0.42);
             }
         }
+        @keyframes cv-snow-fall {
+            0% {
+                transform: translate3d(0, -14px, 0) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.78;
+            }
+            82% {
+                opacity: 0.62;
+            }
+            100% {
+                transform: translate3d(var(--cv-snow-drift, 18px), var(--cv-snow-dist, 340px), 0) scale(1);
+                opacity: 0;
+            }
+        }
+        @keyframes cv-xmas-twinkle {
+            0%, 100% {
+                opacity: 0.52;
+                transform: scale(0.92);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.12);
+            }
+        }
+        @keyframes cv-xmas-card-halo {
+            0%, 100% {
+                box-shadow: 0 18px 46px rgba(155, 28, 28, 0.32), 0 0 34px rgba(232, 194, 114, 0.16);
+            }
+            50% {
+                box-shadow: 0 22px 54px rgba(180, 35, 42, 0.46), 0 0 48px rgba(232, 194, 114, 0.3);
+            }
+        }
         .curso-visteador-page .cv-orb-gold {
             background: radial-gradient(circle, rgba(226, 182, 101, 0.24) 0%, rgba(207, 160, 82, 0.08) 42%, transparent 72%);
             filter: blur(22px);
@@ -570,6 +604,47 @@
             filter: blur(26px);
             animation: cv-orb-float-blue 17s ease-in-out infinite;
             will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-orb-xmas-crimson {
+            background: radial-gradient(circle, rgba(180, 35, 42, 0.28) 0%, rgba(127, 22, 27, 0.1) 46%, transparent 74%);
+            filter: blur(28px);
+            animation: cv-orb-float-gold 16s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-orb-xmas-pine {
+            background: radial-gradient(circle, rgba(22, 101, 52, 0.26) 0%, rgba(14, 58, 36, 0.1) 46%, transparent 74%);
+            filter: blur(28px);
+            animation: cv-orb-float-blue 18s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-snowflake {
+            background: radial-gradient(circle, rgba(255, 253, 247, 0.95) 0%, rgba(240, 212, 154, 0.45) 55%, transparent 100%);
+            border-radius: 9999px;
+            animation: cv-snow-fall var(--cv-snow-dur, 11s) linear infinite;
+            animation-delay: var(--cv-snow-delay, 0s);
+            will-change: transform, opacity;
+        }
+        .curso-visteador-page .cv-xmas-bulb {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: cv-xmas-twinkle var(--cv-bulb-dur, 2.8s) ease-in-out infinite;
+            animation-delay: var(--cv-bulb-delay, 0s);
+        }
+        .curso-visteador-page .cv-xmas-card-glow {
+            animation: cv-xmas-card-halo 4.8s ease-in-out infinite;
+        }
+        .curso-visteador-page .cv-xmas-ribbon-trim {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #8F1B20 0px,
+                #8F1B20 10px,
+                #E8C272 10px,
+                #E8C272 13px,
+                #165334 13px,
+                #165334 23px,
+                #E8C272 23px,
+                #E8C272 26px
+            );
         }
         .curso-visteador-page .cv-light-beam {
             background: linear-gradient(90deg, transparent 0%, rgba(226, 182, 101, 0.14) 38%, rgba(88, 153, 204, 0.14) 62%, transparent 100%);
@@ -685,6 +760,11 @@
             .hero-sheen-bar,
             .curso-visteador-page .cv-orb-gold,
             .curso-visteador-page .cv-orb-blue,
+            .curso-visteador-page .cv-orb-xmas-crimson,
+            .curso-visteador-page .cv-orb-xmas-pine,
+            .curso-visteador-page .cv-snowflake,
+            .curso-visteador-page .cv-xmas-bulb,
+            .curso-visteador-page .cv-xmas-card-glow,
             .curso-visteador-page .cv-light-beam,
             .curso-visteador-page .cv-spark,
             .curso-visteador-page .cv-topbar-enter,

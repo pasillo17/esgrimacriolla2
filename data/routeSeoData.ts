@@ -129,9 +129,9 @@ export const PRERENDER_ROUTES: StaticRouteMeta[] = [
   {
     viewKey: 'libro-digital',
     path: '/libros',
-    title: 'Libros de Esgrima Criolla | Obras de Jorge Prina y Bastón Bonafont gratis',
+    title: 'Libros de Esgrima Criolla | Obras de Jorge Prina y Bastón Bonafont',
     description:
-      'Descargá gratis Bastón Bonafont en PDF y conocé los libros oficiales del Maestro Jorge Prina: Esgrima Criolla y Duelos Criollos.',
+      'Conocé los libros oficiales del Maestro Jorge Prina (Esgrima Criolla y Duelos Criollos) y accedé a Bastón Bonafont desde nuestra comunidad en Skool.',
     ogImageFile: 'tienda.jpg',
     ogImageAlt:
       'Indumentaria y libros oficiales de la Academia de Esgrima Criolla',

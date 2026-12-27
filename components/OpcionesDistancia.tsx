@@ -29,7 +29,7 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
           <div>
             <div className="flex items-center justify-between gap-3 mb-4">
               <span className="text-xs font-display font-semibold text-gold tracking-wide tabular-nums">
-                01 · Biblioteca · 1 libro gratis
+                01 · Biblioteca · Catálogo oficial
               </span>
               <BookOpen className="w-5 h-5 text-gold shrink-0" />
             </div>
@@ -38,17 +38,17 @@ const OpcionesDistancia: React.FC<OpcionesDistanciaProps> = ({
               Libros Digitales
             </h3>
             <p className="font-criolloSerif italic text-sm sm:text-base text-gold mt-1">
-              Obras de Jorge Prina + Contenido extra gratis
+              Obras de Jorge Prina + Bastón Bonafont en Skool
             </p>
 
             <p className="font-sans text-sm sm:text-[15px] text-stone-300 leading-relaxed mt-3.5">
-              Conocé «Esgrima Criolla» y «Duelos Criollos» del Maestro Jorge Prina, y llevate aparte como contenido extra gratuito el libro histórico de <span className="text-stone-100 font-semibold">Bastón Bonafont</span>.
+              Conocé «Esgrima Criolla» y «Duelos Criollos» del Maestro Jorge Prina, y accedé al libro histórico de <span className="text-stone-100 font-semibold">Bastón Bonafont</span> dentro de nuestra comunidad en Skool.
             </p>
           </div>
 
           <div className="mt-6 pt-5 border-t border-gold/15">
             <p className="text-xs font-display font-semibold text-stone-400 mb-4">
-              Ediciones digitales · Incluye 1 libro gratis
+              Ediciones digitales · Material extra en Skool
             </p>
 
             <button

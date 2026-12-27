@@ -6,15 +6,14 @@ import {
   BookOpen,
   Check,
   Compass,
-  Download,
   Feather,
-  Gift,
   History,
   MessageCircle,
   Monitor,
   Share2,
   Smartphone,
   Swords,
+  Users,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import SiteFooter from './SiteFooter';
@@ -32,9 +31,8 @@ interface LibroDigitalProps {
  * ============================================================================
  * CONFIGURACIÓN CENTRAL DEL CATÁLOGO DE 3 LIBROS (Fácil de editar)
  * ============================================================================
- * - Para cargar el PDF definitivo de Bastón Bonafont: pegá el link directo
- *   (Google Drive, Dropbox o archivo en /public/libros/baston-bonafont.pdf)
- *   en `bastonBonafont.downloadUrl`.
+ * - Bastón Bonafont se descarga exclusivamente dentro de la comunidad de Skool
+ *   configurada en `bastonBonafont.skoolUrl`.
  * - Para activar el cobro online de Duelos Criollos: pegá el precio en
  *   `duelosCriollos.priceArs` (ej: '$11.712') y tu link en `duelosCriollos.paymentUrl`.
  */
@@ -44,26 +42,18 @@ export const BOOKS_CONFIG = {
     title: 'Bastón Bonafont',
     subtitle: 'El método histórico argentino de defensa con bastón en la calle',
     author: 'Arturo Bonafont',
-    edition: 'Contenido Extra Gratuito · Difusión Histórica',
-    downloadUrl:
-      '/assets/aistudio/Nuevos_modos_de_defenderse_en_la_calle_con_un_bast_n_-_ARTURO_BONAFONT.docx_bbea79e6.pdf',
-    downloadFileName: 'Baston-Bonafont-Edicion-PC.pdf',
+    edition: 'Exclusivo en Comunidad de Skool · Difusión Histórica',
+    skoolUrl: 'https://www.skool.com/curso-de-cero-a-visteador-5902/about',
     editions: {
       mobile: {
         id: 'mobile' as const,
         label: 'Edición Celular',
         shortDetail: '177 págs. · Formato vertical para teléfono',
-        downloadUrl:
-          '/assets/aistudio/Bonafont_-_Baston_-_Edicion_celular__2027__d0f29464.pdf',
-        downloadFileName: 'Baston-Bonafont-Edicion-Celular.pdf',
       },
       desktop: {
         id: 'desktop' as const,
         label: 'Edición PC / Impresión',
         shortDetail: '105 págs. · Formato clásico A4',
-        downloadUrl:
-          '/assets/aistudio/Nuevos_modos_de_defenderse_en_la_calle_con_un_bast_n_-_ARTURO_BONAFONT.docx_bbea79e6.pdf',
-        downloadFileName: 'Baston-Bonafont-Edicion-PC.pdf',
       },
     },
     coverAsset: MEDIA_ASSETS.libroBastonBonafont,
@@ -112,14 +102,6 @@ export function preloadBookCovers(): void {
   // Las tapas ahora son WebP locales con srcset y carga diferida real (sin precarga forzada).
 }
 
-type BonafontEditionKey = 'mobile' | 'desktop';
-
-function detectPreferredEdition(): BonafontEditionKey {
-  if (typeof window === 'undefined') return 'desktop';
-  const isSmallViewport = window.matchMedia('(max-width: 768px)').matches;
-  const isPhoneUa = /Android|iPhone|iPod|IEMobile|Opera Mini/i.test(window.navigator.userAgent);
-  return isSmallViewport || isPhoneUa ? 'mobile' : 'desktop';
-}
 
 const ESGRIMA_TOPICS = [
   {
@@ -161,7 +143,7 @@ const DUELOS_HIGHLIGHTS = [
 const BASTON_HIGHLIGHTS = [
   'Obra histórica de Arturo Bonafont, creada en el Buenos Aires de principios del siglo XX como método de defensa urbana.',
   'Empuñadura invertida, desplazamientos cortos y respuestas veloces en espacios abiertos o cerrados.',
-  'Compartido como contenido extra gratuito para preservar su memoria y difundirlo lo más posible.',
+  'Disponible para descargar en nuestra comunidad de Skool (Edición Celular y Edición PC / Impresión).',
 ];
 
 interface BookCoverFrameProps {
@@ -267,21 +249,18 @@ const BookCoverFrame: React.FC<BookCoverFrameProps> = ({
 };
 
 const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, onNavigate }) => {
-  const [preferredEdition] = useState<BonafontEditionKey>(() =>
-    detectPreferredEdition()
-  );
   const [shareCopied, setShareCopied] = useState(false);
 
   const handleSharePage = async () => {
     if (typeof window === 'undefined') return;
     const shareUrl = window.location.href;
     const shareText =
-      'Descargá gratis el libro de Bastón Bonafont y conocé los libros de Esgrima Criolla del Maestro Jorge Prina:';
+      'Conocé los libros de Esgrima Criolla del Maestro Jorge Prina y descargá «Bastón Bonafont» en nuestra comunidad de Skool:';
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Libro Gratis «Bastón Bonafont» · Catálogo de Esgrima Criolla',
+          title: 'Libros de Esgrima Criolla y «Bastón Bonafont» en Skool',
           text: shareText,
           url: shareUrl,
         });
@@ -299,11 +278,6 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
       setShareCopied(false);
     }
   };
-
-  const orderedBonafontEditions =
-    preferredEdition === 'mobile'
-      ? [BOOKS_CONFIG.bastonBonafont.editions.mobile, BOOKS_CONFIG.bastonBonafont.editions.desktop]
-      : [BOOKS_CONFIG.bastonBonafont.editions.desktop, BOOKS_CONFIG.bastonBonafont.editions.mobile];
 
   const duelosHasDirectPayment = Boolean(BOOKS_CONFIG.duelosCriollos.paymentUrl.trim());
   const duelosActionUrl = duelosHasDirectPayment
@@ -343,7 +317,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
               ) : (
                 <>
                   <Share2 className="w-4 h-4 text-gold shrink-0" />
-                  <span>Compartir libro gratis</span>
+                  <span>Compartir catálogo</span>
                 </>
               )}
             </button>
@@ -595,7 +569,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
               <div className="max-w-3xl mb-8 md:mb-10">
                 <div className="guardapampa-divider w-40 opacity-40 mb-5" aria-hidden="true" />
                 <p className="text-xs sm:text-sm font-display font-semibold uppercase tracking-[0.16em] text-gold mb-2">
-                  Contenido Extra · Material Histórico Gratuito
+                  Contenido Extra · Comunidad de Skool
                 </p>
                 <h2
                   className="font-display text-3xl sm:text-4xl font-bold text-stone-100 tracking-tight leading-tight"
@@ -605,7 +579,7 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                   <span className="text-gold">preservar y difundir</span>
                 </h2>
                 <p className="mt-2.5 font-sans text-stone-300 text-sm sm:text-base leading-relaxed">
-                  Además de las obras del Maestro Jorge Prina, sumamos este material histórico de <span className="text-stone-100 font-semibold">Arturo Bonafont</span> como contenido extra libre y gratuito.
+                  Además de las obras del Maestro Jorge Prina, compartimos este material histórico de <span className="text-stone-100 font-semibold">Arturo Bonafont</span> dentro de nuestra comunidad de Skool.
                 </p>
               </div>
             </RevealOnScroll>
@@ -642,8 +616,8 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
 
                         <div className="mt-3 pt-2.5 border-t border-[#E2B665]/20 flex items-center justify-between text-[11px] font-display text-[#C7B494]">
                           <span className="inline-flex items-center gap-1.5 text-[#F2CA7E] font-bold">
-                            <Gift className="w-3.5 h-3.5 shrink-0" />
-                            <span>100% Gratuito</span>
+                            <Users className="w-3.5 h-3.5 shrink-0" />
+                            <span>En Comunidad Skool</span>
                           </span>
                           <span>Autor: Arturo Bonafont</span>
                         </div>
@@ -651,121 +625,93 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                     </div>
                   </div>
 
-                  {/* Mensaje emotivo de preservación + Formulario de captura */}
+                  {/* Acceso a través de la comunidad de Skool */}
                   <div className="lg:col-span-7">
                     <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.18em] text-[#F2CA7E] mb-3">
-                      <Gift className="w-4 h-4 shrink-0" />
-                      <span>Contenido Extra · Obra de Arturo Bonafont (Gratis)</span>
+                      <Users className="w-4 h-4 shrink-0" />
+                      <span>Contenido Extra · Comunidad de Skool</span>
                     </p>
 
-                  <h2
-                    className="font-criolloDisplay font-bold uppercase text-[clamp(32px,7vw,54px)] leading-[0.95] text-[#FFFFFF]"
-                    style={{ textWrap: 'balance' }}
-                  >
-                    Descargá gratis el libro de{' '}
-                    <span className="font-criolloSerif italic font-semibold normal-case text-[#F2CA7E]">
-                      Bastón Bonafont
-                    </span>
-                  </h2>
+                    <h2
+                      className="font-criolloDisplay font-bold uppercase text-[clamp(32px,7vw,54px)] leading-[0.95] text-[#FFFFFF]"
+                      style={{ textWrap: 'balance' }}
+                    >
+                      Conseguí el libro de{' '}
+                      <span className="font-criolloSerif italic font-semibold normal-case text-[#F2CA7E]">
+                        Bastón Bonafont
+                      </span>
+                    </h2>
 
-                  <div className="mt-4 space-y-3 font-sans text-sm sm:text-base text-[#DED6CA] leading-relaxed max-w-2xl">
-                    <p>
-                      El <strong className="text-[#FFFFFF] font-semibold">Bastón Bonafont</strong> es una joya casi olvidada de nuestra historia marcial argentina. Hoy te regalamos este libro con un propósito que nos llena el corazón: <span className="text-[#F2CA7E] font-medium">que este sistema único nunca vuelva a perderse en el tiempo y que su conocimiento se difunda lo más lejos posible.</span>
-                    </p>
-                    <p className="text-[#CFC6B8] text-sm">
-                      Creemos que las tradiciones vivas se honran compartiéndolas. Por eso lo ponemos en tus manos de forma totalmente gratuita: para que lo leas, lo conozcas y nos ayudes a mantener encendida esta herencia porteña y criolla.
-                    </p>
-                  </div>
+                    <div className="mt-4 space-y-3 font-sans text-sm sm:text-base text-[#DED6CA] leading-relaxed max-w-2xl">
+                      <p>
+                        El <strong className="text-[#FFFFFF] font-semibold">Bastón Bonafont</strong> es una joya casi olvidada de nuestra historia marcial argentina. Lo compartimos dentro de nuestra comunidad con un propósito claro: <span className="text-[#F2CA7E] font-medium">que este sistema único nunca vuelva a perderse y llegue a quienes realmente quieren estudiarlo y mantenerlo vivo.</span>
+                      </p>
+                      <p className="text-[#CFC6B8] text-sm">
+                        No está en descarga libre en esta web: si querés leerlo y bajarlo en PDF, entrá a nuestra comunidad en Skool y descargalo directamente desde ahí.
+                      </p>
+                    </div>
 
-                  <ul className="mt-4 space-y-2 text-xs sm:text-sm font-sans text-[#CFC6B8]">
-                    {BASTON_HIGHLIGHTS.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <Check className="w-4 h-4 text-[#F2CA7E] shrink-0 mt-0.5" strokeWidth={2.5} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="mt-4 space-y-2 text-xs sm:text-sm font-sans text-[#CFC6B8]">
+                      {BASTON_HIGHLIGHTS.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5">
+                          <Check className="w-4 h-4 text-[#F2CA7E] shrink-0 mt-0.5" strokeWidth={2.5} />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                  {/* Descarga directa y gratuita (sin formularios ni recolección de datos) */}
-                  <div className="mt-7 rounded-md bg-[#0E0B08]/90 border border-[#E2B665]/35 p-5 sm:p-6 shadow-xl">
-                    <div className="space-y-4">
-                      <div>
-                        <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
-                          Descarga directa y libre — elegí tu formato
-                        </p>
-                        <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
-                          Disponible en descarga directa en PDF, sin registros ni formularios. Elegí la edición adaptada a tu dispositivo.
-                        </p>
-                      </div>
+                    {/* Acceso exclusivo dentro de la comunidad de Skool */}
+                    <div className="mt-7 rounded-md bg-[#0E0B08]/90 border border-[#E2B665]/35 p-5 sm:p-6 shadow-xl">
+                      <div className="space-y-4">
+                        <div>
+                          <p className="font-display text-base sm:text-lg font-bold text-[#FFFFFF]">
+                            Descargalo dentro de nuestra comunidad en Skool
+                          </p>
+                          <p className="text-xs sm:text-sm font-sans text-[#CFC6B8] mt-1">
+                            Sumate a la comunidad de la Academia en Skool para acceder a la descarga completa del libro en ambos formatos.
+                          </p>
+                        </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {orderedBonafontEditions.map((edition) => {
-                          const isRecommended = edition.id === preferredEdition;
-                          const EditionIcon = edition.id === 'mobile' ? Smartphone : Monitor;
-
-                          return (
-                            <div
-                              key={edition.id}
-                              className={`rounded-md p-4 flex flex-col justify-between gap-3.5 border ${
-                                isRecommended
-                                  ? 'bg-[#1A140E] border-[#E2B665]/60'
-                                  : 'bg-[#120E0A] border-[#E2B665]/25'
-                              }`}
-                            >
-                              <div>
-                                <p
-                                  className={`text-[11px] font-display font-bold uppercase tracking-[0.14em] mb-1.5 ${
-                                    isRecommended ? 'text-[#F2CA7E]' : 'text-[#A69C8E]'
-                                  }`}
-                                >
-                                  {isRecommended
-                                    ? 'Sugerida para tu dispositivo'
-                                    : 'Otra edición disponible'}
-                                </p>
-                                <div className="flex items-center gap-2">
-                                  <EditionIcon className="w-4 h-4 text-[#F2CA7E] shrink-0" />
-                                  <h3 className="font-display text-sm sm:text-base font-bold text-[#FFFFFF]">
-                                    {edition.label}
-                                  </h3>
-                                </div>
-                                <p className="text-xs font-sans text-[#B8AFA3] mt-1">
-                                  {edition.shortDetail}
-                                </p>
-                              </div>
-
-                              <div className="flex flex-col gap-2">
-                                <a
-                                  href={edition.downloadUrl}
-                                  download={edition.downloadFileName}
-                                  className={
-                                    isRecommended
-                                      ? 'shine-effect w-full min-h-[46px] px-4 py-2.5 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-xs sm:text-sm font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(226,182,101,0.24)] transition-all whitespace-nowrap'
-                                      : 'w-full min-h-[46px] px-4 py-2.5 border border-[#E2B665]/55 hover:border-[#F2CA7E] hover:bg-[#E2B665]/15 text-[#F5D69B] font-display text-xs sm:text-sm font-bold tracking-wide rounded-md inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap'
-                                  }
-                                >
-                                  <Download className="w-4 h-4 shrink-0" />
-                                  <span>Descargar PDF gratis</span>
-                                </a>
-
-                                <a
-                                  href={edition.downloadUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="w-full min-h-[40px] px-3 py-2 text-[#D6C5A8] hover:text-[#F2CA7E] hover:bg-[#E2B665]/10 font-display text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                                >
-                                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Leer en el navegador</span>
-                                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                                </a>
-                              </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="rounded-md p-3.5 bg-[#16110C] border border-[#E2B665]/25">
+                            <div className="flex items-center gap-2">
+                              <Smartphone className="w-4 h-4 text-[#F2CA7E] shrink-0" />
+                              <h3 className="font-display text-sm font-bold text-[#FFFFFF]">
+                                {BOOKS_CONFIG.bastonBonafont.editions.mobile.label}
+                              </h3>
                             </div>
-                          );
-                        })}
+                            <p className="text-xs font-sans text-[#B8AFA3] mt-1">
+                              {BOOKS_CONFIG.bastonBonafont.editions.mobile.shortDetail}
+                            </p>
+                          </div>
+
+                          <div className="rounded-md p-3.5 bg-[#16110C] border border-[#E2B665]/25">
+                            <div className="flex items-center gap-2">
+                              <Monitor className="w-4 h-4 text-[#F2CA7E] shrink-0" />
+                              <h3 className="font-display text-sm font-bold text-[#FFFFFF]">
+                                {BOOKS_CONFIG.bastonBonafont.editions.desktop.label}
+                              </h3>
+                            </div>
+                            <p className="text-xs font-sans text-[#B8AFA3] mt-1">
+                              {BOOKS_CONFIG.bastonBonafont.editions.desktop.shortDetail}
+                            </p>
+                          </div>
+                        </div>
+
+                        <a
+                          href={BOOKS_CONFIG.bastonBonafont.skoolUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group shine-effect w-full min-h-[50px] px-5 py-3 bg-gradient-to-r from-[#CFA052] via-[#F2CA7E] to-[#CFA052] hover:brightness-105 text-[#110D09] font-display text-xs sm:text-sm font-extrabold tracking-wide rounded-md inline-flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(226,182,101,0.24)] transition-all text-center"
+                        >
+                          <Users className="w-4 h-4 shrink-0" />
+                          <span>Ir a la comunidad en Skool para descargarlo</span>
+                          <ArrowUpRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </a>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
               </div>
             </RevealOnScroll>
           </div>

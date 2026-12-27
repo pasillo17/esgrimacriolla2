@@ -7,8 +7,9 @@ import {
   CreditCard,
   Check,
   BookOpen,
-  Gift,
+  Users,
   ArrowRight,
+  ArrowUpRight,
   Shirt,
   Layers,
 } from 'lucide-react';
@@ -85,7 +86,8 @@ interface StoreBookCardItem {
   title: string;
   author: string;
   priceLabel: string;
-  isFree?: boolean;
+  isCommunity?: boolean;
+  externalUrl?: string;
   description: string;
   coverAsset: ResponsiveImageAsset;
   ctaLabel: string;
@@ -116,15 +118,16 @@ const STORE_BOOKS: StoreBookCardItem[] = [
   },
   {
     id: BOOKS_CONFIG.bastonBonafont.id,
-    tag: 'Descarga Gratuita · PDF',
+    tag: 'Comunidad Skool · PDF',
     title: BOOKS_CONFIG.bastonBonafont.title,
     author: BOOKS_CONFIG.bastonBonafont.author,
-    priceLabel: 'GRATIS',
-    isFree: true,
+    priceLabel: 'En Skool',
+    isCommunity: true,
+    externalUrl: BOOKS_CONFIG.bastonBonafont.skoolUrl,
     description:
-      'El método histórico porteño de defensa con bastón en la calle. Edición celular y edición PC en descarga directa libre.',
+      'El método histórico porteño de defensa con bastón en la calle. Disponible para descargar (Edición Celular y PC) en nuestra comunidad de Skool.',
     coverAsset: BOOKS_CONFIG.bastonBonafont.coverAsset,
-    ctaLabel: 'Descargar gratis',
+    ctaLabel: 'Descargar en Skool',
   },
 ];
 
@@ -189,8 +192,8 @@ const ProductGallery: React.FC<{
 const StoreBookCover: React.FC<{
   asset: ResponsiveImageAsset;
   alt: string;
-  isFree?: boolean;
-}> = ({ asset, alt, isFree }) => {
+  isCommunity?: boolean;
+}> = ({ asset, alt, isCommunity }) => {
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-gold/25 bg-[#16100B]">
       <img
@@ -208,11 +211,11 @@ const StoreBookCover: React.FC<{
         aria-hidden="true"
         className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15 pointer-events-none"
       />
-      {isFree && (
+      {isCommunity && (
         <div className="absolute top-3 left-3 z-10">
           <span className="inline-flex items-center gap-1.5 bg-[#D4AA6A] text-[#140E0A] text-[11px] font-display font-extrabold px-2.5 py-1 uppercase tracking-wider rounded-sm shadow-md">
-            <Gift className="w-3.5 h-3.5 shrink-0" />
-            <span>Gratis · PDF</span>
+            <Users className="w-3.5 h-3.5 shrink-0" />
+            <span>En Skool</span>
           </span>
         </div>
       )}
@@ -456,7 +459,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
         )}
 
         {/* ============================================================
-            CATEGORÍA: LIBROS (DIGITALES + BASTÓN BONAFONT GRATIS → /libros)
+            CATEGORÍA: LIBROS (DIGITALES + BASTÓN BONAFONT EN SKOOL → /libros)
            ============================================================ */}
         {showLibros && (
           <section
@@ -475,10 +478,10 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                     id="tienda-libros"
                     className="font-display text-2xl sm:text-3xl font-bold text-stone-100 uppercase tracking-tight"
                   >
-                    Libros Digitales y Bastón Bonafont Gratis
+                    Libros Digitales y Bastón Bonafont
                   </h2>
                   <p className="font-sans text-sm sm:text-base text-stone-300 mt-1.5 max-w-2xl">
-                    Obras digitales del Maestro Jorge Emilio Prina junto con la descarga gratuita de Bastón Bonafont en formato PDF.
+                    Obras digitales del Maestro Jorge Emilio Prina junto con el libro histórico de Bastón Bonafont, disponible en nuestra comunidad de Skool.
                   </p>
                 </div>
 
@@ -502,7 +505,7 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                       <StoreBookCover
                         asset={book.coverAsset}
                         alt={`Tapa del libro ${book.title}`}
-                        isFree={book.isFree}
+                        isCommunity={book.isCommunity}
                       />
 
                       <div className="mt-4">
@@ -527,22 +530,30 @@ const Merch: React.FC<MerchProps> = ({ onBack, onOpenLibros, onNavigate }) => {
                           {book.priceLabel}
                         </span>
                         <span className="text-[11px] font-display uppercase tracking-wider text-stone-400">
-                          {book.isFree ? 'Descarga directa' : 'Edición digital'}
+                          {book.isCommunity ? 'Comunidad Skool' : 'Edición digital'}
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={onOpenLibros}
-                        className={`w-full min-h-[46px] px-4 py-2.5 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.12em] rounded-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                          book.isFree
-                            ? 'bg-gold text-void hover:brightness-105'
-                            : 'border border-gold/50 text-gold hover:bg-gold hover:text-void'
-                        }`}
-                      >
-                        <span>{book.ctaLabel}</span>
-                        <ArrowRight className="w-4 h-4 shrink-0" />
-                      </button>
+                      {book.externalUrl ? (
+                        <a
+                          href={book.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full min-h-[46px] px-4 py-2.5 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.12em] rounded-sm inline-flex items-center justify-center gap-2 transition-colors bg-gold text-void hover:brightness-105"
+                        >
+                          <span>{book.ctaLabel}</span>
+                          <ArrowUpRight className="w-4 h-4 shrink-0" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={onOpenLibros}
+                          className="w-full min-h-[46px] px-4 py-2.5 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.12em] rounded-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer border border-gold/50 text-gold hover:bg-gold hover:text-void"
+                        >
+                          <span>{book.ctaLabel}</span>
+                          <ArrowRight className="w-4 h-4 shrink-0" />
+                        </button>
+                      )}
                     </div>
                   </article>
                 </RevealOnScroll>

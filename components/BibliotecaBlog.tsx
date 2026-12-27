@@ -6,7 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Clock,
-  Gift,
+  Users,
 } from 'lucide-react';
 import RevealOnScroll from './RevealOnScroll';
 import {
@@ -15,6 +15,7 @@ import {
   fetchBloggerPosts,
 } from '../services/bloggerService';
 import { applyRouteSeo, SITE_ORIGIN } from '../services/seoService';
+import { BOOKS_CONFIG } from './LibroDigital';
 
 interface BibliotecaBlogProps {
   onBack: () => void;
@@ -269,31 +270,31 @@ const BibliotecaBlog: React.FC<BibliotecaBlogProps> = ({
             </div>
           </article>
 
-          {/* CTA de Conversión Editorial: Libro Gratis o Curso Online */}
+          {/* CTA de Conversión Editorial: Bastón Bonafont en Skool o Curso Online */}
           {(onOpenLibro || onOpenVisteador) && (
             <div className="bg-card-depth border border-gold/30 rounded-lg p-6 sm:p-8 mb-12 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-display font-semibold uppercase tracking-[0.14em] text-gold mb-1.5">
-                  <Gift className="w-3.5 h-3.5 shrink-0" />
-                  <span>Seguí profundizando</span>
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span>Comunidad en Skool</span>
                 </p>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-stone-100 mb-1.5">
-                  Llevate el libro gratuito de Bastón Bonafont
+                  Conseguí el libro de Bastón Bonafont en Skool
                 </h2>
                 <p className="font-sans text-sm text-stone-300 leading-relaxed">
-                  Descargalo gratis dejando tu correo o aprendé el sistema completo de facón y poncho en nuestro curso online.
+                  Entrá a nuestra comunidad en Skool para descargar el libro histórico de Arturo Bonafont, o aprendé facón y poncho en nuestro curso online.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
-                {onOpenLibro && (
-                  <button
-                    type="button"
-                    onClick={onOpenLibro}
-                    className="min-h-[46px] px-5 py-2.5 bg-gold text-void hover:bg-stone-100 font-display text-sm font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Descargar libro gratis
-                  </button>
-                )}
+                <a
+                  href={BOOKS_CONFIG.bastonBonafont.skoolUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[46px] px-5 py-2.5 bg-gold text-void hover:bg-stone-100 font-display text-sm font-bold rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <span>Descargar en Skool</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
                 {onOpenVisteador && (
                   <button
                     type="button"
@@ -418,7 +419,7 @@ const BibliotecaBlog: React.FC<BibliotecaBlogProps> = ({
                       onClick={onOpenLibro}
                       className="min-h-[42px] px-4 py-2 bg-gold text-void hover:bg-stone-100 font-display text-xs sm:text-sm font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      Libro gratis (PDF)
+                      Catálogo de libros
                     </button>
                   )}
                 </div>

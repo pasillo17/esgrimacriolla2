@@ -38,6 +38,7 @@ export const MEDIA_ASSETS = {
   arsenalGaucho: makeResponsiveAsset('arsenal-gaucho', 1054, 1054),
   momentoCultural: makeResponsiveAsset('momento-cultural', 1200, 676),
   acondicionamientoFisico: makeResponsiveAsset('acondicionamiento-fisico', 1200, 692),
+  olimpiadasSantaColoma: makeResponsiveAsset('olimpiadas-santa-coloma', 1600, 1200, [480, 800, 1200, 1600]),
 
   // Poster video Sede Central (Home) y tarjeta Sede Central
   sedeCentralVideo: makeResponsiveAsset('sede-central-video', 1200, 675),

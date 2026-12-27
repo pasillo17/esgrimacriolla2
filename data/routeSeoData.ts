@@ -79,7 +79,7 @@ export const PRERENDER_ROUTES: StaticRouteMeta[] = [
       'Facón y poncho en la primera competencia oficial de Esgrima Criolla. Inscribite y representá a tu sede en las Olimpiadas Gauchas.',
     ogImageFile: 'olimpiadas-gauchas.jpg',
     ogImageAlt:
-      'Acción real de visteo con poncho en movimiento y facón para las Olimpiadas Gauchas de Esgrima Criolla',
+      'Foto grupal oficial de la Primera Edición de las Olimpiadas Gauchas en la Casa Histórica de Santa Coloma, Quilmes',
     ogType: 'website',
   },
   {

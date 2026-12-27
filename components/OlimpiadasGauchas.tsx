@@ -9,11 +9,12 @@ interface OlimpiadasGauchasProps {
 }
 
 export const OLIMPIADAS_MEDIA = {
-  hero: MEDIA_ASSETS.arsenalGaucho,
-  heroAlt: 'Olimpiadas Gauchas — destrezas criollas y armas gauchas en acción',
-  archivo: MEDIA_ASSETS.momentoCultural,
+  hero: MEDIA_ASSETS.olimpiadasSantaColoma,
+  heroAlt:
+    'Foto grupal oficial de la Primera Edición de las Olimpiadas Gauchas en la Casa Histórica de Santa Coloma, Quilmes',
+  archivo: MEDIA_ASSETS.olimpiadasSantaColoma,
   archivoAlt:
-    'Encuentro de la Primera Edición de las Olimpiadas Gauchas — 11 de octubre de 2026, Santa Coloma, Quilmes',
+    'Participantes, familias y docentes en la Primera Edición de las Olimpiadas Gauchas — 11 de octubre de 2026, Casa Histórica de Santa Coloma, Quilmes',
 };
 
 export interface PalmaresRegistro {
@@ -163,12 +164,12 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
             loading="eager"
             decoding="async"
             fetchPriority="high"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_38%] opacity-35"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/92 via-[#0B0704]/45 to-[#0B0704]/65 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#0B0704]/95 via-[#0B0704]/55 to-[#0B0704]/70 pointer-events-none"
           />
 
           <div
@@ -299,7 +300,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
               ref={expandFrameRef}
               className="olimpiadas-expand-frame w-full max-w-[1440px] mx-auto relative bg-[#120C08] overflow-hidden border-y border-gold/30"
             >
-              <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[640px] overflow-hidden">
+              <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[720px] overflow-hidden">
                 <img
                   src={OLIMPIADAS_MEDIA.archivo.src}
                   srcSet={OLIMPIADAS_MEDIA.archivo.srcSet}
@@ -309,7 +310,7 @@ const OlimpiadasGauchas: React.FC<OlimpiadasGauchasProps> = ({ onNavigate }) => 
                   alt={OLIMPIADAS_MEDIA.archivoAlt}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center"
+                  className="w-full h-full object-cover object-[50%_54%]"
                 />
 
                 <div

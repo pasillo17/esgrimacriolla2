@@ -8,6 +8,7 @@ import {
   Compass,
   Feather,
   History,
+  Mail,
   MessageCircle,
   Monitor,
   Share2,
@@ -86,14 +87,14 @@ export const BOOKS_CONFIG = {
     publisher: 'Ediciones Hespérides',
     isbn: '978-987-1844-90-6',
     priceArs: '$9.127',
-    paymentUrl: '',
+    paymentUrl: 'https://mpago.la/2CwobZd',
     coverAsset: MEDIA_ASSETS.libroDuelosCriollos,
     coverUrl: MEDIA_ASSETS.libroDuelosCriollos.src,
     coverFallback: MEDIA_ASSETS.libroDuelosCriollos.src,
     whatsappUrl:
       'https://api.whatsapp.com/send?phone=5492216246179&text=' +
       encodeURIComponent(
-        '¡Buenas y Santas! Quiero adquirir el Libro Digital «Duelos Criollos» ($9.127 ARS) del Maestro Jorge Prina. ¿Me pasás el link de pago?'
+        '¡Buenas y Santas! Tengo una consulta sobre el Libro Digital «Duelos Criollos».'
       ),
   },
 };
@@ -448,6 +449,13 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                     </a>
                   </div>
                 </div>
+
+                <p className="mt-4 flex items-start gap-2 rounded-md bg-void/45 border border-gold/20 px-3.5 py-2.5 text-xs sm:text-sm font-sans text-stone-300 leading-relaxed">
+                  <Mail className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-stone-100 font-semibold">Entrega inmediata por correo electrónico:</strong> una vez acreditado el pago, recibirás el libro digital en tu casilla en menos de 5 minutos.
+                  </span>
+                </p>
               </div>
             </div>
           </article>
@@ -553,6 +561,13 @@ const LibroDigital: React.FC<LibroDigitalProps> = ({ onBack, onOpenVisteador, on
                       )}
                     </div>
                   </div>
+
+                  <p className="mt-4 flex items-start gap-2 rounded-md bg-void/45 border border-gold/20 px-3.5 py-2.5 text-xs sm:text-sm font-sans text-stone-300 leading-relaxed">
+                    <Mail className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-stone-100 font-semibold">Entrega inmediata por correo electrónico:</strong> una vez acreditado el pago, recibirás el libro digital en tu casilla en menos de 5 minutos.
+                    </span>
+                  </p>
                 </div>
               </div>
             </article>
